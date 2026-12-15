@@ -1,5 +1,6 @@
 import { defineField, defineType } from "sanity";
 import { imageWithAlt, languageField, translationGroupField } from "./shared";
+import { linkProblem } from "../lib/links";
 
 export const focusArea = defineType({
   name: "focusArea",
@@ -54,7 +55,14 @@ export const timelineEvent = defineType({
     }),
     defineField({ name: "title", type: "string", validation: (r) => r.required() }),
     defineField({ name: "description", type: "text", rows: 2 }),
-    defineField({ name: "proofUrl", title: "Proof link (optional)", type: "url" }),
+    defineField({
+      name: "proofUrl",
+      title: "Proof link (optional)",
+      description:
+        "The link to one post or document, e.g. the organiser's Instagram post. Not just instagram.com.",
+      type: "url",
+      validation: (r) => r.uri({ scheme: ["https"] }).custom((v) => linkProblem(v) ?? true),
+    }),
   ],
   preview: { select: { title: "title", subtitle: "date" } },
 });

@@ -1,6 +1,8 @@
+import { isSpecificLink } from "../../studio/lib/links";
+
 /**
  * Facts for the trust strip and structured data. A fact renders on the site ONLY when
- * `verified` is true and `proofUrl` is set (requirement R-CON-02).
+ * `verified` is true and `proofUrl` links to one post or document (R-CON-02).
  */
 export interface Fact {
   id: "registration" | "award";
@@ -28,4 +30,4 @@ export const facts: Fact[] = [
   },
 ];
 
-export const visibleFacts = () => facts.filter((f) => f.verified && f.proofUrl);
+export const visibleFacts = () => facts.filter((f) => f.verified && isSpecificLink(f.proofUrl));

@@ -26,7 +26,8 @@ Do not open the Studio until all of these are "yes".
    sentences), what was done, who funded it, outcome.
 4. Add the main photo. Write the **alt text**: describe the photo for someone who can't see it.
 5. Optional: write the longer story in "Body"; add up to 6 more photos; paste the full
-   link to the TikTok or Instagram post.
+   link to the TikTok or Instagram post. Open the post, tap **Share → Copy link** and paste
+   it. Studio refuses a link to just instagram.com or a profile, because that proves nothing.
 6. Choose how people are named (first name is the default).
 7. Tick **"Written consent is on file"**. Fill in **Approved by** and **Approved on**.
 8. Press **Publish**. The website updates in about 2 minutes.

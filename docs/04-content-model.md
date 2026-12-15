@@ -29,7 +29,7 @@
 | `body` | portable text | No | Paragraphs, headings, images |
 | `mainImage` | image + `alt` (required) + `caption` | Yes | Hotspot enabled |
 | `gallery` | array of images + `alt` | No | Max 6 |
-| `sourcePostUrl` | url | No | TikTok/Instagram post; must be a full post URL |
+| `sourcePostUrl` | url | No | TikTok/Instagram post; must link to one post (`studio/lib/links.ts`): Studio refuses a bare site or profile, the site leaves it out, and a production build stops |
 | `beneficiaryNaming` | `firstName` \| `initials` \| `fullNameWithConsent` | Yes | Default `firstName` |
 | `consentConfirmed` | boolean | **Yes, must be true** | Label: "Written consent is on file (parent/guardian for anyone under 18)" |
 | `consentNote` | string | No | Where the paper form is kept; **never upload the form** |
@@ -48,7 +48,7 @@ Bagamoyo), `slug`. Shared across languages (place names are the same).
 ### `timelineEvent`
 
 `language`, `translationGroup`, `date`, `datePrecision` (`day` | `month` | `year`),
-`title`, `description`, `proofUrl` (optional), `order`.
+`title`, `description`, `proofUrl` (optional; same one-post rule as `sourcePostUrl`), `order`.
 
 ### `teamMember`
 
