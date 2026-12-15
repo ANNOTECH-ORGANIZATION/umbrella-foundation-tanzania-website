@@ -63,6 +63,7 @@ export async function collect() {
   const { donation, verificationProblems } = await import("../src/config/donation.ts");
   const { site } = await import("../src/config/site.ts");
   const { seedContent } = await import("../src/content-seed/seed.ts");
+  const { linkProblem } = await import("../studio/lib/links.ts");
   const markers = openMarkers();
   const src = (f) => readFileSync(join(ROOT, f), "utf8").split("\n");
   // The questions marked next to one item: from the first line matching `pattern` to `span`
@@ -86,10 +87,14 @@ export async function collect() {
     })),
   );
   const factItems = facts
-    .filter((f) => !f.verified || !f.proofUrl)
+    .filter((f) => !f.verified || !f.proofUrl || linkProblem(f.proofUrl))
     .map((f) => ({
       what: `Trust strip: ${f.label.en}`,
-      why: !f.verified ? "not verified (hidden on the site)" : "no proof link (hidden on the site)",
+      why: !f.verified
+        ? "not verified (hidden on the site)"
+        : !f.proofUrl
+          ? "no proof link (hidden on the site)"
+          : `proof link is not one post: ${linkProblem(f.proofUrl)}`,
       q: qNear("src/config/facts.ts", new RegExp(`^\\s*id: "${f.id}",`)),
     }));
   const contacts = [
