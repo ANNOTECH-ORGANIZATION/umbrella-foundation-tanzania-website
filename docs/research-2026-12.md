@@ -25,6 +25,42 @@ Sources: [Instagram @umbrelladf (search snippet)](https://www.instagram.com/umbr
 [Umbrella Foundation Nepal](https://www.endslaverynow.org/the-umbrella-foundation-nepal),
 [Umbrella Foundation (Uganda work)](https://www.facebook.com/UmbrellaFdnOrg/).
 
+## 1b. Founder's own accounts (links supplied by the project team)
+
+**TikTok [@esko_donald](https://www.tiktok.com/@esko_donald)**, read directly on 15 Dec 2026:
+
+- Name: Esko Donald (not verified by TikTok)
+- Bio, verbatim: "Media Personality / Work Under - Simulizi Na Sauti / Founder: THE UMBRELLA FOUNDATION"
+- 440.7K followers, 8.4M likes, 1,133 videos
+- Bio link: a YouTube video (not reachable from this environment)
+
+**Instagram [@esko_donald](https://www.instagram.com/esko_donald/)**: the page only shows a
+login wall here. Search-engine snippet (not read directly, so treat as approximate): about
+123K followers, ~3,292 posts, "digital content creator", nominee for a Tanzania Digital
+Award in 2020.
+
+TikTok video captions could not be collected: the page loads them from TikTok CDN hosts
+this environment does not allow.
+
+### What this tells us about how it started
+
+- The foundation grew out of a **media personality's audience**, not out of a donor or
+  institution. Esko Donald's storytelling work ("Simulizi Na Sauti", Swahili for roughly
+  "stories and voices") built a following of ~440K on TikTok; the "Wana-Umbrella"
+  supporters are most likely that audience.
+- So the site's job is to turn a **personal following into an institution** people can
+  trust without knowing the founder personally: registration, a team beyond one person,
+  documented activities, a donation channel in the foundation's name.
+- Most visitors will come from TikTok on a phone, in Swahili. That confirms `/sw/` as
+  default and mobile-first.
+- **Higher fraud risk than the BRD assumed:** popular Tanzanian creators are often
+  impersonated by fake accounts asking for money. The site must be the single place that
+  lists the official handles and the one official payment channel, and the founder's bio
+  should link to it.
+- BRD open question 4 is partly answered: the social accounts are the **founder's
+  personal accounts**, not foundation accounts. Recommend separate foundation handles over
+  time, with the founder's accounts pointing to them.
+
 ## 2. UNDP as inspiration, scaled to reality
 
 UNDP is a UN agency with offices in about 170 countries and a budget in the billions.
@@ -50,10 +86,11 @@ activities, not with scale.
 
 Draft shape only; every line needs a date and source from the foundation.
 
-1. Before 2026: informal outreach by founder and friends (the "Wana-Umbrella" community)
-2. ~August 2026: formal registration [VERIFY]
-3. November 2026: CSR Initiative of the Year, Tanzania Marketing Awards [VERIFY]
-4. 2027: first published activity reports on this site
+1. Before 2026: Esko Donald builds an audience as a media personality and storyteller ("Simulizi Na Sauti"); 2020 Tanzania Digital Award nominee [VERIFY]
+2. Informal outreach mobilised through that audience (the "Wana-Umbrella" community) [VERIFY dates and first activity]
+3. ~August 2026: formal registration [VERIFY]
+4. November 2026: CSR Initiative of the Year, Tanzania Marketing Awards [VERIFY]
+5. 2027: first published activity reports on this site
 
 ## 4. Requests to send the foundation
 
