@@ -9,3 +9,4 @@ dist/
 studio/node_modules/
 studio/dist/
 .lighthouseci/
+studio/.sanity/
