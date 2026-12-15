@@ -3,7 +3,9 @@
 Redrawn as vector from the foundation's printed logo (December 2026 snapshot), with one
 change requested by the project sponsor: "FOUNDATION" is tightened and moved slightly
 left, and "TANZANIA" follows it at the same size, so the line reads
-**FOUNDATION TANZANIA**. The rest matches the original.
+**FOUNDATION TANZANIA**. The umbrella handle reaches down and hooks onto the "m", as in
+the original. The rest matches the original. The full-colour logo is the main logo; the
+white logo is for dark blue backgrounds (used on the proposal cover).
 
 | File | Use |
 | --- | --- |

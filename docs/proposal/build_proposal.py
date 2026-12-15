@@ -76,16 +76,15 @@ def logo_img(name):
 
 def cover(c, doc):
     c.saveState()
-    split = H * 0.50
-    c.setFillColor(colors.white); c.rect(0, split, W, H - split, fill=1, stroke=0)
-    c.setFillColor(NAVY); c.rect(0, 0, W, split, fill=1, stroke=0)
-    c.setFillColor(SUN); c.rect(0, split - 2.2 * mm, W, 2.2 * mm, fill=1, stroke=0)
-    img = logo_img("umbrella-foundation-tanzania-logo.png")
-    iw, ih = img.getSize(); lw = W - 2 * M - 20 * mm; lh = lw * ih / iw
-    c.drawImage(img, M + 4 * mm, split + (H - split - lh) / 2 + 4 * mm, lw, lh, mask="auto")
-    c.setFillColor(SUN); c.setFont("Sans-B", 10); c.drawString(M, split - 20 * mm, "PROJECT PROPOSAL")
+    c.setFillColor(NAVY); c.rect(0, 0, W, H, fill=1, stroke=0)
+    img = logo_img("umbrella-foundation-tanzania-logo-white.png")
+    iw, ih = img.getSize(); lw = W - 2 * M - 30 * mm; lh = lw * ih / iw
+    c.drawImage(img, M, H - 30 * mm - lh, lw, lh, mask="auto")
+    split = H * 0.47
+    c.setFillColor(SUN); c.rect(M, split, 22 * mm, 2.2 * mm, fill=1, stroke=0)
+    c.setFillColor(SUN); c.setFont("Sans-B", 10); c.drawString(M, split - 12 * mm, "PROJECT PROPOSAL")
     c.setFillColor(colors.white); c.setFont("Serif-B", 30)
-    y = split - 36 * mm
+    y = split - 28 * mm
     for line in ["Website for The Umbrella", "Foundation Tanzania"]:
         c.drawString(M, y, line); y -= 12.5 * mm
     c.setFont("Sans", 12.5); c.setFillColor(colors.HexColor("#D5DEEA"))
@@ -95,7 +94,7 @@ def cover(c, doc):
     rows = [("Prepared for", "The Umbrella Foundation Tanzania"),
             ("Prepared by", "Annotech"),
             ("Date", "15 December 2026"),
-            ("Version", "1.1 (for approval)")]
+            ("Version", "1.2 (for approval)")]
     yy = 36 * mm
     for k, v in rows:
         c.setFillColor(colors.HexColor("#9FB8C9")); c.drawString(M, yy, k)

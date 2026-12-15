@@ -65,7 +65,7 @@ DEFS = f'''<defs>
     <stop offset="0" stop-color="{OR_TOP}"/><stop offset="1" stop-color="{OR_BOT}"/></linearGradient>
 </defs>'''
 
-def wordmark(mono=None):
+def wordmark(mono=None, knock="#FFFFFF"):
     """Full logo. mono=None for colour, or a colour string for single-colour versions."""
     big, small, sub = 200, 92, 44
     x0 = 70
@@ -87,18 +87,26 @@ def wordmark(mono=None):
 
     fill_word = mono or "url(#gOr)"
     fill_found = mono or FOUND
-    umb = umbrella(shaft="M0 105 L0 214 A18 18 0 0 1 -36 214")
+    # long handle reaching down to the "m", drawn over the letters with a thin
+    # knockout outline in the background colour so it stays readable
+    long_shaft = "M0 105 L0 282 A20 20 0 0 1 -40 282"
+    canopy = umbrella(shaft="M0 105 L0 106")
+    handle = (f'<path d="{long_shaft}" fill="none" stroke="{knock}" stroke-width="21" stroke-linecap="round"/>'
+              f'<path d="{long_shaft}" fill="none" stroke="{SHAFT}" stroke-width="11" stroke-linecap="round"/>')
     if mono:
-        umb = (umb.replace("url(#gYel)", mono).replace(SHAFT, mono)
+        canopy = (canopy.replace("url(#gYel)", mono).replace(SHAFT, mono)
                   .replace(f'stroke="{RIB}"', 'stroke="none"').replace('stroke="#FFF3B8"', 'stroke="none"'))
+        handle = handle.replace(SHAFT, mono)
     w, h = int(end + 70), base + 66 + 40
+    T = "translate(196 48) rotate(-17) scale(0.92)"
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="The Umbrella Foundation Tanzania">
 <title>The Umbrella Foundation Tanzania</title>
 {DEFS}
-<g transform="translate(196 48) rotate(-17) scale(0.92)">{umb}</g>
-<path d="{the_d}" fill="{fill_word}"/>
+<g transform="{T}">{canopy}</g>
 <path d="{um_d}" fill="{fill_word}"/>
 <path d="{f_d}" fill="{fill_found}"/>
+<g transform="{T}">{handle}</g>
+<path d="{the_d}" fill="{fill_word}"/>
 </svg>'''
     return svg
 
@@ -111,7 +119,7 @@ def mark(bg=None):
 
 files = {
     "umbrella-foundation-tanzania-logo.svg": wordmark(),
-    "umbrella-foundation-tanzania-logo-white.svg": wordmark("#FFFFFF"),
+    "umbrella-foundation-tanzania-logo-white.svg": wordmark("#FFFFFF", knock="#14325C"),
     "umbrella-foundation-tanzania-logo-orange.svg": wordmark("#EF6A1F"),
     "umbrella-foundation-tanzania-mark.svg": mark(),
     "umbrella-foundation-tanzania-mark-app.svg": mark("#FFFFFF"),
