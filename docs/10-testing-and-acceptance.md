@@ -56,7 +56,7 @@ item passes. Sources: BRD/TSD in [reference/](reference/BRD-and-TSD.md).
 | R-SEO-02 | Sitemap and robots.txt present | Automated | Build |
 | R-SEO-03 | Search for "The Umbrella Foundation Tanzania" finds the site | Check 4 weeks after launch | Post-launch |
 | R-A11Y-01 | No critical, serious or moderate axe violations (WCAG 2.2 AA + best practice) | `pnpm qa` (axe on every page) in CI | Build |
-| R-A11Y-02 | Usable with TalkBack and keyboard | Manual | Launch |
+| R-A11Y-02 | Usable with TalkBack and keyboard | Keyboard: `qa` on every page (skip link first and working; every focused element has a focus ring and is not hidden under the sticky header or phone bar, Tab and Shift+Tab, phone and desktop). TalkBack: manual on a real phone | Build + Launch |
 
 ### Operations and ownership
 

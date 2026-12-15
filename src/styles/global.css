@@ -20,6 +20,15 @@
 }
 html {
   -webkit-text-size-adjust: 100%;
+  /* Keep focused elements and #anchors clear of the sticky header and, on phones, the
+     bottom bar (WCAG 2.2 2.4.11 Focus Not Obscured). */
+  scroll-padding-top: 5.5rem;
+  scroll-padding-bottom: 5.5rem;
+}
+@media (min-width: 48rem) {
+  html {
+    scroll-padding-bottom: 1rem;
+  }
 }
 body {
   margin: 0;
@@ -583,7 +592,6 @@ a.place strong::after {
 /* Shown only when the URL points at it, e.g. the language toggle from a one-language story. */
 .target-banner {
   display: none;
-  scroll-margin-top: 5.5rem; /* clear the sticky header */
   margin-bottom: 1rem;
   border-left: 4px solid #fbb321;
 }

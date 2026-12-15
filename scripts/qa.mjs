@@ -7,6 +7,9 @@
  *  links      every internal link and image on the page resolves (no 404s)
  *  R-LNG-02   the language toggle opens the matching page in the other language
  *  R-DON-01   a Donate link is on every page
+ *  R-A11Y-02  keyboard: Tab reaches the skip link first and it works; every focused element
+ *             shows a focus ring and is not hidden under the sticky header or the phone's
+ *             bottom bar (WCAG 2.2 2.4.7, 2.4.11), forwards and backwards, phone and desktop
  *  R-FRM-06   a failed form send keeps the text, explains the field in the page language,
  *             focuses it; a successful send clears the browser's copy
  * Run after `pnpm build`. Exit code 1 on any failure.
@@ -70,6 +73,53 @@ const context = await browser.newContext({
 // Turnstile loads from Cloudflare; it is not part of the site and is blocked here.
 await context.route(/challenges\.cloudflare\.com/, (r) => r.abort());
 
+/**
+ * Walk the page with the keyboard (`key` is Tab or Shift+Tab) and report every focused
+ * element without a visible focus ring, off screen, or covered by something else at its centre.
+ */
+async function keyboardProblems(page, key) {
+  if (key === "Shift+Tab")
+    await page.evaluate(() =>
+      [...document.querySelectorAll("a[href],button,input,select,textarea")]
+        .filter((e) => e.tabIndex >= 0 && !e.closest("[hidden],.hp"))
+        .at(-1)
+        ?.focus(),
+    );
+  const problems = [];
+  const seen = new Set();
+  for (let i = 0; i < 200; i++) {
+    await page.keyboard.press(key);
+    const f = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el || el === document.body) return null;
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      const ring = (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== "none";
+      const onScreen = r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight;
+      const x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1);
+      const y = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1);
+      const top = document.elementFromPoint(x, y);
+      const cover = onScreen && top && !el.contains(top) && !top.contains(el) ? top : null;
+      const name = (e) => e.id || `${e.tagName.toLowerCase()}.${[...e.classList].join(".")}`;
+      return {
+        what: `${name(el)} "${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30)}"`,
+        ring,
+        onScreen,
+        cover: cover ? name(cover) : null,
+      };
+    });
+    if (!f || seen.has(f.what)) break; // back at the start
+    seen.add(f.what);
+    if (!f.ring) problems.push(`${f.what} has no visible focus ring`);
+    else if (!f.onScreen) problems.push(`${f.what} is off screen when focused`);
+    else if (f.cover) problems.push(`${f.what} is hidden under ${f.cover} when focused`);
+  }
+  return problems;
+}
+
+const desktop = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+await desktop.route(/challenges\.cloudflare\.com/, (r) => r.abort());
+
 for (const path of pages) {
   const page = await context.newPage();
   const res = await page.goto(BASE + path, { waitUntil: "load" });
@@ -120,8 +170,41 @@ for (const path of pages) {
   );
   if (!donate) fail("R-DON-01", `${path} has no Donate link`);
 
+  // R-A11Y-02: skip link first, then a full keyboard walk on the phone and the desktop layout.
+  await page.goto(BASE + path, { waitUntil: "load" });
+  await page.keyboard.press("Tab");
+  const first = await page.evaluate(() => document.activeElement?.className);
+  if (first !== "skip") fail("R-A11Y-02", `${path} first Tab goes to "${first}", not the skip link`);
+  else {
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    // Focus continues from <main>: the first focusable element at or after it (the footer when
+    // the page body has no links).
+    const ok = await page.evaluate(() => {
+      const main = document.getElementById("main");
+      const all = [...document.querySelectorAll("a[href],button,input,select,textarea")].filter(
+        (e) => e.tabIndex >= 0 && !e.closest("[hidden],.hp") && e.getClientRects().length,
+      );
+      const next = all.find((e) => main && (main.contains(e) || main.compareDocumentPosition(e) & 4));
+      return document.activeElement === next;
+    });
+    if (!ok) fail("R-A11Y-02", `${path} skip link does not move the keyboard to the main content`);
+  }
+  for (const [layout, p] of [
+    ["phone", page],
+    ["desktop", await desktop.newPage()],
+  ]) {
+    for (const key of ["Tab", "Shift+Tab"]) {
+      await p.goto(BASE + path, { waitUntil: "load" });
+      for (const problem of await keyboardProblems(p, key))
+        fail("R-A11Y-02", `${path} (${layout}, ${key}) ${problem}`);
+    }
+    if (p !== page) await p.close();
+  }
+
   await page.close();
 }
+await desktop.close();
 
 // R-FRM-06 and form recovery: a failed send keeps what was typed, explains the field in the
 // page language and focuses it; a successful send clears the saved copy. /api/inquiry is a
