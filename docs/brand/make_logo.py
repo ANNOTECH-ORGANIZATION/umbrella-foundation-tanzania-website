@@ -87,12 +87,11 @@ def wordmark(mono=None, knock="#FFFFFF"):
 
     fill_word = mono or "url(#gOr)"
     fill_found = mono or FOUND
-    # long handle reaching down to the "m", drawn over the letters with a thin
-    # knockout outline in the background colour so it stays readable
-    long_shaft = "M0 105 L0 282 A20 20 0 0 1 -40 282"
+    # long handle reaching down to the baseline of the "m", hooking its left stem;
+    # drawn behind all the lettering so it never covers text
+    long_shaft = "M0 105 L0 346 A21 21 0 0 1 -42 346"
     canopy = umbrella(shaft="M0 105 L0 106")
-    handle = (f'<path d="{long_shaft}" fill="none" stroke="{knock}" stroke-width="21" stroke-linecap="round"/>'
-              f'<path d="{long_shaft}" fill="none" stroke="{SHAFT}" stroke-width="11" stroke-linecap="round"/>')
+    handle = f'<path d="{long_shaft}" fill="none" stroke="{SHAFT}" stroke-width="11" stroke-linecap="round"/>'
     if mono:
         canopy = (canopy.replace("url(#gYel)", mono).replace(SHAFT, mono)
                   .replace(f'stroke="{RIB}"', 'stroke="none"').replace('stroke="#FFF3B8"', 'stroke="none"'))
@@ -102,11 +101,10 @@ def wordmark(mono=None, knock="#FFFFFF"):
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="The Umbrella Foundation Tanzania">
 <title>The Umbrella Foundation Tanzania</title>
 {DEFS}
-<g transform="{T}">{canopy}</g>
+<g transform="{T}">{handle}{canopy}</g>
+<path d="{the_d}" fill="{fill_word}"/>
 <path d="{um_d}" fill="{fill_word}"/>
 <path d="{f_d}" fill="{fill_found}"/>
-<g transform="{T}">{handle}</g>
-<path d="{the_d}" fill="{fill_word}"/>
 </svg>'''
     return svg
 
