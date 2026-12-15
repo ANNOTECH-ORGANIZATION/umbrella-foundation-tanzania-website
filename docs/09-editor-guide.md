@@ -67,7 +67,10 @@ or for short news such as an event date.
 5. Publish, then make the English one the same way.
 6. To remove it: open the notice, untick **Show on the website**, publish.
 
-The yellow bar appears on every page in about 2 minutes.
+The yellow bar appears on every page in about 2 minutes. A notice with a "Show from" date in
+the future, or a "Show until" date, starts or stops by itself: the site is rebuilt every night
+just after midnight, so it appears on the morning of its start date and is gone the morning
+after its end date.
 
 ## If something goes wrong
 
