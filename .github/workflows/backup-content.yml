@@ -29,12 +29,12 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.cfg.outputs.ready == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - if: steps.cfg.outputs.ready == 'true'
         uses: pnpm/action-setup@v6
         with: { package_json_file: studio/package.json }
       - if: steps.cfg.outputs.ready == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: pnpm, cache-dependency-path: studio/pnpm-lock.yaml }
       - if: steps.cfg.outputs.ready == 'true'
         run: pnpm install --frozen-lockfile
@@ -46,7 +46,7 @@ jobs:
           echo "BACKUP_FILE=$name" >> "$GITHUB_ENV"
           echo "Exported \`$name\` ($(du -h "$name" | cut -f1))." >> "$GITHUB_STEP_SUMMARY"
       - if: steps.cfg.outputs.ready == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ env.BACKUP_FILE }}
           path: studio/${{ env.BACKUP_FILE }}
