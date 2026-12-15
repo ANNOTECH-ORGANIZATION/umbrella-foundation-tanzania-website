@@ -236,7 +236,10 @@ Also: [brand and logo files](docs/brand/README.md) ·
 
 ## Contributing
 
-- Work on a branch and open a pull request; CI must pass before merging.
+- Nobody pushes to `main`. Start each piece of work on its own branch from the latest `main`
+  (`<who>/<topic>`, e.g. `claude/editor-preview`), open one pull request for it, and merge
+  only when CI passes and the project sponsor agrees ([D-16](docs/11-decisions-and-risks.md)).
+  Delete the branch after merging.
 - Any change to `src/config/donation.ts` needs both payment reviewers (see
   [CODEOWNERS](.github/CODEOWNERS)) and a phone confirmation with the foundation.
 - New UI text goes in **both** `src/i18n/sw.ts` and `src/i18n/en.ts`.

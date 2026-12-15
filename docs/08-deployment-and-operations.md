@@ -17,6 +17,9 @@ on the free plan, so `main` is protected by a working agreement instead:
 2. A pull request is merged only when the `site` and `studio` checks pass and the project
    sponsor has said to merge.
 3. No force pushes to `main`, and `main` is never deleted.
+4. One branch per piece of work, cut from the latest `main` and named `<who>/<topic>`
+   (for example `claude/editor-preview`, `fix/form-error-text`). One pull request per
+   branch; the branch is deleted after merging.
 
 When the organisation moves to a paid plan (or at handover, D-06), turn this into a real
 rule: GitHub → Settings → Branches → Add rule, pattern `main`; require a pull request;
