@@ -8,7 +8,7 @@
  *  R-SEO-02  sitemap and robots.txt present; story feeds well formed and complete
  *  R-CON-03  the full name "The Umbrella Foundation Tanzania" appears on every page
  *  R-CON-04  no placeholder markers when STRICT_CONTENT=true
- *  R-PERF-02 HTML + CSS + JS per page under 500 KB (images excluded)
+ *  R-PERF-02 HTML + CSS + JS per page under 500 KB (images excluded); each image file ≤ 200 KB
  *  R-OPS-03  security headers present, CSP strict, and CSP allows every external
  *            script, image and frame the pages load
  * Exit code 1 on any failure.
@@ -80,6 +80,12 @@ for (const f of pages) {
     if (existsSync(p)) bytes += statSync(p).size;
   }
   if (bytes > 500 * 1024) fail("R-PERF-02", `${path} weighs ${(bytes / 1024).toFixed(0)} KB without images`);
+}
+
+// R-PERF-02: no image shipped with the site over 200 KB (photos from Sanity are resized by the CDN).
+for (const f of files.filter((f) => /\.(png|jpe?g|webp|avif|gif|svg)$/i.test(f))) {
+  const kb = statSync(f).size / 1024;
+  if (kb > 200) fail("R-PERF-02", `/${relative(DIST, f)} is ${kb.toFixed(0)} KB (budget 200 KB)`);
 }
 
 if (!files.some((f) => f.endsWith("sitemap-index.xml"))) fail("R-SEO-02", "sitemap-index.xml missing");

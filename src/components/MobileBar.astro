@@ -8,11 +8,11 @@ interface Props {
 const { lang } = Astro.props;
 ---
 
-<div class="mobile-bar">
+<nav class="mobile-bar" aria-label={t(lang, "nav.quick")}>
   <a class="btn btn--donate" href={`${routes.involved[lang]}#donate`}>
     {t(lang, "cta.donate")}
   </a>
   <a class="btn btn--wa" href={`https://wa.me/${site.contact.whatsapp.e164}`} rel="noopener">
     {t(lang, "cta.whatsapp")}
   </a>
-</div>
+</nav>

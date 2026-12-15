@@ -55,7 +55,7 @@ item passes. Sources: BRD/TSD in [reference/](reference/BRD-and-TSD.md).
 | R-SEO-01 | Titles, descriptions, hreflang, canonical, OG tags on every page | Automated HTML check | Build |
 | R-SEO-02 | Sitemap and robots.txt present | Automated | Build |
 | R-SEO-03 | Search for "The Umbrella Foundation Tanzania" finds the site | Check 4 weeks after launch | Post-launch |
-| R-A11Y-01 | No critical or serious axe violations | `pnpm qa` (axe on every page) in CI | Build |
+| R-A11Y-01 | No critical, serious or moderate axe violations (WCAG 2.2 AA + best practice) | `pnpm qa` (axe on every page) in CI | Build |
 | R-A11Y-02 | Usable with TalkBack and keyboard | Manual | Launch |
 
 ### Operations and ownership

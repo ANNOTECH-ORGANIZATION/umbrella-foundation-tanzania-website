@@ -2,7 +2,8 @@
 /**
  * Browser QA on the built site (docs/10-testing-and-acceptance.md). Serves dist/,
  * opens every page in Chromium on a phone-sized screen and checks:
- *  R-A11Y-01  no critical or serious axe violations (WCAG 2.1 A/AA rules)
+ *  R-A11Y-01  no critical, serious or moderate axe violations (WCAG 2.2 A/AA and
+ *             axe best-practice rules, doc 07)
  *  links      every internal link and image on the page resolves (no 404s)
  *  R-LNG-02   the language toggle opens the matching page in the other language
  *  R-DON-01   a Donate link is on every page
@@ -77,10 +78,10 @@ for (const path of pages) {
   }
 
   const axe = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     .exclude("iframe")
     .analyze();
-  for (const v of axe.violations.filter((v) => v.impact === "critical" || v.impact === "serious")) {
+  for (const v of axe.violations.filter((v) => v.impact !== "minor")) {
     fail(
       "R-A11Y-01",
       `${path} ${v.id} (${v.impact}): ${v.help} at ${v.nodes
