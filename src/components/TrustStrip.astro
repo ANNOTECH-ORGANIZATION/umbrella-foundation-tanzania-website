@@ -2,19 +2,33 @@
 import type { Lang } from "../config/site";
 import { visibleFacts } from "../config/facts";
 import { t } from "../i18n";
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const shown = visibleFacts(); // only verified facts with proof (R-CON-02)
 ---
+
 {shown.length > 0 && (
   <section class="section section--tint" aria-labelledby="trust-h">
     <div class="wrap">
-      <h2 id="trust-h" class="sr-only">{t(lang, "trust.title")}</h2>
+      <h2 id="trust-h" class="sr-only">
+        {t(lang, "trust.title")}
+      </h2>
       <ul class="trust" role="list" style="list-style:none;padding:0;margin:0">
         {shown.map((f) => (
           <li class="trust-item">
-            <span class="dot" aria-hidden="true">✓</span>
-            <span><strong>{f.label[lang]}</strong><br /><span class="muted">{f.detail[lang]}</span> · <a href={f.proofUrl!} rel="noopener">{t(lang, "trust.proof")}</a></span>
+            <span class="dot" aria-hidden="true">
+              ✓
+            </span>
+            <span>
+              <strong>{f.label[lang]}</strong>
+              <br />
+              <span class="muted">{f.detail[lang]}</span> ·{" "}
+              <a href={f.proofUrl!} rel="noopener">
+                {t(lang, "trust.proof")}
+              </a>
+            </span>
           </li>
         ))}
       </ul>

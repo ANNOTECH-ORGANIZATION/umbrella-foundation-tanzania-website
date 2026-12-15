@@ -14,11 +14,29 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check
-      - run: pnpm exec tsc -p functions/tsconfig.json
-      - run: pnpm test
-      - run: pnpm build
-      - run: pnpm verify
+      - name: Lint and format
+        run: pnpm lint
+      - name: Type check
+        run: pnpm check && pnpm exec tsc -p functions/tsconfig.json
+      - name: Unit tests
+        run: pnpm test
+      - name: Build
+        run: pnpm build
+      - name: Verify build (languages, SEO, page weight)
+        run: pnpm verify
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Browser QA (accessibility, links, language toggle, donate link)
+        run: pnpm qa
+      - name: Lighthouse budget (mobile, throttled 3G)
+        run: pnpm lhci
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/reports
+          if-no-files-found: ignore
+          retention-days: 14
   studio:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: studio } }

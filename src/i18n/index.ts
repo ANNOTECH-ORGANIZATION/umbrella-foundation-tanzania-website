@@ -33,6 +33,10 @@ export const htmlLang: Record<Lang, string> = { sw: "sw-TZ", en: "en" };
 export function formatDate(lang: Lang, iso: string, precision: "day" | "month" | "year" = "day"): string {
   const d = new Date(iso + "T12:00:00Z");
   const opts: Intl.DateTimeFormatOptions =
-    precision === "year" ? { year: "numeric" } : precision === "month" ? { year: "numeric", month: "long" } : { year: "numeric", month: "long", day: "numeric" };
+    precision === "year"
+      ? { year: "numeric" }
+      : precision === "month"
+        ? { year: "numeric", month: "long" }
+        : { year: "numeric", month: "long", day: "numeric" };
   return new Intl.DateTimeFormat(lang === "sw" ? "sw-TZ" : "en-GB", { ...opts, timeZone: "UTC" }).format(d);
 }

@@ -2,7 +2,11 @@
 import type { Lang } from "../config/site";
 import { routes, t, other, type PageKey } from "../i18n";
 
-interface Props { lang: Lang; page?: PageKey; alternates: Partial<Record<Lang, string>> }
+interface Props {
+  lang: Lang;
+  page?: PageKey;
+  alternates: Partial<Record<Lang, string>>;
+}
 const { lang, page, alternates } = Astro.props;
 const o = other(lang);
 const toggleHref = alternates[o] ?? routes.home[o];
@@ -15,6 +19,7 @@ const items: { key: PageKey; label: string }[] = [
 ];
 const donateHref = `${routes.involved[lang]}#donate`;
 ---
+
 <header class="site-header">
   <div class="wrap">
     <a class="logo" href={routes.home[lang]}>
@@ -22,16 +27,32 @@ const donateHref = `${routes.involved[lang]}#donate`;
     </a>
     <nav class="nav" aria-label={t(lang, "nav.menu")}>
       <ul class="nav-inline">
-        {items.map((i) => <li><a href={routes[i.key][lang]} aria-current={page === i.key ? "page" : undefined}>{i.label}</a></li>)}
+        {items.map((i) => (
+          <li>
+            <a href={routes[i.key][lang]} aria-current={page === i.key ? "page" : undefined}>
+              {i.label}
+            </a>
+          </li>
+        ))}
       </ul>
-      <a class="lang" href={toggleHref} hreflang={o} lang={o} aria-label={t(lang, "lang.switchLabel")}>{o.toUpperCase()}</a>
+      <a class="lang" href={toggleHref} hreflang={o} lang={o} aria-label={t(lang, "lang.switchLabel")}>
+        {o.toUpperCase()}
+      </a>
       <details>
         <summary>{t(lang, "nav.menu")}</summary>
         <ul>
-          {items.map((i) => <li><a href={routes[i.key][lang]} aria-current={page === i.key ? "page" : undefined}>{i.label}</a></li>)}
+          {items.map((i) => (
+            <li>
+              <a href={routes[i.key][lang]} aria-current={page === i.key ? "page" : undefined}>
+                {i.label}
+              </a>
+            </li>
+          ))}
         </ul>
       </details>
-      <a class="btn btn--donate header-donate" href={donateHref}>{t(lang, "cta.donate")}</a>
+      <a class="btn btn--donate header-donate" href={donateHref}>
+        {t(lang, "cta.donate")}
+      </a>
     </nav>
   </div>
 </header>

@@ -4,14 +4,27 @@ import Base from "../layouts/Base.astro";
 import Placeholder from "../components/Placeholder.astro";
 import { getContent } from "../lib/content";
 import { t, formatDate } from "../i18n";
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const c = await getContent(lang);
 ---
+
 <Base lang={lang} page="privacy" title={t(lang, "privacy.title")} description={t(lang, "form.privacy")}>
-  <section class="hero"><div class="wrap"><h1>{c.privacy.title || t(lang, "privacy.title")}</h1></div></section>
-  <section class="section"><div class="wrap prose">
-    <Fragment set:html={c.privacy.bodyHtml} />
-    {c.privacy.lastReviewed ? <p class="muted">{formatDate(lang, c.privacy.lastReviewed)}</p> : <Placeholder lang={lang} what="legal review of privacy notice (Q41)" />}
-  </div></section>
+  <section class="hero">
+    <div class="wrap">
+      <h1>{c.privacy.title || t(lang, "privacy.title")}</h1>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap prose">
+      <Fragment set:html={c.privacy.bodyHtml} />
+      {c.privacy.lastReviewed ? (
+        <p class="muted">{formatDate(lang, c.privacy.lastReviewed)}</p>
+      ) : (
+        <Placeholder lang={lang} what="legal review of privacy notice (Q41)" />
+      )}
+    </div>
+  </section>
 </Base>

@@ -18,11 +18,21 @@ const strict = process.env.STRICT_CONTENT === "true";
 const failures = [];
 const fail = (id, msg) => failures.push(`${id}: ${msg}`);
 
-const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
+const walk = (d) =>
+  readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const files = walk(DIST);
-const pages = files.filter((f) => f.endsWith(".html") && !f.endsWith("/404.html") && relative(DIST, f) !== "index.html");
+const pages = files.filter(
+  (f) => f.endsWith(".html") && !f.endsWith("/404.html") && relative(DIST, f) !== "index.html",
+);
 
-const PAIRS = [["sw/", "en/"], ["sw/kuhusu/", "en/about/"], ["sw/hadithi/", "en/stories/"], ["sw/shiriki/", "en/get-involved/"], ["sw/mawasiliano/", "en/contact/"], ["sw/faragha/", "en/privacy/"]];
+const PAIRS = [
+  ["sw/", "en/"],
+  ["sw/kuhusu/", "en/about/"],
+  ["sw/hadithi/", "en/stories/"],
+  ["sw/shiriki/", "en/get-involved/"],
+  ["sw/mawasiliano/", "en/contact/"],
+  ["sw/faragha/", "en/privacy/"],
+];
 for (const [a, b] of PAIRS) {
   if (!existsSync(join(DIST, a, "index.html"))) fail("R-LNG-01", `missing /${a}`);
   if (!existsSync(join(DIST, b, "index.html"))) fail("R-LNG-01", `missing /${b}`);
@@ -38,7 +48,8 @@ for (const f of pages) {
   if (!has(/hreflang="sw"/) || !has(/hreflang="en"/)) fail("R-SEO-01", `${path} lacks hreflang alternates`);
   if (!has(/<meta property="og:image"/)) fail("R-SEO-01", `${path} has no og:image`);
   if (!has(/class="lang" href="\/(sw|en)\//)) fail("R-LNG-02", `${path} has no language toggle`);
-  if (!html.includes("The Umbrella Foundation Tanzania")) fail("R-CON-03", `${path} never states the full name`);
+  if (!html.includes("The Umbrella Foundation Tanzania"))
+    fail("R-CON-03", `${path} never states the full name`);
   if (strict && html.includes("data-placeholder")) fail("R-CON-04", `${path} contains placeholder content`);
 
   // Page weight: HTML + referenced local CSS/JS (images excluded).
@@ -54,7 +65,9 @@ if (!files.some((f) => f.endsWith("sitemap-index.xml"))) fail("R-SEO-02", "sitem
 if (!existsSync(join(DIST, "robots.txt"))) fail("R-SEO-02", "robots.txt missing");
 
 const placeholders = pages.filter((f) => readFileSync(f, "utf8").includes("data-placeholder")).length;
-console.log(`verify-build: ${pages.length} pages checked${strict ? " (strict)" : `, ${placeholders} still show placeholders`}`);
+console.log(
+  `verify-build: ${pages.length} pages checked${strict ? " (strict)" : `, ${placeholders} still show placeholders`}`,
+);
 if (failures.length) {
   console.error(failures.map((x) => "  ✗ " + x).join("\n"));
   process.exit(1);

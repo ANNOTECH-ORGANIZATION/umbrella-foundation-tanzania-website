@@ -13,22 +13,24 @@ export const sw = {
   "cta.stories": "Hadithi zetu",
   "cta.whatsapp": "WhatsApp",
   "lang.switch": "English",
-  "lang.switchLabel": "Switch language to English",
-  "skip": "Ruka hadi maudhui",
+  "lang.switchLabel": "EN: Switch language to English",
+  skip: "Ruka hadi maudhui",
 
   "home.focusTitle": "Tunachofanya",
   "home.latestTitle": "Hadithi za karibuni",
   "home.placesTitle": "Tunapofanya kazi",
   "home.placesStories": "hadithi",
   "home.communityTitle": "Jiunge na Wana-Umbrella",
-  "home.communityText": "Maelfu ya Watanzania tayari wanasaidia, mchango mdogo mmoja baada ya mwingine. Changia, jitolee, au shirikiana nasi.",
+  "home.communityText":
+    "Maelfu ya Watanzania tayari wanasaidia, mchango mdogo mmoja baada ya mwingine. Changia, jitolee, au shirikiana nasi.",
   "home.allStories": "Tazama hadithi zote",
 
   "trust.title": "Kwa nini utuamini",
   "trust.proof": "Tazama uthibitisho",
 
   "stories.title": "Programu na hadithi",
-  "stories.intro": "Kila hadithi ni shughuli halisi: ilifanyika wapi, lini, nani aliifadhili, na nini kilibadilika.",
+  "stories.intro":
+    "Kila hadithi ni shughuli halisi: ilifanyika wapi, lini, nani aliifadhili, na nini kilibadilika.",
   "stories.all": "Zote",
   "stories.none": "Bado hakuna hadithi hapa.",
   "stories.onlyOther": "Baadhi ya hadithi zinapatikana kwa Kiingereza tu.",
@@ -60,7 +62,7 @@ export const sw = {
   "involved.partnerCta": "Zungumza nasi kuhusu ushirikiano",
 
   "donate.step1": "Fungua M-Pesa: piga *150*00# au fungua programu ya M-Pesa.",
-  "donate.step2": "Chagua \"Tuma pesa\".",
+  "donate.step2": 'Chagua "Tuma pesa".',
   "donate.step3": "Weka namba iliyo hapa chini na kiasi.",
   "donate.step4": "Kabla ya kuthibitisha, angalia jina. Lazima lisomeke hivi:",
   "donate.number": "Namba ya M-Pesa",
@@ -74,7 +76,8 @@ export const sw = {
   "contact.whatsapp": "WhatsApp",
   "contact.email": "Barua pepe",
   "contact.helpTitle": "Unahitaji msaada?",
-  "contact.helpText": "Ikiwa wewe au mtu unayemfahamu anahitaji msaada, piga namba yetu ya msaada. Hatupokei maombi ya msaada kupitia tovuti.",
+  "contact.helpText":
+    "Ikiwa wewe au mtu unayemfahamu anahitaji msaada, piga namba yetu ya msaada. Hatupokei maombi ya msaada kupitia tovuti.",
   "contact.officialTitle": "Akaunti zetu rasmi",
 
   "form.title": "Tutumie ujumbe",
@@ -93,13 +96,14 @@ export const sw = {
   "form.privacy": "Tunatumia taarifa zako kukujibu tu.",
   "form.orWhatsapp": "Unapendelea WhatsApp?",
 
-  "footer.official": "Hizi ndizo akaunti zetu rasmi pekee. Tunapokea michango kupitia namba moja tu ya M-Pesa iliyo kwenye tovuti hii.",
+  "footer.official":
+    "Hizi ndizo akaunti zetu rasmi pekee. Tunapokea michango kupitia namba moja tu ya M-Pesa iliyo kwenye tovuti hii.",
   "footer.privacy": "Faragha na ridhaa",
   "footer.rights": "The Umbrella Foundation Tanzania",
 
   "privacy.title": "Faragha na ridhaa",
 
-  "placeholder": "Kishika nafasi: tunasubiri taarifa kutoka taasisi",
+  placeholder: "Kishika nafasi: tunasubiri taarifa kutoka taasisi",
   "notfound.title": "Ukurasa haupatikani",
   "notfound.text": "Ukurasa unaoutafuta haupo.",
 };

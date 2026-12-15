@@ -11,22 +11,24 @@ export const en: Record<keyof typeof sw, string> = {
   "cta.stories": "Our stories",
   "cta.whatsapp": "WhatsApp",
   "lang.switch": "Kiswahili",
-  "lang.switchLabel": "Badili lugha kuwa Kiswahili",
-  "skip": "Skip to content",
+  "lang.switchLabel": "SW: Badili lugha kuwa Kiswahili",
+  skip: "Skip to content",
 
   "home.focusTitle": "What we do",
   "home.latestTitle": "Latest stories",
   "home.placesTitle": "Where we work",
   "home.placesStories": "stories",
   "home.communityTitle": "Join the Wana-Umbrella",
-  "home.communityText": "Thousands of Tanzanians already help, one small contribution at a time. Give, volunteer, or partner with us.",
+  "home.communityText":
+    "Thousands of Tanzanians already help, one small contribution at a time. Give, volunteer, or partner with us.",
   "home.allStories": "See all stories",
 
   "trust.title": "Why you can trust us",
   "trust.proof": "See proof",
 
   "stories.title": "Programs and stories",
-  "stories.intro": "Every story is a real activity: where it happened, when, who funded it, and what changed.",
+  "stories.intro":
+    "Every story is a real activity: where it happened, when, who funded it, and what changed.",
   "stories.all": "All",
   "stories.none": "No stories here yet.",
   "stories.onlyOther": "Some stories are only available in English.",
@@ -58,21 +60,23 @@ export const en: Record<keyof typeof sw, string> = {
   "involved.partnerCta": "Talk to us about partnering",
 
   "donate.step1": "Open M-Pesa: dial *150*00# or open the M-Pesa app.",
-  "donate.step2": "Choose \"Send money\".",
+  "donate.step2": 'Choose "Send money".',
   "donate.step3": "Enter the number below and the amount.",
   "donate.step4": "Before you confirm, check the name. It must read exactly:",
   "donate.number": "M-Pesa number",
   "donate.copy": "Copy number",
   "donate.copied": "Copied",
   "donate.nameWarning": "If you see any other name, stop and contact us.",
-  "donate.onlyNumber": "We only ask for donations through this one number. We never ask for money in private messages.",
+  "donate.onlyNumber":
+    "We only ask for donations through this one number. We never ask for money in private messages.",
 
   "contact.title": "Contact us",
   "contact.phone": "Phone",
   "contact.whatsapp": "WhatsApp",
   "contact.email": "Email",
   "contact.helpTitle": "Need help?",
-  "contact.helpText": "If you or someone you know needs help, call our help line. We do not take help requests through the website.",
+  "contact.helpText":
+    "If you or someone you know needs help, call our help line. We do not take help requests through the website.",
   "contact.officialTitle": "Our official accounts",
 
   "form.title": "Send us a message",
@@ -91,13 +95,14 @@ export const en: Record<keyof typeof sw, string> = {
   "form.privacy": "We only use your details to reply to you.",
   "form.orWhatsapp": "Prefer WhatsApp?",
 
-  "footer.official": "These are our only official accounts. We only ask for donations through the one M-Pesa number on this website.",
+  "footer.official":
+    "These are our only official accounts. We only ask for donations through the one M-Pesa number on this website.",
   "footer.privacy": "Privacy and consent",
   "footer.rights": "The Umbrella Foundation Tanzania",
 
   "privacy.title": "Privacy and consent",
 
-  "placeholder": "Placeholder: waiting for the foundation",
+  placeholder: "Placeholder: waiting for the foundation",
   "notfound.title": "Page not found",
   "notfound.text": "The page you are looking for does not exist.",
 };

@@ -6,6 +6,8 @@ export const strict = String(import.meta.env.STRICT_CONTENT ?? process.env.STRIC
 
 export function assertPublishable(what: string, isPlaceholder: boolean | undefined): void {
   if (strict && isPlaceholder) {
-    throw new Error(`[content guard] "${what}" is placeholder content and cannot be published. See docs/01-project-plan.md §5.`);
+    throw new Error(
+      `[content guard] "${what}" is placeholder content and cannot be published. See docs/01-project-plan.md §5.`,
+    );
   }
 }

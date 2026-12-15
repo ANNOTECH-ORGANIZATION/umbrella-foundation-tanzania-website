@@ -5,28 +5,50 @@ import DonateSteps from "../components/DonateSteps.astro";
 import Placeholder from "../components/Placeholder.astro";
 import { getContent } from "../lib/content";
 import { routes, t } from "../i18n";
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const c = await getContent(lang);
 ---
+
 <Base lang={lang} page="involved" title={t(lang, "involved.title")} description={c.involved.donateIntro}>
-  <section class="hero"><div class="wrap"><h1>{t(lang, "involved.title")}</h1><p class="lead">{t(lang, "home.communityText")}</p></div></section>
-  <section class="section"><div class="wrap grid grid--2" style="align-items:start">
-    <DonateSteps lang={lang} intro={c.involved.donateIntro} />
-    <div>
-      <section id="volunteer" class="card" style="margin-bottom:1rem">
-        <h2>{t(lang, "involved.volunteerTitle")}</h2>
-        <p>{c.involved.volunteerText}</p>
-        <a class="btn btn--ghost" href={`${routes.contact[lang]}?type=volunteer#form`}>{t(lang, "involved.volunteerCta")}</a>
-      </section>
-      <section id="partner" class="card">
-        <h2>{t(lang, "involved.partnerTitle")}</h2>
-        <p>{c.involved.partnerText}</p>
-        <h3>{t(lang, "involved.partnerGets")}</h3>
-        <ul>{c.involved.partnerBenefits.map((b) => <li>{b}</li>)}</ul>
-        <a class="btn btn--ghost" href={`${routes.contact[lang]}?type=partner#form`}>{t(lang, "involved.partnerCta")}</a>
-      </section>
-      {c.involved.placeholder && <p style="margin-top:1rem"><Placeholder lang={lang} what="volunteer requirements and partner package (Q31, Q32)" /></p>}
+  <section class="hero">
+    <div class="wrap">
+      <h1>{t(lang, "involved.title")}</h1>
+      <p class="lead">{t(lang, "home.communityText")}</p>
     </div>
-  </div></section>
+  </section>
+  <section class="section">
+    <div class="wrap grid grid--2" style="align-items:start">
+      <DonateSteps lang={lang} intro={c.involved.donateIntro} />
+      <div>
+        <section id="volunteer" class="card" style="margin-bottom:1rem">
+          <h2>{t(lang, "involved.volunteerTitle")}</h2>
+          <p>{c.involved.volunteerText}</p>
+          <a class="btn btn--ghost" href={`${routes.contact[lang]}?type=volunteer#form`}>
+            {t(lang, "involved.volunteerCta")}
+          </a>
+        </section>
+        <section id="partner" class="card">
+          <h2>{t(lang, "involved.partnerTitle")}</h2>
+          <p>{c.involved.partnerText}</p>
+          <h3>{t(lang, "involved.partnerGets")}</h3>
+          <ul>
+            {c.involved.partnerBenefits.map((b) => (
+              <li>{b}</li>
+            ))}
+          </ul>
+          <a class="btn btn--ghost" href={`${routes.contact[lang]}?type=partner#form`}>
+            {t(lang, "involved.partnerCta")}
+          </a>
+        </section>
+        {c.involved.placeholder && (
+          <p style="margin-top:1rem">
+            <Placeholder lang={lang} what="volunteer requirements and partner package (Q31, Q32)" />
+          </p>
+        )}
+      </div>
+    </div>
+  </section>
 </Base>

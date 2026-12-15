@@ -4,19 +4,49 @@ import type { Lang } from "../config/site";
 import { storyPath, formatDate } from "../i18n";
 import { imgUrl } from "../lib/content";
 import Placeholder from "./Placeholder.astro";
-interface Props { story: Story; lang: Lang }
+interface Props {
+  story: Story;
+  lang: Lang;
+}
 const { story, lang } = Astro.props;
 const href = storyPath(story.lang, story.slug);
 ---
+
 <article class="card story-card" lang={story.lang !== lang ? story.lang : undefined}>
   <div class="media">
-    {story.mainImage
-      ? <img src={imgUrl(story.mainImage, 640)} srcset={`${imgUrl(story.mainImage, 400)} 400w, ${imgUrl(story.mainImage, 800)} 800w`} sizes="(min-width: 60rem) 33vw, 100vw" alt={story.mainImage.alt} loading="lazy" width="640" height="400" />
-      : <img src="/brand/mark.svg" alt="" width="96" height="96" loading="lazy" style="width:96px;opacity:.85" />}
+    {story.mainImage ? (
+      <img
+        src={imgUrl(story.mainImage, 640)}
+        srcset={`${imgUrl(story.mainImage, 400)} 400w, ${imgUrl(story.mainImage, 800)} 800w`}
+        sizes="(min-width: 60rem) 33vw, 100vw"
+        alt={story.mainImage.alt}
+        loading="lazy"
+        width="640"
+        height="400"
+      />
+    ) : (
+      <img
+        src="/brand/mark.svg"
+        alt=""
+        width="96"
+        height="96"
+        loading="lazy"
+        style="width:96px;opacity:.85"
+      />
+    )}
   </div>
   <div class="body">
-    <p class="meta"><span class="tag">{story.focusArea.title}</span><span>{story.place.district ? `${story.place.district}, ` : ""}{story.place.region}</span><time datetime={story.date}>{formatDate(lang, story.date)}</time></p>
-    <h3><a href={href}>{story.title}</a></h3>
+    <p class="meta">
+      <span class="tag">{story.focusArea.title}</span>
+      <span>
+        {story.place.district ? `${story.place.district}, ` : ""}
+        {story.place.region}
+      </span>
+      <time datetime={story.date}>{formatDate(lang, story.date)}</time>
+    </p>
+    <h3>
+      <a href={href}>{story.title}</a>
+    </h3>
     <p class="muted">{story.summary}</p>
     {story.placeholder && <Placeholder lang={lang} what={`story ${story.slug}: consent and approval`} />}
   </div>

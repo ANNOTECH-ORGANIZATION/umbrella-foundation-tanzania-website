@@ -5,42 +5,87 @@ import Base from "../layouts/Base.astro";
 import Placeholder from "../components/Placeholder.astro";
 import { getTranslation, imgUrl } from "../lib/content";
 import { routes, storyPath, t, formatDate, other } from "../i18n";
-interface Props { story: Story }
+interface Props {
+  story: Story;
+}
 const { story } = Astro.props;
 const lang: Lang = story.lang;
 const tr = await getTranslation(story);
 // Toggle goes to the translation, or to the other language's story list (with a notice there).
-const alternates = { [lang]: storyPath(lang, story.slug), [other(lang)]: tr ? storyPath(tr.lang, tr.slug) : routes.stories[other(lang)] };
+const alternates = {
+  [lang]: storyPath(lang, story.slug),
+  [other(lang)]: tr ? storyPath(tr.lang, tr.slug) : routes.stories[other(lang)],
+};
 const og = story.mainImage ? imgUrl(story.mainImage, 1200) : undefined;
 ---
+
 <Base lang={lang} title={story.title} description={story.summary} alternates={alternates} ogImage={og}>
   <article>
-    <section class="hero"><div class="wrap prose">
-      <p class="meta"><span class="tag">{story.focusArea.title}</span><span>{story.place.district ? `${story.place.district}, ` : ""}{story.place.region}</span><time datetime={story.date}>{formatDate(lang, story.date)}</time></p>
-      <h1>{story.title}</h1>
-      <p class="lead">{story.summary}</p>
-      {story.placeholder && <Placeholder lang={lang} what={`story ${story.slug}: consent and approval`} />}
-    </div></section>
-    <section class="section"><div class="wrap prose">
-      {story.mainImage && (
-        <figure style="margin:0 0 1.5rem">
-          <img src={imgUrl(story.mainImage, 960)} srcset={`${imgUrl(story.mainImage, 480)} 480w, ${imgUrl(story.mainImage, 960)} 960w`} sizes="(min-width: 48rem) 44rem, 100vw" alt={story.mainImage.alt} width="960" height="600" style="border-radius:var(--radius)" />
-          {story.mainImage.caption && <figcaption class="muted">{story.mainImage.caption}</figcaption>}
-        </figure>
-      )}
-      <dl class="factbox">
-        <dt>{t(lang, "story.what")}</dt><dd>{story.whatWasDone}</dd>
-        <dt>{t(lang, "story.where")}</dt><dd>{story.place.district ? `${story.place.district}, ` : ""}{story.place.region}</dd>
-        <dt>{t(lang, "story.when")}</dt><dd>{formatDate(lang, story.date)}</dd>
-        <dt>{t(lang, "story.fundedBy")}</dt><dd>{story.fundedBy}</dd>
-        <dt>{t(lang, "story.outcome")}</dt><dd>{story.outcome}</dd>
-      </dl>
-      <div style="margin-top:1.5rem"><Fragment set:html={story.bodyHtml} /></div>
-      {story.sourcePostUrl && <p><a href={story.sourcePostUrl} rel="noopener">{t(lang, "story.source")} ↗</a></p>}
-      <p style="display:flex;flex-wrap:wrap;gap:.6rem;margin-top:2rem">
-        <a class="btn btn--donate" href={`${routes.involved[lang]}#donate`}>{t(lang, "story.support")}</a>
-        <a class="btn btn--ghost" href={routes.stories[lang]}>{t(lang, "story.back")}</a>
-      </p>
-    </div></section>
+    <section class="hero">
+      <div class="wrap prose">
+        <p class="meta">
+          <span class="tag">{story.focusArea.title}</span>
+          <span>
+            {story.place.district ? `${story.place.district}, ` : ""}
+            {story.place.region}
+          </span>
+          <time datetime={story.date}>{formatDate(lang, story.date)}</time>
+        </p>
+        <h1>{story.title}</h1>
+        <p class="lead">{story.summary}</p>
+        {story.placeholder && <Placeholder lang={lang} what={`story ${story.slug}: consent and approval`} />}
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap prose">
+        {story.mainImage && (
+          <figure style="margin:0 0 1.5rem">
+            <img
+              src={imgUrl(story.mainImage, 960)}
+              srcset={`${imgUrl(story.mainImage, 480)} 480w, ${imgUrl(story.mainImage, 960)} 960w`}
+              sizes="(min-width: 48rem) 44rem, 100vw"
+              alt={story.mainImage.alt}
+              width="960"
+              height="600"
+              style="border-radius:var(--radius)"
+            />
+            {story.mainImage.caption && <figcaption class="muted">{story.mainImage.caption}</figcaption>}
+          </figure>
+        )}
+        <dl class="factbox">
+          <dt>{t(lang, "story.what")}</dt>
+          <dd>{story.whatWasDone}</dd>
+          <dt>{t(lang, "story.where")}</dt>
+          <dd>
+            {story.place.district ? `${story.place.district}, ` : ""}
+            {story.place.region}
+          </dd>
+          <dt>{t(lang, "story.when")}</dt>
+          <dd>{formatDate(lang, story.date)}</dd>
+          <dt>{t(lang, "story.fundedBy")}</dt>
+          <dd>{story.fundedBy}</dd>
+          <dt>{t(lang, "story.outcome")}</dt>
+          <dd>{story.outcome}</dd>
+        </dl>
+        <div style="margin-top:1.5rem">
+          <Fragment set:html={story.bodyHtml} />
+        </div>
+        {story.sourcePostUrl && (
+          <p>
+            <a href={story.sourcePostUrl} rel="noopener">
+              {t(lang, "story.source")} ↗
+            </a>
+          </p>
+        )}
+        <p style="display:flex;flex-wrap:wrap;gap:.6rem;margin-top:2rem">
+          <a class="btn btn--donate" href={`${routes.involved[lang]}#donate`}>
+            {t(lang, "story.support")}
+          </a>
+          <a class="btn btn--ghost" href={routes.stories[lang]}>
+            {t(lang, "story.back")}
+          </a>
+        </p>
+      </div>
+    </section>
   </article>
 </Base>

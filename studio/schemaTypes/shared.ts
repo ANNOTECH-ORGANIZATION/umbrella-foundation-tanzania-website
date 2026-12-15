@@ -17,7 +17,8 @@ export const languageField = defineField({
 export const translationGroupField = defineField({
   name: "translationGroup",
   title: "Translation group",
-  description: "Same value on the Kiswahili and English versions of this item. Copy it from the other version.",
+  description:
+    "Same value on the Kiswahili and English versions of this item. Copy it from the other version.",
   type: "string",
   initialValue: () => Math.random().toString(36).slice(2, 10),
   validation: (r) => r.required(),
@@ -30,7 +31,12 @@ export const imageWithAlt = (name: string, title: string, required = false) =>
     type: "image",
     options: { hotspot: true },
     fields: [
-      defineField({ name: "alt", title: "Alt text (describe the photo)", type: "string", validation: (r) => r.required().min(5) }),
+      defineField({
+        name: "alt",
+        title: "Alt text (describe the photo)",
+        type: "string",
+        validation: (r) => r.required().min(5),
+      }),
       defineField({ name: "caption", title: "Caption", type: "string" }),
     ],
     validation: required ? (r) => r.required() : undefined,

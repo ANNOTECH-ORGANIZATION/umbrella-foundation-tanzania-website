@@ -45,23 +45,30 @@ const Q = {
 async function fromSanity(lang: Lang): Promise<SiteContent> {
   const c = client!;
   const params = { lang };
-  const [focusAreas, rawStories, timeline, home, about, involved, privacy, partners, team] = await Promise.all([
-    c.fetch(Q.focusAreas, params),
-    c.fetch(Q.stories),
-    c.fetch(Q.timeline, params),
-    c.fetch(Q.home, params),
-    c.fetch(Q.about, params),
-    c.fetch(Q.involved, params),
-    c.fetch(Q.privacy, params),
-    c.fetch(Q.partners),
-    c.fetch(Q.team, params),
-  ]);
-  const stories: Story[] = rawStories.map((s: any) => ({ ...s, bodyHtml: s.body ? toHTML(s.body) : "", mainImage: s.mainImage?.url ? s.mainImage : null }));
+  const [focusAreas, rawStories, timeline, home, about, involved, privacy, partners, team] =
+    await Promise.all([
+      c.fetch(Q.focusAreas, params),
+      c.fetch(Q.stories),
+      c.fetch(Q.timeline, params),
+      c.fetch(Q.home, params),
+      c.fetch(Q.about, params),
+      c.fetch(Q.involved, params),
+      c.fetch(Q.privacy, params),
+      c.fetch(Q.partners),
+      c.fetch(Q.team, params),
+    ]);
+  /* eslint-disable @typescript-eslint/no-explicit-any -- raw Sanity documents, shaped by the GROQ queries above */
+  const stories: Story[] = rawStories.map((s: any) => ({
+    ...s,
+    bodyHtml: s.body ? toHTML(s.body) : "",
+    mainImage: s.mainImage?.url ? s.mainImage : null,
+  }));
   const img = (i: any): Img | null => (i?.url ? i : null);
   return {
     focusAreas,
     stories,
     timeline: timeline.map((e: any) => ({ ...e, proofUrl: e.proofUrl ?? null })),
+    /* eslint-enable @typescript-eslint/no-explicit-any */
     home: { mission: home?.mission ?? "", heroImage: img(home?.heroImage) },
     about: {
       originHtml: about?.origin ? toHTML(about.origin) : "",
@@ -76,7 +83,11 @@ async function fromSanity(lang: Lang): Promise<SiteContent> {
       partnerText: involved?.partnerText ?? "",
       partnerBenefits: involved?.partnerBenefits ?? [],
     },
-    privacy: { title: privacy?.title ?? "", bodyHtml: privacy?.body ? toHTML(privacy.body) : "", lastReviewed: privacy?.lastReviewed ?? null },
+    privacy: {
+      title: privacy?.title ?? "",
+      bodyHtml: privacy?.body ? toHTML(privacy.body) : "",
+      lastReviewed: privacy?.lastReviewed ?? null,
+    },
     partners,
     team,
   };
@@ -96,12 +107,14 @@ export async function getAllStories(): Promise<Story[]> {
   const sets = await Promise.all(langs.map(getContent));
   // seed returns the same story list for each language; de-duplicate by lang+slug
   const seen = new Set<string>();
-  return sets
-    .flatMap((c) => c.stories)
-    // consented + approved stories always; seed placeholders only in non-strict (preview) builds
-    .filter((s) => (s.consentConfirmed && !!s.approvedBy && !s.placeholder) || (!strict && s.placeholder))
-    .filter((s) => (seen.has(s.lang + s.slug) ? false : (seen.add(s.lang + s.slug), true)))
-    .sort((a, b) => b.date.localeCompare(a.date));
+  return (
+    sets
+      .flatMap((c) => c.stories)
+      // consented + approved stories always; seed placeholders only in non-strict (preview) builds
+      .filter((s) => (s.consentConfirmed && !!s.approvedBy && !s.placeholder) || (!strict && s.placeholder))
+      .filter((s) => (seen.has(s.lang + s.slug) ? false : (seen.add(s.lang + s.slug), true)))
+      .sort((a, b) => b.date.localeCompare(a.date))
+  );
 }
 
 export async function getStories(lang: Lang): Promise<Story[]> {
@@ -116,7 +129,9 @@ export async function getOtherLangOnly(lang: Lang): Promise<Story[]> {
 }
 
 export async function getTranslation(story: Story): Promise<Story | undefined> {
-  return (await getAllStories()).find((s) => s.translationGroup === story.translationGroup && s.lang !== story.lang);
+  return (await getAllStories()).find(
+    (s) => s.translationGroup === story.translationGroup && s.lang !== story.lang,
+  );
 }
 
 /** Sanity image CDN: resize and convert to WebP (budget: 200 KB per image). */

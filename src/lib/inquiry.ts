@@ -19,10 +19,22 @@ export type FieldError = "name" | "contact" | "type" | "message" | "language" | 
 const PHONE = /^\+?[0-9][0-9 ()-]{6,18}[0-9]$/;
 const EMAIL = /^[^\s@<>"]{1,64}@[^\s@<>"]{1,255}\.[a-z]{2,}$/i;
 
-const clean = (v: unknown, max: number) =>
-  typeof v === "string" ? v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, max + 1) : "";
+// Control characters except tab, newline and carriage return.
+// eslint-disable-next-line no-control-regex
+const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g;
 
-export function parseInquiry(form: Record<string, unknown>): { ok: true; value: Inquiry } | { ok: false; errors: FieldError[] } {
+// Strips control characters from visitor input and caps its length.
+const clean = (v: unknown, max: number) =>
+  typeof v === "string"
+    ? v
+        .replace(CONTROL, "")
+        .trim()
+        .slice(0, max + 1)
+    : "";
+
+export function parseInquiry(
+  form: Record<string, unknown>,
+): { ok: true; value: Inquiry } | { ok: false; errors: FieldError[] } {
   const errors: FieldError[] = [];
   // Honeypot: a hidden field humans never fill in.
   if (clean(form.website, 200) !== "") return { ok: false, errors: ["spam"] };
@@ -48,7 +60,10 @@ export const isEmail = (contact: string) => EMAIL.test(contact);
 /** Strips CR/LF so user input can never inject email headers. */
 const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ");
 
-export function formatEmail(q: Inquiry, pageUrl: string): { subject: string; text: string; replyTo?: string } {
+export function formatEmail(
+  q: Inquiry,
+  pageUrl: string,
+): { subject: string; text: string; replyTo?: string } {
   return {
     subject: oneLine(`[Website] ${q.type}: ${q.name}`).slice(0, 150),
     replyTo: isEmail(q.contact) ? q.contact : undefined,

@@ -8,31 +8,48 @@ import Placeholder from "../components/Placeholder.astro";
 import { getContent, getStories, getAllStories, imgUrl } from "../lib/content";
 import { routes, t } from "../i18n";
 
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const c = await getContent(lang);
 let latest = (await getStories(lang)).slice(0, 3);
-if (latest.length < 3) latest = [...latest, ...(await getAllStories()).filter((s) => s.lang !== lang)].slice(0, 3);
+if (latest.length < 3)
+  latest = [...latest, ...(await getAllStories()).filter((s) => s.lang !== lang)].slice(0, 3);
 const all = await getAllStories();
 const regions = ["Dar es Salaam", "Dodoma", "Arusha", "Pwani"].map((r) => ({
   region: r,
   count: new Set(all.filter((s) => s.place.region === r).map((s) => s.translationGroup)).size,
 }));
 ---
+
 <Base lang={lang} page="home" title={t(lang, "nav.home")} description={c.home.mission} jsonLd>
   <section class="hero hero--home">
     <div class="wrap hero-grid">
       <div>
-      <h1>{c.home.mission}</h1>
-      {c.home.placeholder && <Placeholder lang={lang} what="home mission wording (Kiswahili review)" />}
-      <div class="actions">
-        <a class="btn btn--donate" href={`${routes.involved[lang]}#donate`}>{t(lang, "cta.donate")}</a>
-        <a class="btn btn--ghost" href={routes.stories[lang]}>{t(lang, "cta.stories")}</a>
+        <h1>{c.home.mission}</h1>
+        {c.home.placeholder && <Placeholder lang={lang} what="home mission wording (Kiswahili review)" />}
+        <div class="actions">
+          <a class="btn btn--donate" href={`${routes.involved[lang]}#donate`}>
+            {t(lang, "cta.donate")}
+          </a>
+          <a class="btn btn--ghost" href={routes.stories[lang]}>
+            {t(lang, "cta.stories")}
+          </a>
+        </div>
       </div>
-      </div>
-      {c.home.heroImage
-        ? <img class="hero-art" src={imgUrl(c.home.heroImage, 600)} alt={c.home.heroImage.alt} width="300" height="300" style="border-radius:var(--radius)" />
-        : <img class="hero-art" src="/brand/mark.svg" alt="" width="300" height="300" />}
+      {c.home.heroImage ? (
+        <img
+          class="hero-art"
+          src={imgUrl(c.home.heroImage, 600)}
+          alt={c.home.heroImage.alt}
+          width="300"
+          height="300"
+          style="border-radius:var(--radius)"
+        />
+      ) : (
+        <img class="hero-art" src="/brand/mark.svg" alt="" width="300" height="300" />
+      )}
     </div>
   </section>
 
@@ -48,8 +65,14 @@ const regions = ["Dar es Salaam", "Dodoma", "Arusha", "Pwani"].map((r) => ({
   <section class="section section--tint" aria-labelledby="latest-h">
     <div class="wrap">
       <h2 id="latest-h">{t(lang, "home.latestTitle")}</h2>
-      <div class="grid grid--3">{latest.map((s) => <StoryCard story={s} lang={lang} />)}</div>
-      <p style="margin-top:1.2rem"><a href={routes.stories[lang]}>{t(lang, "home.allStories")} →</a></p>
+      <div class="grid grid--3">
+        {latest.map((s) => (
+          <StoryCard story={s} lang={lang} />
+        ))}
+      </div>
+      <p style="margin-top:1.2rem">
+        <a href={routes.stories[lang]}>{t(lang, "home.allStories")} →</a>
+      </p>
     </div>
   </section>
 
@@ -57,7 +80,14 @@ const regions = ["Dar es Salaam", "Dodoma", "Arusha", "Pwani"].map((r) => ({
     <div class="wrap">
       <h2 id="places-h">{t(lang, "home.placesTitle")}</h2>
       <div class="places">
-        {regions.map((r) => <div class="place"><strong>{r.region}</strong><span>{r.count} {t(lang, "home.placesStories")}</span></div>)}
+        {regions.map((r) => (
+          <div class="place">
+            <strong>{r.region}</strong>
+            <span>
+              {r.count} {t(lang, "home.placesStories")}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   </section>
@@ -67,9 +97,15 @@ const regions = ["Dar es Salaam", "Dodoma", "Arusha", "Pwani"].map((r) => ({
       <h2 id="community-h">{t(lang, "home.communityTitle")}</h2>
       <p class="lead">{t(lang, "home.communityText")}</p>
       <div class="hero actions" style="background:none;padding:0;display:flex;flex-wrap:wrap;gap:.6rem">
-        <a class="btn btn--donate" href={`${routes.involved[lang]}#donate`}>{t(lang, "cta.donate")}</a>
-        <a class="btn btn--ghost" href={`${routes.involved[lang]}#volunteer`}>{t(lang, "involved.volunteerTitle")}</a>
-        <a class="btn btn--ghost" href={`${routes.involved[lang]}#partner`}>{t(lang, "involved.partnerTitle")}</a>
+        <a class="btn btn--donate" href={`${routes.involved[lang]}#donate`}>
+          {t(lang, "cta.donate")}
+        </a>
+        <a class="btn btn--ghost" href={`${routes.involved[lang]}#volunteer`}>
+          {t(lang, "involved.volunteerTitle")}
+        </a>
+        <a class="btn btn--ghost" href={`${routes.involved[lang]}#partner`}>
+          {t(lang, "involved.partnerTitle")}
+        </a>
       </div>
     </div>
   </section>

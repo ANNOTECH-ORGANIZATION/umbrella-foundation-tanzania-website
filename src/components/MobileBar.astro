@@ -2,10 +2,17 @@
 import type { Lang } from "../config/site";
 import { site } from "../config/site";
 import { routes, t } from "../i18n";
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 ---
+
 <div class="mobile-bar">
-  <a class="btn btn--donate" href={`${routes.involved[lang]}#donate`}>{t(lang, "cta.donate")}</a>
-  <a class="btn btn--wa" href={`https://wa.me/${site.contact.whatsapp.e164}`} rel="noopener">{t(lang, "cta.whatsapp")}</a>
+  <a class="btn btn--donate" href={`${routes.involved[lang]}#donate`}>
+    {t(lang, "cta.donate")}
+  </a>
+  <a class="btn btn--wa" href={`https://wa.me/${site.contact.whatsapp.e164}`} rel="noopener">
+    {t(lang, "cta.whatsapp")}
+  </a>
 </div>

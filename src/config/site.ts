@@ -21,9 +21,24 @@ export const site = {
     email: { address: "", verified: false }, // [OPEN Q26]
   },
   social: [
-    { platform: "Instagram", handle: "@theumbrella_foundation", url: "https://www.instagram.com/theumbrella_foundation/", owner: "foundation" },
-    { platform: "TikTok", handle: "@esko_donald", url: "https://www.tiktok.com/@esko_donald", owner: "founder" },
-    { platform: "Instagram", handle: "@esko_donald", url: "https://www.instagram.com/esko_donald/", owner: "founder" },
+    {
+      platform: "Instagram",
+      handle: "@theumbrella_foundation",
+      url: "https://www.instagram.com/theumbrella_foundation/",
+      owner: "foundation",
+    },
+    {
+      platform: "TikTok",
+      handle: "@esko_donald",
+      url: "https://www.tiktok.com/@esko_donald",
+      owner: "founder",
+    },
+    {
+      platform: "Instagram",
+      handle: "@esko_donald",
+      url: "https://www.instagram.com/esko_donald/",
+      owner: "founder",
+    },
   ],
 } as const;
 

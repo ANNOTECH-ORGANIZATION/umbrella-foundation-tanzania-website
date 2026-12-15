@@ -4,16 +4,20 @@
 
 | Event | What happens |
 | --- | --- |
-| Push to any branch / PR | GitHub Actions: install, lint, `astro check`, build, link check, Lighthouse CI, axe. Cloudflare Pages builds a preview URL |
+| Push to any branch / PR | GitHub Actions (`.github/workflows/ci.yml`): lint and format, type checks, unit tests, build, `verify-build`, browser QA (axe, links, language toggle, Donate link), Lighthouse budget. Cloudflare Pages builds a preview URL |
 | Merge to `main` | Cloudflare Pages builds and deploys production |
 | Editor publishes in Sanity | Sanity webhook calls the Cloudflare Pages deploy hook; production rebuilds |
-| Monthly (1st of month) | Dependabot/Renovate opens dependency update PRs |
+| Weekly (Monday) | `backup-content.yml` exports the Sanity dataset (§5) |
+| Monthly | Dependabot opens dependency update PRs |
 
 Production build guards (fail the build):
 
-- Placeholder content still present (`[PLACEHOLDER]` marker or `TODO` in content) (R-CON-04)
-- `donation.ts` not verified (R-DON-02)
-- A story without consent or approver (defence in depth beyond Sanity validation)
+Set `STRICT_CONTENT=true` on the production environment only. Then:
+
+- Placeholder content still present fails the build (R-CON-04)
+- `donation.ts` not verified (no valid date, fewer than two different names, or a malformed number) fails the build (R-DON-02)
+- A story without consent or approver is never fetched: the Sanity query only asks for
+  consented, approved stories (defence in depth beyond Sanity validation, R-CON-05)
 
 ## 2. Configuration
 
@@ -23,10 +27,14 @@ Production build guards (fail the build):
 | `PUBLIC_SANITY_DATASET` | Build | No | Cloudflare Pages per environment |
 | `SANITY_API_READ_TOKEN` | Build, only if drafts preview is enabled (D-07) | Yes | Cloudflare Pages (preview only) |
 | `PUBLIC_SITE_URL` | Build (canonical, sitemap) | No | Cloudflare Pages |
-| `TURNSTILE_SITE_KEY` | Build | No | Cloudflare Pages |
+| `STRICT_CONTENT` | Build guards | No | Cloudflare Pages, production: `true`; previews: `false` |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Build | No | Cloudflare Pages |
 | `TURNSTILE_SECRET_KEY` | Function | Yes | Cloudflare Pages |
+| `EMAIL_PROVIDER` | Function | No | Cloudflare Pages: `resend` on production, `log` on previews |
+| `RESEND_API_KEY` | Function | Yes | Cloudflare Pages (production) |
 | `INQUIRY_TO`, `INQUIRY_FROM` | Function | No | Cloudflare Pages |
-| `CF_PAGES_DEPLOY_HOOK` | Sanity webhook | Yes | Sanity webhook settings |
+| Deploy hook URL | Sanity webhook | Yes | Created in Cloudflare Pages, pasted into Sanity (§3a) |
+| `SANITY_PROJECT_ID` (variable), `SANITY_BACKUP_TOKEN` (secret) | Backup workflow | Token: yes | GitHub repository settings → Secrets and variables → Actions |
 
 An `.env.example` in the repo lists all variables without values.
 
@@ -41,6 +49,41 @@ An `.env.example` in the repo lists all variables without values.
 5. Create a free Resend account, verify the sending domain (DNS records in Cloudflare), and set
    `RESEND_API_KEY`, `INQUIRY_TO`, `INQUIRY_FROM`, `TURNSTILE_SECRET_KEY` and `EMAIL_PROVIDER=resend`
    as Pages secrets/variables.
+
+## 3a. Publish → rebuild (Sanity webhook)
+
+1. Cloudflare Pages → the project → Settings → Builds → **Deploy hooks** → add hook
+   "Sanity publish", branch `main`. Copy the URL (treat it as a secret).
+2. sanity.io/manage → the project → API → **Webhooks** → Create:
+   - URL: the deploy hook URL; Dataset: `production`; HTTP method: `POST`
+   - Trigger on: Create, Update, Delete
+   - Filter: `_type in ["story","homePage","aboutPage","getInvolvedPage","legalPage","timelineEvent","focusArea","location","teamMember","partner"]`
+   - Drafts: **off** (only published changes rebuild the site)
+3. Test: publish a small change, watch Cloudflare Pages → Deployments; the site updates in
+   about 2 minutes.
+
+## 3b. Form rate limit (Cloudflare WAF)
+
+Security → WAF → Rate limiting rules → create one rule:
+
+- If: URI path equals `/api/inquiry` and request method equals `POST`
+- Count by: IP; Action: Block
+- Threshold: the strictest the plan allows. The docs asked for 5 requests per 10 minutes
+  (R-FRM-03). The free plan only allows short windows (10 seconds at the time of writing), so on
+  free use 2 requests per 10 seconds and rely on Turnstile for the rest (D-15). A paid plan
+  allows the full 10-minute window.
+
+## 3c. Content backup
+
+1. In Sanity → API → Tokens, create a robot token with the **Viewer** role, named
+   "GitHub backup".
+2. In GitHub → repository Settings → Secrets and variables → Actions: add secret
+   `SANITY_BACKUP_TOKEN` (the token) and variable `SANITY_PROJECT_ID`.
+3. Actions → "Backup content" → Run workflow. Check that the run has an artifact named
+   `sanity-production-<date>.tar.gz` (R-OPS-05).
+
+Restore: `cd studio && pnpm exec sanity dataset import <file>.tar.gz production --replace`
+(to a new dataset first if in doubt).
 
 ## 4. Runbook
 
@@ -60,8 +103,8 @@ An `.env.example` in the repo lists all variables without values.
 ## 5. Backups
 
 - Code: GitHub (plus local clones)
-- Content: weekly `sanity dataset export` by a scheduled GitHub Action, stored as a
-  workflow artifact (90 days) [DECIDE D-11: longer-term storage]
+- Content: weekly `sanity dataset export` by `.github/workflows/backup-content.yml`
+  (Mondays), stored as a workflow artifact for 90 days. Setup in §3c [DECIDE D-11: longer-term storage]
 - Images: included in the dataset export
 - Config and payment details: in git history
 

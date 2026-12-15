@@ -4,34 +4,55 @@ import Base from "../layouts/Base.astro";
 import StoryCard from "../components/StoryCard.astro";
 import { getContent, getStories, getOtherLangOnly } from "../lib/content";
 import { t } from "../i18n";
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const c = await getContent(lang);
 const stories = await getStories(lang);
 const otherOnly = await getOtherLangOnly(lang);
 const keys = new Set([...stories, ...otherOnly].map((s) => s.focusArea.key));
 ---
+
 <Base lang={lang} page="stories" title={t(lang, "stories.title")} description={t(lang, "stories.intro")}>
-  <section class="hero"><div class="wrap">
-    <h1>{t(lang, "stories.title")}</h1>
-    <p class="lead">{t(lang, "stories.intro")}</p>
-    <p class="meta" style="gap:.5rem">
-      <a class="tag" href="#all">{t(lang, "stories.all")}</a>
-      {c.focusAreas.filter((f) => keys.has(f.key)).map((f) => <a class="tag" href={`#${f.key}`}>{f.title}</a>)}
-    </p>
-  </div></section>
-  <section class="section" id="all"><div class="wrap">
-    {stories.length === 0 && otherOnly.length === 0 && <p>{t(lang, "stories.none")}</p>}
-    {c.focusAreas.map((f) => {
-      const mine = stories.filter((s) => s.focusArea.key === f.key);
-      const theirs = otherOnly.filter((s) => s.focusArea.key === f.key);
-      return (mine.length + theirs.length > 0) && (
-        <section id={f.key} style="margin-bottom:2.5rem">
-          <h2>{f.title}</h2>
-          <div class="grid grid--3">{[...mine, ...theirs].map((s) => <StoryCard story={s} lang={lang} />)}</div>
-        </section>
-      );
-    })}
-    {otherOnly.length > 0 && <p class="notice">{t(lang, "stories.onlyOther")}</p>}
-  </div></section>
+  <section class="hero">
+    <div class="wrap">
+      <h1>{t(lang, "stories.title")}</h1>
+      <p class="lead">{t(lang, "stories.intro")}</p>
+      <p class="meta" style="gap:.5rem">
+        <a class="tag" href="#all">
+          {t(lang, "stories.all")}
+        </a>
+        {c.focusAreas
+          .filter((f) => keys.has(f.key))
+          .map((f) => (
+            <a class="tag" href={`#${f.key}`}>
+              {f.title}
+            </a>
+          ))}
+      </p>
+    </div>
+  </section>
+  <section class="section" id="all">
+    <div class="wrap">
+      {stories.length === 0 && otherOnly.length === 0 && <p>{t(lang, "stories.none")}</p>}
+      {c.focusAreas.map((f) => {
+        const mine = stories.filter((s) => s.focusArea.key === f.key);
+        const theirs = otherOnly.filter((s) => s.focusArea.key === f.key);
+        return (
+          mine.length + theirs.length > 0 && (
+            <section id={f.key} style="margin-bottom:2.5rem">
+              <h2>{f.title}</h2>
+              <div class="grid grid--3">
+                {[...mine, ...theirs].map((s) => (
+                  <StoryCard story={s} lang={lang} />
+                ))}
+              </div>
+            </section>
+          )
+        );
+      })}
+      {otherOnly.length > 0 && <p class="notice">{t(lang, "stories.onlyOther")}</p>}
+    </div>
+  </section>
 </Base>

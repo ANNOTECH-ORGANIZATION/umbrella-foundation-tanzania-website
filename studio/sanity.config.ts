@@ -11,20 +11,22 @@ export default defineConfig({
   plugins: [
     structureTool({
       structure: (S) =>
-        S.list().title("Content").items([
-          S.documentTypeListItem("story").title("Stories / Hadithi"),
-          S.divider(),
-          S.documentTypeListItem("homePage").title("Home page"),
-          S.documentTypeListItem("aboutPage").title("About page"),
-          S.documentTypeListItem("getInvolvedPage").title("Get Involved page"),
-          S.documentTypeListItem("legalPage").title("Privacy page"),
-          S.divider(),
-          S.documentTypeListItem("timelineEvent").title("Timeline"),
-          S.documentTypeListItem("focusArea").title("Focus areas"),
-          S.documentTypeListItem("location").title("Places"),
-          S.documentTypeListItem("teamMember").title("Team"),
-          S.documentTypeListItem("partner").title("Partners"),
-        ]),
+        S.list()
+          .title("Content")
+          .items([
+            S.documentTypeListItem("story").title("Stories / Hadithi"),
+            S.divider(),
+            S.documentTypeListItem("homePage").title("Home page"),
+            S.documentTypeListItem("aboutPage").title("About page"),
+            S.documentTypeListItem("getInvolvedPage").title("Get Involved page"),
+            S.documentTypeListItem("legalPage").title("Privacy page"),
+            S.divider(),
+            S.documentTypeListItem("timelineEvent").title("Timeline"),
+            S.documentTypeListItem("focusArea").title("Focus areas"),
+            S.documentTypeListItem("location").title("Places"),
+            S.documentTypeListItem("teamMember").title("Team"),
+            S.documentTypeListItem("partner").title("Partners"),
+          ]),
     }),
   ],
   schema: { types: schemaTypes },

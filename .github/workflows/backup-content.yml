@@ -1,0 +1,54 @@
+# Weekly export of the Sanity dataset (stories, pages, images) as a workflow artifact.
+# Requirement R-OPS-05; docs/08-deployment-and-operations.md §5. Artifacts are kept 90 days (D-11).
+# Needs: repository variable SANITY_PROJECT_ID and secret SANITY_BACKUP_TOKEN (a Sanity
+# robot token with Viewer role). Until both exist, the job reports "skipped" and passes.
+name: Backup content
+on:
+  schedule:
+    - cron: "17 2 * * 1" # Mondays 02:17 UTC (05:17 in Tanzania)
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: studio } }
+    env:
+      SANITY_STUDIO_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+      SANITY_STUDIO_DATASET: ${{ vars.SANITY_DATASET || 'production' }}
+      SANITY_AUTH_TOKEN: ${{ secrets.SANITY_BACKUP_TOKEN }}
+    steps:
+      - name: Check configuration
+        id: cfg
+        working-directory: .
+        run: |
+          if [ -z "$SANITY_STUDIO_PROJECT_ID" ] || [ -z "$SANITY_AUTH_TOKEN" ]; then
+            echo "Sanity is not configured yet: skipping backup." >> "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.cfg.outputs.ready == 'true'
+        uses: actions/checkout@v4
+      - if: steps.cfg.outputs.ready == 'true'
+        uses: pnpm/action-setup@v4
+        with: { package_json_file: studio/package.json }
+      - if: steps.cfg.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: pnpm, cache-dependency-path: studio/pnpm-lock.yaml }
+      - if: steps.cfg.outputs.ready == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.cfg.outputs.ready == 'true'
+        name: Export dataset
+        run: |
+          name="sanity-${SANITY_STUDIO_DATASET}-$(date -u +%Y-%m-%d).tar.gz"
+          pnpm exec sanity dataset export "$SANITY_STUDIO_DATASET" "$name" --overwrite
+          echo "BACKUP_FILE=$name" >> "$GITHUB_ENV"
+          echo "Exported \`$name\` ($(du -h "$name" | cut -f1))." >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.cfg.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP_FILE }}
+          path: studio/${{ env.BACKUP_FILE }}
+          retention-days: 90
+          if-no-files-found: error

@@ -87,7 +87,8 @@ sequenceDiagram
   F-->>B: Redirect to thank-you message (303) or show errors
 ```
 
-- **Rate limit:** Cloudflare rate-limiting rule, 5 submissions per IP per 10 minutes.
+- **Rate limit:** Cloudflare rate-limiting rule on `POST /api/inquiry` per IP. 5 per 10 minutes needs a paid
+  plan; on the free plan the window is short, so the rule is tighter and Turnstile does the rest (doc 08 §3b, D-15).
 - **Email:** subject `[Website] <type>: <name>`, body with all fields and the page
   language. Sent through the Resend HTTP API (`RESEND_API_KEY`, `INQUIRY_TO`, `INQUIRY_FROM` set as
   Cloudflare Pages secrets) to the foundation inbox (D-05). Reply-To is the visitor's email when given.

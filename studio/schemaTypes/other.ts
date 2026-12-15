@@ -2,11 +2,19 @@ import { defineField, defineType } from "sanity";
 import { imageWithAlt, languageField, translationGroupField } from "./shared";
 
 export const focusArea = defineType({
-  name: "focusArea", title: "Focus area", type: "document",
+  name: "focusArea",
+  title: "Focus area",
+  type: "document",
   fields: [
-    languageField, translationGroupField,
+    languageField,
+    translationGroupField,
     defineField({ name: "title", type: "string", validation: (r) => r.required() }),
-    defineField({ name: "slug", type: "slug", options: { source: "title" }, validation: (r) => r.required() }),
+    defineField({
+      name: "slug",
+      type: "slug",
+      options: { source: "title" },
+      validation: (r) => r.required(),
+    }),
     defineField({ name: "description", type: "text", rows: 2 }),
     defineField({ name: "order", type: "number", validation: (r) => r.required() }),
   ],
@@ -14,21 +22,36 @@ export const focusArea = defineType({
 });
 
 export const location = defineType({
-  name: "location", title: "Place", type: "document",
+  name: "location",
+  title: "Place",
+  type: "document",
   fields: [
     defineField({ name: "region", type: "string", validation: (r) => r.required() }),
     defineField({ name: "district", type: "string" }),
-    defineField({ name: "slug", type: "slug", options: { source: (d: any) => `${d.region}-${d.district ?? ""}` }, validation: (r) => r.required() }),
+    defineField({
+      name: "slug",
+      type: "slug",
+      options: { source: (d: any) => `${d.region}-${d.district ?? ""}` },
+      validation: (r) => r.required(),
+    }),
   ],
   preview: { select: { title: "region", subtitle: "district" } },
 });
 
 export const timelineEvent = defineType({
-  name: "timelineEvent", title: "Timeline event", type: "document",
+  name: "timelineEvent",
+  title: "Timeline event",
+  type: "document",
   fields: [
-    languageField, translationGroupField,
+    languageField,
+    translationGroupField,
     defineField({ name: "date", type: "date", validation: (r) => r.required() }),
-    defineField({ name: "datePrecision", type: "string", initialValue: "day", options: { list: ["day", "month", "year"], layout: "radio" } }),
+    defineField({
+      name: "datePrecision",
+      type: "string",
+      initialValue: "day",
+      options: { list: ["day", "month", "year"], layout: "radio" },
+    }),
     defineField({ name: "title", type: "string", validation: (r) => r.required() }),
     defineField({ name: "description", type: "text", rows: 2 }),
     defineField({ name: "proofUrl", title: "Proof link (optional)", type: "url" }),
@@ -37,33 +60,76 @@ export const timelineEvent = defineType({
 });
 
 export const teamMember = defineType({
-  name: "teamMember", title: "Team member", type: "document",
+  name: "teamMember",
+  title: "Team member",
+  type: "document",
   fields: [
     defineField({ name: "name", type: "string", validation: (r) => r.required() }),
-    defineField({ name: "role", type: "object", fields: [{ name: "sw", type: "string" }, { name: "en", type: "string" }] }),
-    defineField({ name: "bio", type: "object", fields: [{ name: "sw", type: "text" }, { name: "en", type: "text" }] }),
+    defineField({
+      name: "role",
+      type: "object",
+      fields: [
+        { name: "sw", type: "string" },
+        { name: "en", type: "string" },
+      ],
+    }),
+    defineField({
+      name: "bio",
+      type: "object",
+      fields: [
+        { name: "sw", type: "text" },
+        { name: "en", type: "text" },
+      ],
+    }),
     imageWithAlt("photo", "Photo"),
-    defineField({ name: "consentToPublish", title: "Agreed to be shown on the website", type: "boolean", initialValue: false }),
+    defineField({
+      name: "consentToPublish",
+      title: "Agreed to be shown on the website",
+      type: "boolean",
+      initialValue: false,
+    }),
     defineField({ name: "order", type: "number" }),
   ],
 });
 
 export const partner = defineType({
-  name: "partner", title: "Partner", type: "document",
+  name: "partner",
+  title: "Partner",
+  type: "document",
   fields: [
     defineField({ name: "name", type: "string", validation: (r) => r.required() }),
     defineField({ name: "url", type: "url" }),
     imageWithAlt("logo", "Logo"),
-    defineField({ name: "permissionConfirmed", title: "Written permission to show name and logo", type: "boolean", initialValue: false }),
+    defineField({
+      name: "permissionConfirmed",
+      title: "Written permission to show name and logo",
+      type: "boolean",
+      initialValue: false,
+    }),
     defineField({ name: "since", type: "date" }),
   ],
 });
 
 const page = (name: string, title: string, fields: any[]) =>
-  defineType({ name, title, type: "document", fields: [languageField, ...fields], preview: { select: { subtitle: "language" }, prepare: ({ subtitle }) => ({ title, subtitle: subtitle?.toUpperCase() }) } });
+  defineType({
+    name,
+    title,
+    type: "document",
+    fields: [languageField, ...fields],
+    preview: {
+      select: { subtitle: "language" },
+      prepare: ({ subtitle }) => ({ title, subtitle: subtitle?.toUpperCase() }),
+    },
+  });
 
 export const homePage = page("homePage", "Home page", [
-  defineField({ name: "mission", title: "Mission (one sentence)", type: "text", rows: 2, validation: (r) => r.required() }),
+  defineField({
+    name: "mission",
+    title: "Mission (one sentence)",
+    type: "text",
+    rows: 2,
+    validation: (r) => r.required(),
+  }),
   imageWithAlt("heroImage", "Hero photo"),
 ]);
 

@@ -43,32 +43,33 @@ allowed for: expect slower answers from the foundation in the last week of Decem
 
 ### M1. Foundations (developer, about 1 day)
 
-- [ ] Scaffold Astro project (TypeScript, strict), Node LTS, pnpm, lockfile committed
-- [ ] Code quality: ESLint, Prettier, `astro check`
-- [ ] GitHub Actions: install, lint, type check, build, link check, Lighthouse CI budget
+- [x] Scaffold Astro project (TypeScript, strict), Node LTS, pnpm, lockfile committed
+- [x] Code quality: ESLint, Prettier, `astro check`
+- [x] GitHub Actions: install, lint, type check, tests, build, link check, axe, Lighthouse CI budget; weekly content backup
 - [ ] Branch protection on `main`: PR plus passing checks required
 - [ ] Cloudflare Pages project connected to the repo: `main` deploys production, other branches deploy previews
 - [ ] Sanity project (free plan), datasets `production` and `development`, Studio in `/studio` folder, deployed to `<name>.sanity.studio`
-- [ ] Environment variables documented in doc 08
+- [x] Environment variables documented in doc 08
 
 ### M2. Pages and components (developer, about 1 day)
 
-- [ ] Layout: header with language toggle, Donate button on every page, footer with official accounts
-- [ ] Pages per doc 03: Home, About, Programs and Stories, Story detail, Get Involved, Contact, Privacy and Consent, 404
-- [ ] UI strings in `src/i18n/sw.ts` and `src/i18n/en.ts`
-- [ ] Placeholder guard: production build fails if placeholder content remains (doc 10, R-CON-04)
+- [x] Layout: header with language toggle, Donate button on every page, footer with official accounts
+- [x] Pages per doc 03: Home, About, Programs and Stories, Story detail, Get Involved, Contact, Privacy and Consent, 404
+- [x] UI strings in `src/i18n/sw.ts` and `src/i18n/en.ts`
+- [x] Placeholder guard: production build fails if placeholder content remains (doc 10, R-CON-04)
 
 ### M3. CMS and content flow (developer, half a day)
 
-- [ ] Schemas per doc 04, with validation (consent and approver required)
-- [ ] Sanity webhook to Cloudflare Pages deploy hook on publish
+- [x] Schemas per doc 04, with validation (consent and approver required)
+- [ ] Sanity webhook to Cloudflare Pages deploy hook on publish (steps written in doc 08 §3a; needs the accounts)
 - [ ] Draft preview for editors [DECIDE D-07]
 
 ### M4. Donations and form (developer, half a day)
 
-- [ ] Donation section reads from protected config file (doc 05), copy-number button
-- [ ] `/api/inquiry` Pages Function: validation, honeypot, Turnstile, email delivery, rate limit
-- [ ] Privacy notice text states the form stores nothing
+- [x] Donation section reads from protected config file (doc 05), copy-number button
+- [x] `/api/inquiry` Pages Function: validation, honeypot, Turnstile, email delivery (tested)
+- [ ] Rate-limit rule in Cloudflare (doc 08 §3b; needs the account)
+- [x] Privacy notice text states the form stores nothing
 
 ### M5. Real content (foundation plus developer, 1 to 2 weeks, runs alongside M2 to M4)
 

@@ -131,7 +131,7 @@ More: [docs/02-architecture.md](docs/02-architecture.md).
 | Hosting | Cloudflare Pages + one Pages Function |
 | Spam protection | Cloudflare Turnstile |
 | Form email | [Resend](https://resend.com) HTTP API |
-| Tests | Vitest, `astro check`, post-build checks (`scripts/verify-build.mjs`) |
+| Tests | Vitest, `astro check`, ESLint, post-build checks, Playwright + axe, Lighthouse CI |
 | CI | GitHub Actions; Dependabot monthly |
 | Fonts | System font stack (no web-font download); logo is an image |
 
@@ -155,7 +155,7 @@ Running cost at launch: the domain only. Everything else fits in free plans
 ├─ functions/api/       # inquiry.ts: the contact form endpoint (Cloudflare Pages Function)
 ├─ studio/              # Sanity Studio: schemas with consent and approval rules
 ├─ public/              # logos, favicons, _headers (security), _redirects
-├─ scripts/             # verify-build.mjs: checks the built site against requirements
+├─ scripts/             # verify-build.mjs and qa.mjs: check the built site against requirements
 ├─ tests/               # unit tests
 └─ docs/                # plan, system docs, brand, proposal, research (start at docs/README.md)
 ```
@@ -189,6 +189,9 @@ uses the sample content.
 | `pnpm check` | Type-check Astro and TypeScript |
 | `pnpm test` | Unit tests (form parsing and email formatting) |
 | `pnpm verify` | Check the build: both languages, hreflang, sitemap, page weight, no placeholders in strict mode |
+| `pnpm qa` | Open every built page in Chromium: accessibility (axe), broken links, language toggle, Donate link |
+| `pnpm lhci` | Lighthouse on a throttled phone: speed, accessibility and SEO scores, page-weight budget |
+| `pnpm lint` / `pnpm format` | ESLint and Prettier: check / fix |
 
 The editor runs separately:
 

@@ -35,9 +35,12 @@ const ld = {
   logo: new URL("/brand/logo.png", siteUrl).toString(),
   sameAs: site.social.map((s) => s.url),
   address: { "@type": "PostalAddress", addressLocality: site.city, addressCountry: site.country },
-  ...(visibleFacts().find((f) => f.id === "registration") ? { identifier: visibleFacts().find((f) => f.id === "registration")!.detail.en } : {}),
+  ...(visibleFacts().find((f) => f.id === "registration")
+    ? { identifier: visibleFacts().find((f) => f.id === "registration")!.detail.en }
+    : {}),
 };
 ---
+
 <!doctype html>
 <html lang={htmlLang[lang]}>
   <head>
@@ -46,9 +49,15 @@ const ld = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {alternates.sw && <link rel="alternate" hreflang="sw" href={new URL(alternates.sw, siteUrl).toString()} />}
-    {alternates.en && <link rel="alternate" hreflang="en" href={new URL(alternates.en, siteUrl).toString()} />}
-    {alternates.sw && <link rel="alternate" hreflang="x-default" href={new URL(alternates.sw, siteUrl).toString()} />}
+    {alternates.sw && (
+      <link rel="alternate" hreflang="sw" href={new URL(alternates.sw, siteUrl).toString()} />
+    )}
+    {alternates.en && (
+      <link rel="alternate" hreflang="en" href={new URL(alternates.en, siteUrl).toString()} />
+    )}
+    {alternates.sw && (
+      <link rel="alternate" hreflang="x-default" href={new URL(alternates.sw, siteUrl).toString()} />
+    )}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
@@ -64,13 +73,21 @@ const ld = {
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
   </head>
   <body>
-    <a class="skip" href="#main">{t(lang, "skip")}</a>
+    <a class="skip" href="#main">
+      {t(lang, "skip")}
+    </a>
     <Header lang={lang} page={page} alternates={alternates} />
     <main id="main">
       <slot />
     </main>
     <Footer lang={lang} />
     <MobileBar lang={lang} />
-    {beacon && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: beacon })} />}
+    {beacon && (
+      <script
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: beacon })}
+      />
+    )}
   </body>
 </html>

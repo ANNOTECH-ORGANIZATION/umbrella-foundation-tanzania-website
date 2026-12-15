@@ -9,7 +9,11 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",
-    "verify": "node scripts/verify-build.mjs"
+    "verify": "node scripts/verify-build.mjs",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write . && eslint . --fix",
+    "qa": "node scripts/qa.mjs",
+    "lhci": "lhci autorun"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
@@ -19,8 +23,19 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "4.14.1",
     "@cloudflare/workers-types": "^5.20261214.1",
+    "@eslint/js": "^10.0.1",
+    "@lhci/cli": "0.17.0",
+    "astro-eslint-parser": "^3.2.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "globals": "^17.15.0",
+    "playwright": "1.63.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
     "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@10.28.0"

@@ -2,10 +2,22 @@
 import Base from "../layouts/Base.astro";
 import { t, routes } from "../i18n";
 ---
-<Base lang="sw" title={t("sw", "notfound.title")} description={t("sw", "notfound.text")} alternates={{ sw: "/sw/", en: "/en/" }}>
-  <section class="hero"><div class="wrap">
-    <h1>{t("sw", "notfound.title")}</h1>
-    <p>{t("sw", "notfound.text")} <a href={routes.home.sw}>{t("sw", "nav.home")}</a></p>
-    <p lang="en">{t("en", "notfound.text")} <a href={routes.home.en}>{t("en", "nav.home")}</a></p>
-  </div></section>
+
+<Base
+  lang="sw"
+  title={t("sw", "notfound.title")}
+  description={t("sw", "notfound.text")}
+  alternates={{ sw: "/sw/", en: "/en/" }}
+>
+  <section class="hero">
+    <div class="wrap">
+      <h1>{t("sw", "notfound.title")}</h1>
+      <p>
+        {t("sw", "notfound.text")} <a href={routes.home.sw}>{t("sw", "nav.home")}</a>
+      </p>
+      <p lang="en">
+        {t("en", "notfound.text")} <a href={routes.home.en}>{t("en", "nav.home")}</a>
+      </p>
+    </div>
+  </section>
 </Base>

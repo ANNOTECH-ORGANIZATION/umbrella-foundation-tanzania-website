@@ -1,7 +1,14 @@
 import { describe, it, expect } from "vitest";
 import { parseInquiry, formatEmail } from "../src/lib/inquiry";
 
-const good = { name: "Amina", contact: "0712 345 678", type: "volunteer", message: "I would like to help in Dodoma.", language: "sw", website: "" };
+const good = {
+  name: "Amina",
+  contact: "0712 345 678",
+  type: "volunteer",
+  message: "I would like to help in Dodoma.",
+  language: "sw",
+  website: "",
+};
 
 describe("parseInquiry", () => {
   it("accepts a valid submission", () => {

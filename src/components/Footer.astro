@@ -3,15 +3,22 @@ import type { Lang } from "../config/site";
 import { visibleFacts } from "../config/facts";
 import { routes, t } from "../i18n";
 import OfficialAccounts from "./OfficialAccounts.astro";
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const reg = visibleFacts().find((f) => f.id === "registration");
 ---
+
 <footer class="site-footer">
   <div class="wrap grid grid--3">
     <div>
       <img src="/brand/logo-white.svg" width="170" height="80" alt="" loading="lazy" />
-      {reg && <p>{reg.label[lang]}, {reg.detail[lang]}</p>}
+      {reg && (
+        <p>
+          {reg.label[lang]}, {reg.detail[lang]}
+        </p>
+      )}
     </div>
     <div>
       <h2 class="sr-only">{t(lang, "contact.officialTitle")}</h2>
@@ -20,8 +27,14 @@ const reg = visibleFacts().find((f) => f.id === "registration");
       <p style="margin-top:.8rem">{t(lang, "footer.official")}</p>
     </div>
     <div>
-      <p><a href={routes.contact[lang]}>{t(lang, "nav.contact")}</a><br /><a href={routes.privacy[lang]}>{t(lang, "footer.privacy")}</a></p>
-      <p>© {new Date().getFullYear()} {t(lang, "footer.rights")}</p>
+      <p>
+        <a href={routes.contact[lang]}>{t(lang, "nav.contact")}</a>
+        <br />
+        <a href={routes.privacy[lang]}>{t(lang, "footer.privacy")}</a>
+      </p>
+      <p>
+        © {new Date().getFullYear()} {t(lang, "footer.rights")}
+      </p>
     </div>
   </div>
 </footer>

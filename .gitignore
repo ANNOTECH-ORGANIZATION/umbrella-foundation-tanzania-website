@@ -8,3 +8,4 @@ dist/
 .DS_Store
 studio/node_modules/
 studio/dist/
+.lighthouseci/

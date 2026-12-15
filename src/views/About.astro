@@ -7,48 +7,110 @@ import Timeline from "../components/Timeline.astro";
 import Placeholder from "../components/Placeholder.astro";
 import { getContent, imgUrl } from "../lib/content";
 import { t } from "../i18n";
-interface Props { lang: Lang }
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const c = await getContent(lang);
 const reg = visibleFacts().find((f) => f.id === "registration");
 const partners = c.partners.filter((p) => p.permissionConfirmed);
 const team = c.team.filter((m) => m.consentToPublish);
 ---
+
 <Base lang={lang} page="about" title={t(lang, "about.title")} description={c.about.mission}>
-  <section class="hero"><div class="wrap"><h1>{t(lang, "about.title")}</h1><p class="lead">{c.about.mission}</p></div></section>
-
-  <section class="section"><div class="wrap prose">
-    <h2>{t(lang, "about.originTitle")}</h2>
-    <Fragment set:html={c.about.originHtml} />
-  </div></section>
-
-  <section class="section section--tint"><div class="wrap grid grid--2" style="align-items:start">
-    <div>
-      <h2>{t(lang, "about.founderTitle")}</h2>
-      {c.about.founderImage && <img src={imgUrl(c.about.founderImage, 480)} alt={c.about.founderImage.alt} width="480" height="480" loading="lazy" style="border-radius:var(--radius);margin-bottom:1rem" />}
-      <h3>{site.founder.name}</h3>
-      <p class="muted">{site.founder.title[lang]}</p>
-      <p>{c.about.founderBio}</p>
-      {!site.founder.verified && <Placeholder lang={lang} what="founder name spelling, photo and consent" />}
+  <section class="hero">
+    <div class="wrap">
+      <h1>{t(lang, "about.title")}</h1>
+      <p class="lead">{c.about.mission}</p>
     </div>
-    <div>
-      <h2>{t(lang, "about.missionTitle")}</h2>
-      <p>{c.about.mission}</p>
-      <h2>{t(lang, "about.visionTitle")}</h2>
-      <p>{c.about.vision}</p>
+  </section>
+
+  <section class="section">
+    <div class="wrap prose">
+      <h2>{t(lang, "about.originTitle")}</h2>
+      <Fragment set:html={c.about.originHtml} />
     </div>
-  </div></section>
+  </section>
 
-  <section class="section"><div class="wrap prose">
-    <h2>{t(lang, "about.timelineTitle")}</h2>
-    <Timeline items={c.timeline} lang={lang} />
-    {c.timeline.some((e) => e.placeholder) && <Placeholder lang={lang} what="timeline dates to confirm against documents" />}
-  </div></section>
+  <section class="section section--tint">
+    <div class="wrap grid grid--2" style="align-items:start">
+      <div>
+        <h2>{t(lang, "about.founderTitle")}</h2>
+        {c.about.founderImage && (
+          <img
+            src={imgUrl(c.about.founderImage, 480)}
+            alt={c.about.founderImage.alt}
+            width="480"
+            height="480"
+            loading="lazy"
+            style="border-radius:var(--radius);margin-bottom:1rem"
+          />
+        )}
+        <h3>{site.founder.name}</h3>
+        <p class="muted">{site.founder.title[lang]}</p>
+        <p>{c.about.founderBio}</p>
+        {!site.founder.verified && (
+          <Placeholder lang={lang} what="founder name spelling, photo and consent" />
+        )}
+      </div>
+      <div>
+        <h2>{t(lang, "about.missionTitle")}</h2>
+        <p>{c.about.mission}</p>
+        <h2>{t(lang, "about.visionTitle")}</h2>
+        <p>{c.about.vision}</p>
+      </div>
+    </div>
+  </section>
 
-  <section class="section section--tint"><div class="wrap">
-    <h2>{t(lang, "about.registrationTitle")}</h2>
-    {reg ? <p>{reg.label[lang]}, {reg.detail[lang]} · <a href={reg.proofUrl!}>{t(lang, "trust.proof")}</a></p> : <Placeholder lang={lang} what="registration certificate (Q2)" />}
-    {team.length > 0 && <div class="grid grid--3" style="margin-top:1.5rem">{team.map((m) => <div class="card"><h3>{m.name}</h3><p class="muted">{m.role}</p><p>{m.bio}</p></div>)}</div>}
-    {partners.length > 0 && (<><h2 style="margin-top:2rem">{t(lang, "about.partnersTitle")}</h2><ul>{partners.map((p) => <li>{p.url ? <a href={p.url} rel="noopener">{p.name}</a> : p.name}</li>)}</ul></>)}
-  </div></section>
+  <section class="section">
+    <div class="wrap prose">
+      <h2>{t(lang, "about.timelineTitle")}</h2>
+      <Timeline items={c.timeline} lang={lang} />
+      {c.timeline.some((e) => e.placeholder) && (
+        <Placeholder lang={lang} what="timeline dates to confirm against documents" />
+      )}
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="wrap">
+      <h2>{t(lang, "about.registrationTitle")}</h2>
+      {reg ? (
+        <p>
+          {reg.label[lang]}, {reg.detail[lang]} · <a href={reg.proofUrl!}>{t(lang, "trust.proof")}</a>
+        </p>
+      ) : (
+        <Placeholder lang={lang} what="registration certificate (Q2)" />
+      )}
+      {team.length > 0 && (
+        <div class="grid grid--3" style="margin-top:1.5rem">
+          {team.map((m) => (
+            <div class="card">
+              <h3>{m.name}</h3>
+              <p class="muted">{m.role}</p>
+              <p>{m.bio}</p>
+            </div>
+          ))}
+        </div>
+      )}
+      {partners.length > 0 && (
+        <>
+          <h2 style="margin-top:2rem">{t(lang, "about.partnersTitle")}</h2>
+          <ul>
+            {partners.map((p) => (
+              <li>
+                {p.url ? (
+                  <a href={p.url} rel="noopener">
+                    {p.name}
+                  </a>
+                ) : (
+                  p.name
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  </section>
 </Base>

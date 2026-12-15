@@ -8,7 +8,8 @@
  *  4. The technical owner reviews it (CODEOWNERS).
  *  5. After deploy, a TZS 1,000 test payment confirms the payer name.
  *
- * A production build (STRICT_CONTENT=true) fails while `verifiedOn` is null.
+ * A production build (STRICT_CONTENT=true) fails until `isVerified` is true: a valid date,
+ * two different named people, and a 10-digit Tanzanian mobile number (R-DON-02).
  */
 export interface DonationChannel {
   type: "mpesa";
@@ -33,6 +34,20 @@ export const donation: { channels: DonationChannel[] } = {
     },
   ],
 };
+
+/** Why a channel is not yet verified; an empty list means it is verified. */
+export function verificationProblems(ch: DonationChannel): string[] {
+  const problems: string[] = [];
+  if (!ch.verifiedOn || !/^\d{4}-\d{2}-\d{2}$/.test(ch.verifiedOn) || Number.isNaN(Date.parse(ch.verifiedOn)))
+    problems.push("verifiedOn is not a date (YYYY-MM-DD)");
+  const people = new Set(ch.verifiedBy.map((n) => n.trim().toLowerCase()).filter(Boolean));
+  if (people.size < 2) problems.push("verifiedBy needs two different people");
+  if (!/^0[67]\d{8}$/.test(ch.number)) problems.push("number is not a 10-digit mobile number");
+  if (!ch.registeredName.trim()) problems.push("registeredName is empty");
+  return problems;
+}
+
+export const isVerified = (ch: DonationChannel) => verificationProblems(ch).length === 0;
 
 export function formatNumber(n: string): string {
   return n.replace(/^(\d{4})(\d{3})(\d{3})$/, "$1 $2 $3");
