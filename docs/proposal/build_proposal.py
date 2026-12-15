@@ -1,4 +1,4 @@
-import sys
+import sys, os
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
 from reportlab.lib.units import mm
@@ -17,12 +17,12 @@ pdfmetrics.registerFont(TTFont("Serif-B", F + "DejaVuSerif-Bold.ttf"))
 pdfmetrics.registerFontFamily("Sans", normal="Sans", bold="Sans-B", italic="Sans", boldItalic="Sans-B")
 
 NAVY = colors.HexColor("#14325C")
-TEAL = colors.HexColor("#1E7F86")
-SUN = colors.HexColor("#F2A93B")
+TEAL = colors.HexColor("#D9541C")  # brand orange (text-safe shade)
+SUN = colors.HexColor("#FBB321")  # brand yellow
 INK = colors.HexColor("#1F2933")
 MUTED = colors.HexColor("#5B6770")
 LINE = colors.HexColor("#D9E1E7")
-TINT = colors.HexColor("#EEF5F6")
+TINT = colors.HexColor("#FFF4EA")
 WARN = colors.HexColor("#FFF4E0")
 
 W, H = A4
@@ -68,35 +68,35 @@ def callout(text, bg=TINT, bar=TEAL):
                            ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 8)]))
     return t
 
+LOGO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "brand")
+
+def logo_img(name):
+    from reportlab.lib.utils import ImageReader
+    return ImageReader(os.path.join(LOGO_DIR, name))
+
 def cover(c, doc):
     c.saveState()
-    c.setFillColor(NAVY); c.rect(0, 0, W, H, fill=1, stroke=0)
-    # umbrella motif
-    cx, cy, r = W - 62 * mm, H - 92 * mm, 46 * mm
-    c.setFillColor(TEAL); c.wedge(cx - r, cy - r, cx + r, cy + r, 0, 180, fill=1, stroke=0)
-    c.setFillColor(NAVY)
-    for k in range(4):
-        sr = r / 4
-        x0 = cx - r + sr * (2 * k)
-        c.circle(x0 + sr, cy, sr, fill=1, stroke=0)
-    c.setStrokeColor(SUN); c.setLineWidth(3); c.line(cx, cy + r, cx, cy - 38 * mm)
-    c.arc(cx - 16 * mm, cy - 46 * mm, cx, cy - 30 * mm, 180, 180)
-    c.setFillColor(SUN); c.rect(M, H - 52 * mm, 18 * mm, 2.2 * mm, fill=1, stroke=0)
-    c.setFillColor(colors.white)
-    c.setFont("Sans-B", 10); c.drawString(M, H - 44 * mm, "PROJECT PROPOSAL")
-    c.setFont("Serif-B", 30)
-    y = H - 150 * mm
-    for line in ["The Umbrella", "Foundation Tanzania", "Website"]:
+    split = H * 0.50
+    c.setFillColor(colors.white); c.rect(0, split, W, H - split, fill=1, stroke=0)
+    c.setFillColor(NAVY); c.rect(0, 0, W, split, fill=1, stroke=0)
+    c.setFillColor(SUN); c.rect(0, split - 2.2 * mm, W, 2.2 * mm, fill=1, stroke=0)
+    img = logo_img("umbrella-foundation-tanzania-logo.png")
+    iw, ih = img.getSize(); lw = W - 2 * M - 20 * mm; lh = lw * ih / iw
+    c.drawImage(img, M + 4 * mm, split + (H - split - lh) / 2 + 4 * mm, lw, lh, mask="auto")
+    c.setFillColor(SUN); c.setFont("Sans-B", 10); c.drawString(M, split - 20 * mm, "PROJECT PROPOSAL")
+    c.setFillColor(colors.white); c.setFont("Serif-B", 30)
+    y = split - 36 * mm
+    for line in ["Website for The Umbrella", "Foundation Tanzania"]:
         c.drawString(M, y, line); y -= 12.5 * mm
-    c.setFont("Sans", 12.5); c.setFillColor(colors.HexColor("#CFE3E6"))
+    c.setFont("Sans", 12.5); c.setFillColor(colors.HexColor("#D5DEEA"))
     c.drawString(M, y - 2 * mm, "A bilingual, mobile-first website that turns a movement")
     c.drawString(M, y - 8.5 * mm, "into an institution people can trust.")
-    c.setFillColor(colors.white); c.setFont("Sans", 9.5)
+    c.setFont("Sans", 9.5)
     rows = [("Prepared for", "The Umbrella Foundation Tanzania"),
             ("Prepared by", "Annotech"),
             ("Date", "15 December 2026"),
-            ("Version", "1.0 (for approval)")]
-    yy = 42 * mm
+            ("Version", "1.1 (for approval)")]
+    yy = 36 * mm
     for k, v in rows:
         c.setFillColor(colors.HexColor("#9FB8C9")); c.drawString(M, yy, k)
         c.setFillColor(colors.white); c.drawString(M + 32 * mm, yy, v); yy -= 6.2 * mm
@@ -108,9 +108,11 @@ def page(c, doc):
     c.setFillColor(colors.white); c.setFont("Sans-B", 7.5)
     c.drawString(M, H - 6 * mm, "THE UMBRELLA FOUNDATION TANZANIA  |  WEBSITE PROPOSAL")
     c.setFont("Sans", 7.5); c.drawRightString(W - M, H - 6 * mm, "Annotech  |  December 2026")
-    c.setStrokeColor(LINE); c.line(M, 13 * mm, W - M, 13 * mm)
+    img = logo_img("umbrella-foundation-tanzania-logo.png"); iw, ih = img.getSize()
+    lw = 30 * mm; c.drawImage(img, M, 4.5 * mm, lw, lw * ih / iw, mask="auto")
+    c.setStrokeColor(LINE); c.line(M, 18 * mm, W - M, 18 * mm)
     c.setFillColor(MUTED); c.setFont("Sans", 7.5)
-    c.drawString(M, 8.5 * mm, "Confidential: prepared for The Umbrella Foundation Tanzania")
+    c.drawCentredString(W / 2, 8.5 * mm, "Confidential: prepared for The Umbrella Foundation Tanzania")
     c.drawRightString(W - M, 8.5 * mm, str(doc.page))
     c.restoreState()
 
@@ -138,10 +140,10 @@ def gantt():
     return d
 
 def build(out):
-    doc = BaseDocTemplate(out, pagesize=A4, leftMargin=M, rightMargin=M, topMargin=18 * mm, bottomMargin=18 * mm,
+    doc = BaseDocTemplate(out, pagesize=A4, leftMargin=M, rightMargin=M, topMargin=18 * mm, bottomMargin=22 * mm,
                           title="The Umbrella Foundation Tanzania: Website Project Proposal", author="Annotech",
                           subject="Website project proposal")
-    fr = Frame(M, 18 * mm, W - 2 * M, H - 36 * mm, id="f")
+    fr = Frame(M, 22 * mm, W - 2 * M, H - 40 * mm, id="f")
     doc.addPageTemplates([PageTemplate("cover", [Frame(0, 0, W, H)], onPage=cover),
                           PageTemplate("body", [fr], onPage=page)])
     CW = W - 2 * M

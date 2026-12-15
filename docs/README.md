@@ -30,6 +30,8 @@ Kept in [`reference/`](reference/):
 - `foundation-questionnaire-answers.md`: the foundation's answers, round 1
 - `answers-review.md`: review of those answers and remaining gaps
 
+Logo files and colours: [`brand/`](brand/README.md).
+
 Project proposal (PDF, for the foundation): [`proposal/`](proposal/Umbrella-Foundation-Tanzania-Website-Proposal.pdf). Regenerate with `python3 docs/proposal/build_proposal.py <output.pdf>` (needs reportlab and DejaVu fonts).
 
 Where these docs differ from the TSD, the difference is listed in

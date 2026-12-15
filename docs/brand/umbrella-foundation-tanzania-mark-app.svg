@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="The Umbrella Foundation Tanzania">
+<defs>
+  <linearGradient id="gYel" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFD54A"/><stop offset="1" stop-color="#FBB321"/></linearGradient>
+  <linearGradient id="gOr" gradientUnits="userSpaceOnUse" x1="0" y1="150" x2="0" y2="400">
+    <stop offset="0" stop-color="#F9A11B"/><stop offset="1" stop-color="#EF5A24"/></linearGradient>
+</defs><rect width="512" height="512" rx="96" fill="#FFFFFF"/>
+<g transform="translate(266 92) rotate(-17) scale(1.25)">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 105 L0 262 A20 20 0 0 1 -40 262" fill="none" stroke="#2E2A2B" stroke-width="11"/>
+      <path d="M0 -26 L0 4" stroke="#2E2A2B" stroke-width="9"/>
+      <path d="M-140 110 C-140 34 -76 0 0 0 C76 0 140 34 140 110 A 35 22 0 0 0 70 110 A 35 22 0 0 0 0 110 A 35 22 0 0 0 -70 110 A 35 22 0 0 0 -140 110 Z" fill="url(#gYel)"/>
+      <path d="M0 2 Q-58 30 -70 108 M0 2 Q0 50 0 108 M0 2 Q58 30 70 108" fill="none" stroke="#F29A12" stroke-width="4" opacity=".9"/>
+      <path d="M-128 72 C-112 28 -64 10 -20 8" fill="none" stroke="#FFF3B8" stroke-width="7" opacity=".55"/>
+    </g></g>
+</svg>
