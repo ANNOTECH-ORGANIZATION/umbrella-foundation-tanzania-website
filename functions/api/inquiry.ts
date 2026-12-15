@@ -2,7 +2,8 @@
  * POST /api/inquiry: Cloudflare Pages Function for the contact form.
  * Flow: honeypot + validation, Turnstile check, email to the foundation inbox,
  * then a 303 redirect back to the form. Stores nothing (R-FRM-04).
- * Rate limiting is a Cloudflare rule on this path (docs/05 §2).
+ * Rate limiting is a Cloudflare rule on this path (docs/05 §2). Before any parsing, requests
+ * from other websites, oversized bodies and anything but form data are refused (doc 06).
  */
 import { parseInquiry, formatEmail } from "../../src/lib/inquiry";
 
@@ -71,13 +72,62 @@ async function sendEmail(
   return res.ok;
 }
 
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  let form: Record<string, unknown>;
-  try {
-    form = Object.fromEntries((await request.formData()).entries());
-  } catch {
-    return new Response("Bad request", { status: 400 });
+/** The form is small: 2,000 characters of message plus a few short fields and the token. */
+export const MAX_BODY_BYTES = 16 * 1024;
+
+/** Why a request is refused before its body is read, or null when it may go on. */
+export function refuse(request: Request): Response | null {
+  // Browsers send Origin with every form POST; another site's page must not post here.
+  const origin = request.headers.get("Origin");
+  const site = request.headers.get("Sec-Fetch-Site");
+  // "null" comes from privacy settings but also from sandboxed frames: allowed only when the
+  // browser itself says the post came from this site.
+  const foreign =
+    origin === "null" ? site !== "same-origin" : !!origin && origin !== new URL(request.url).origin;
+  if (foreign || site === "cross-site") return new Response("Forbidden", { status: 403 });
+  const type = (request.headers.get("Content-Type") ?? "").toLowerCase();
+  if (!type.startsWith("application/x-www-form-urlencoded") && !type.startsWith("multipart/form-data"))
+    return new Response("Unsupported media type", { status: 415 });
+  const length = Number(request.headers.get("Content-Length") ?? 0);
+  if (length > MAX_BODY_BYTES) return new Response("Payload too large", { status: 413 });
+  return null;
+}
+
+async function readForm(request: Request): Promise<FormData | null> {
+  // Content-Length can be missing (chunked upload): count the bytes as they arrive.
+  if (!request.body) return null;
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
   }
+  const body = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) {
+    body.set(c, at);
+    at += c.byteLength;
+  }
+  try {
+    return await new Request(request.url, { method: "POST", headers: request.headers, body }).formData();
+  } catch {
+    return null;
+  }
+}
+
+export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+  const refused = refuse(request);
+  if (refused) return refused;
+  const data = await readForm(request);
+  if (!data) return new Response("Bad request", { status: 400 });
+  const form: Record<string, unknown> = Object.fromEntries(data.entries());
   const lang = form.language === "en" ? "en" : "sw";
 
   const parsed = parseInquiry(form);
