@@ -135,7 +135,7 @@ Priority: **[MUST]** blocks launch. **[SHOULD]** is needed for a good launch.
 The build can start before every answer arrives. Unanswered items become clearly marked
 placeholders and stay off the public site until answered.
 
-- [ ] Approve the plan in `docs/BRD-and-TSD.md` and `docs/research-2026-12.md`
+- [ ] Approve the plan in `docs/` (see `docs/README.md`)
 - [ ] Approve starting the build now, with placeholders for unanswered items
 - [ ] Stack choice (question 36): ☐ (a) Astro + Sanity ☐ (b) WordPress
 

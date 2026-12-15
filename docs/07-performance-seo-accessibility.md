@@ -1,0 +1,45 @@
+# 07. Performance, SEO and accessibility
+
+## 1. Performance budget (checked in CI)
+
+| Metric | Budget | How it is checked |
+| --- | --- | --- |
+| Page weight without images | < 500 KB (target < 150 KB) | Lighthouse CI budget |
+| Each image as served | ≤ 200 KB, WebP or AVIF, lazy-loaded below the fold | Build script + Lighthouse |
+| JavaScript | < 30 KB total on any page (Turnstile excluded) | Lighthouse CI budget |
+| Load on throttled 3G, mid-range Android | < 3 s for Home and Get Involved (Largest Contentful Paint) | Lighthouse "Slow 3G / Moto G" profile in CI + one real-phone test before launch |
+| Lighthouse performance score | ≥ 90 mobile | Lighthouse CI |
+
+How:
+
+- Static HTML from the edge, CSS inlined for the first screen
+- System font stack (no web font download) [DECIDE D-10: one subsetted brand font if the logo needs it]
+- Responsive images from the Sanity CDN with `w`, `fm=webp`, `q=70`, `srcset` and explicit
+  width/height to stop layout shift
+- No video files; link out to TikTok/Instagram posts, no autoplay embeds
+- Prefetch only on hover/tap, not on load
+
+## 2. SEO and sharing
+
+- `<title>` and meta description per page and language, from Sanity or i18n files
+- `hreflang` links between `/sw/` and `/en/` versions, plus `x-default` → `/sw/`
+- Canonical URL on every page
+- OpenGraph and Twitter card tags per page (title, summary, image 1200×630) so WhatsApp,
+  Instagram and Facebook previews look right; stories use their main image
+- `sitemap.xml` (both languages) and `robots.txt`
+- JSON-LD `NGO` (schema.org Organization subtype) on Home: name "The Umbrella Foundation
+  Tanzania", URL, logo, `sameAs` official accounts, address (city), and
+  registration number **only once verified**
+- Goal: a search for "The Umbrella Foundation Tanzania" returns this site first (R-SEO-03).
+  Helped by the founder's bio links and the foundation Instagram linking to the site.
+
+## 3. Accessibility (WCAG 2.2 AA)
+
+- Colour contrast at least 4.5:1 for text
+- Every image has alt text in the page's language (required in Sanity)
+- Keyboard: all links and form controls reachable, visible focus outline
+- Form: labels on every field, errors in text (not colour only), linked with `aria-describedby`
+- `lang="sw"` or `lang="en"` on `<html>`; mixed-language phrases marked up
+- Tap targets at least 44×44 px
+- Respect `prefers-reduced-motion`
+- Checked with axe in CI and a manual screen-reader pass (TalkBack on Android) before launch

@@ -1,0 +1,45 @@
+# 11. Decisions and risks
+
+## 1. Decision log
+
+| ID | Decision | Status | Reason |
+| --- | --- | --- | --- |
+| D-01 | Static site: Astro + Sanity + Cloudflare Pages | **Decided** (sponsor, 15 Dec 2026) | TSD Part B §1; a developer stays involved |
+| D-02 | Swahili is the default language, at `/sw/` | **Decided** | TSD; most visitors come from Swahili TikTok |
+| D-03 | Payment details live in the repo (`donation.ts`), **not in Sanity**. Changes to the TSD | Proposed | TSD wanted an admin-only CMS field. Sanity's free plan has fixed roles, so an Editor could change it. Git gives history, review (CODEOWNERS) and a build guard. Cost: a developer is needed to change the number, which is the intended friction |
+| D-04 | Use Sanity free plan roles (Administrator, Editor, Viewer) | Proposed | Confirm available roles at setup; custom roles need a paid plan |
+| D-05 | Form email through Cloudflare Email Routing `send_email` binding | Proposed | Free, same provider; needs the domain on Cloudflare. Fallback: a transactional email API (free tier) if the binding doesn't fit |
+| D-06 | GitHub repository stays in `ANNOTECH-ORGANIZATION`; foundation owns domain, Cloudflare and Sanity | **Open** | Agree whether to transfer the repo at handover |
+| D-07 | Draft preview for editors (see a story before publishing) | Open | Useful but adds a read token and a preview route. Suggest Phase 1.1 |
+| D-08 | Swahili URL slugs (`kuhusu`, `hadithi`, `shiriki`, `mawasiliano`, `faragha`) | Proposed | Foundation to confirm wording |
+| D-09 | Shared password manager for credentials | Open | e.g. Bitwarden Organizations (free tier for 2 users) |
+| D-10 | Fonts: system font stack, or one subsetted brand font | Open | Depends on the logo and brand files [OPEN Q5] |
+| D-11 | Long-term storage for content backups | Open | Workflow artifacts last 90 days; consider a private storage bucket |
+| D-12 | Impact total (TZS 108.1M) shown only with records behind it | **Decided** | BRD §6 |
+| D-13 | Areas shown: Dar es Salaam, Dodoma, Arusha, Pwani (BRD listed two) | **Decided** | Foundation answers Q18, Q19 |
+
+## 2. Risk register
+
+| ID | Risk | Likelihood | Impact | Mitigation | Owner |
+| --- | --- | --- | --- | --- | --- |
+| R1 | Name confusion with other "Umbrella Foundation"s (Nepal, Uganda, India, US) | High | Medium | Always the full name with "Tanzania"; `.or.tz` domain; registration number shown; JSON-LD `sameAs` | Developer |
+| R2 | Donation fraud: fake accounts or copied site with another number | **High** (popular creator) | **High** | Official-accounts list and warning on every page; payer name shown; two-person change procedure; same details in Instagram bio | Foundation lead |
+| R3 | Unverified claims (registration, award, totals) hurt partner trust | Medium | High | Facts verified flag; build guard; proof links | Developer + foundation |
+| R4 | Beneficiary harm from public stories | Medium | High | Consent and approver required; first names; removal within 48 h | Content owner |
+| R5 | Content arrives late (most common cause of slippage) | **High** | Medium | Placeholders; launch with 3 stories; weekly check-in; list in plan §5 | Foundation lead |
+| R6 | Holiday period (late Dec to early Jan) slows answers | High | Low | Timeline allows for it | Sponsor |
+| R7 | Legal: fundraising permit and data protection obligations | Medium | High | Lawyer review before launch [OPEN Q4, Q41] | Foundation lead |
+| R8 | Key person dependency (one editor, one tech owner) | Medium | Medium | Backup editor; runbook; shared password manager | Foundation lead |
+| R9 | Accounts created under a developer's personal email | Medium | High | Foundation email from day one; checked at handover (R-OPS-02) | Developer |
+| R10 | Site goes stale (2026 award, no 2027 news) | Medium | Medium | One story per month; quarterly review | Content owner |
+| R11 | Free-plan limits change (Sanity, Cloudflare) | Low | Medium | Yearly check; static output makes moving hosts easy | Technical owner |
+| R12 | Founder's personal accounts are the main channels | Medium | Medium | Foundation Instagram listed first; plan separate foundation TikTok [OPEN Q27] | Foundation lead |
+
+## 3. Changes from the TSD
+
+| TSD said | This design | Why |
+| --- | --- | --- |
+| Donation details as one admin-only CMS field | In the repo with two-person procedure (D-03) | Free CMS plan can't restrict one field; fraud risk is higher than assumed |
+| Areas: Dar es Salaam, Dodoma | Plus Arusha and Pwani (D-13) | Foundation's activity list |
+| Story fields | Added `beneficiaryNaming`, `approvedOn`, `sourcePostUrl`, `translationGroup` | Consent rules, audit, linking languages |
+| Form delivery: email | Specified as Cloudflare Email Routing binding (D-05) | Concrete, free choice |

@@ -1,0 +1,58 @@
+# 09. Editor guide: publishing a story
+
+For the content owner. No developer needed. Takes about 15 minutes once the text and
+photos are ready. (This guide will get screenshots after the Studio is built.)
+
+## Before you start: the checklist
+
+Do not open the Studio until all of these are "yes".
+
+- [ ] The activity really happened, and you know the **date**, **place** (district), **what
+      was done**, **who funded it** and **the result**.
+- [ ] You have **written consent** from each person shown or named (a parent or guardian
+      for anyone under 18). The paper or photo of the form is kept by the foundation, **not
+      uploaded**.
+- [ ] You use **first names** (or initials) unless the person agreed to their full name.
+- [ ] No street address, no health details, no household income, no school grades.
+- [ ] Any money amount matches the foundation's records.
+- [ ] The **approver** has said yes in writing (WhatsApp is fine).
+- [ ] Photos: clear, respectful (no one shown in a humiliating way), under 5 MB each before upload.
+
+## Steps
+
+1. Open the Studio at `https://<name>.sanity.studio` and log in (with 2FA).
+2. **Stories → Create new.** Choose the language: **Kiswahili** first.
+3. Fill in: title, date of the activity, focus area, place, short summary (one or two
+   sentences), what was done, who funded it, outcome.
+4. Add the main photo. Write the **alt text**: describe the photo for someone who can't see it.
+5. Optional: write the longer story in "Body"; add up to 6 more photos; paste the full
+   link to the TikTok or Instagram post.
+6. Choose how people are named (first name is the default).
+7. Tick **"Written consent is on file"**. Fill in **Approved by** and **Approved on**.
+8. Press **Publish**. The website updates in about 2 minutes.
+9. Check the story on the live site on your phone.
+
+### Adding the English version
+
+1. Open the Swahili story, copy its **Translation group** value.
+2. Create a new story in **English**, paste the same Translation group value.
+3. Write the English text yourself or with the translator. **Do not use machine
+   translation for stories.**
+4. Publish. The language toggle now links the two versions.
+
+## If something goes wrong
+
+| Problem | What to do |
+| --- | --- |
+| "Publish" is greyed out | A required field is empty or consent isn't ticked. Red markers show which |
+| Story doesn't appear after 5 minutes | Message the technical owner; the build log will say why |
+| A person asks to remove their story | Open it, press **Unpublish** within 48 hours, tell the person it's done |
+| You published a mistake | Fix it and publish again, or unpublish |
+
+## What editors cannot change
+
+- The M-Pesa number and payment instructions (protected; see doc 05)
+- Registration and award details in the trust strip
+- Phone numbers and official accounts
+
+Ask the technical owner for any of these.
