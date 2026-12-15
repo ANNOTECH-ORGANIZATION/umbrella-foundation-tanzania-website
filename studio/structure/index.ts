@@ -1,4 +1,5 @@
-import type { StructureResolver } from "sanity/structure";
+import type { DefaultDocumentNodeResolver, StructureResolver } from "sanity/structure";
+import { StoryCheck } from "./StoryCheck";
 import { LANGS, PAGES, pageId, templateId } from "./pages";
 
 const LANG_TITLE = { sw: "Kiswahili", en: "English" } as const;
@@ -46,3 +47,12 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem("teamMember").title("Team"),
       S.documentTypeListItem("partner").title("Partners"),
     ]);
+
+/** Stories open with two tabs: the editor and "Ready to publish?" (docs/09). */
+export const defaultDocumentNode: DefaultDocumentNodeResolver = (S, { schemaType }) =>
+  schemaType === "story"
+    ? S.document().views([
+        S.view.form().title("Edit"),
+        S.view.component(StoryCheck).title("Ready to publish?"),
+      ])
+    : S.document();
