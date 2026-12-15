@@ -21,6 +21,8 @@ const siteKey =
     action="/api/inquiry"
     data-sent={t(lang, "form.sent")}
     data-error={t(lang, "form.error")}
+    data-kept={t(lang, "form.kept")}
+    data-sending={t(lang, "form.sending")}
   >
     <input type="hidden" name="language" value={lang} />
     <div class="hp" aria-hidden="true">
@@ -30,10 +32,16 @@ const siteKey =
     <div>
       <label for="f-name">{t(lang, "form.name")}</label>
       <input id="f-name" name="name" required minlength="2" maxlength="80" autocomplete="name" />
+      <p id="err-name" class="field-error" hidden>
+        {t(lang, "form.err.name")}
+      </p>
     </div>
     <div>
       <label for="f-contact">{t(lang, "form.contact")}</label>
       <input id="f-contact" name="contact" required maxlength="120" autocomplete="tel" inputmode="tel" />
+      <p id="err-contact" class="field-error" hidden>
+        {t(lang, "form.err.contact")}
+      </p>
     </div>
     <div>
       <label for="f-type">{t(lang, "form.type")}</label>
@@ -44,12 +52,21 @@ const siteKey =
           </option>
         ))}
       </select>
+      <p id="err-type" class="field-error" hidden>
+        {t(lang, "form.err.type")}
+      </p>
     </div>
     <div>
       <label for="f-message">{t(lang, "form.message")}</label>
       <textarea id="f-message" name="message" required minlength="10" maxlength="2000"></textarea>
+      <p id="err-message" class="field-error" hidden>
+        {t(lang, "form.err.message")}
+      </p>
     </div>
     <div class="cf-turnstile" data-sitekey={siteKey} data-language={lang}></div>
+    <p id="err-spam" class="field-error" hidden>
+      {t(lang, "form.err.spam")}
+    </p>
     <p class="muted" style="margin:0">
       {t(lang, "form.privacy")} <a href={routes.privacy[lang]}>{t(lang, "footer.privacy")}</a>
     </p>
@@ -66,16 +83,67 @@ const siteKey =
 </section>
 <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script>
-  // Show the result after the redirect from /api/inquiry (?form=sent|error&fields=...).
+  // After the redirect from /api/inquiry (?form=sent|error&fields=...): show the result,
+  // explain each field that needs fixing, and restore what the visitor typed.
+  // The typed text is kept in sessionStorage: this browser tab only, deleted once sent.
+  const KEY = "inquiry-draft";
+  const FIELDS = ["name", "contact", "type", "message"];
   const q = new URLSearchParams(location.search);
   const form = document.querySelector<HTMLFormElement>("form[data-sent]");
   const box = document.getElementById("form-status");
   const status = q.get("form");
-  if (form && box && status) {
-    box.className = status === "sent" ? "notice notice--ok" : "notice notice--err";
-    box.textContent = status === "sent" ? form.dataset.sent! : form.dataset.error!;
-    for (const f of (q.get("fields") ?? "").split(",").filter(Boolean)) {
-      form.querySelector(`[name="${CSS.escape(f)}"]`)?.setAttribute("aria-invalid", "true");
+
+  if (form && box) {
+    if (status === "sent") {
+      sessionStorage.removeItem(KEY);
+      box.className = "notice notice--ok";
+      box.textContent = form.dataset.sent!;
+    } else if (status === "error") {
+      let kept = false;
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as Record<string, string> | null;
+        for (const name of FIELDS) {
+          const el = form.elements.namedItem(name) as HTMLInputElement | null;
+          if (el && saved?.[name]) {
+            el.value = saved[name];
+            kept = true;
+          }
+        }
+      } catch {
+        // Nothing saved, or storage blocked: the visitor types again.
+      }
+      box.className = "notice notice--err";
+      box.textContent = form.dataset.error! + (kept ? " " + form.dataset.kept! : "");
+      const bad = (q.get("fields") ?? "").split(",").filter(Boolean);
+      for (const f of bad) {
+        document.getElementById(`err-${f}`)?.removeAttribute("hidden");
+        const field = form.querySelector(`[name="${CSS.escape(f)}"]`);
+        field?.setAttribute("aria-invalid", "true");
+        // Linked only now: screen readers read described text even while it is hidden.
+        field?.setAttribute("aria-describedby", `err-${f}`);
+      }
+      const first = FIELDS.find((f) => bad.includes(f));
+      const target = first ? (form.elements.namedItem(first) as HTMLElement | null) : null;
+      // After load: the browser's jump to #form would otherwise take the focus away again.
+      const focusFirst = () => setTimeout(() => target?.focus(), 0);
+      if (document.readyState === "complete") focusFirst();
+      else window.addEventListener("load", focusFirst, { once: true });
     }
+
+    form.addEventListener("submit", () => {
+      try {
+        const data: Record<string, string> = {};
+        for (const name of FIELDS) data[name] = (form.elements.namedItem(name) as HTMLInputElement).value;
+        sessionStorage.setItem(KEY, JSON.stringify(data));
+      } catch {
+        // Storage blocked: sending still works.
+      }
+      // One message per tap, even on a slow connection.
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (button) {
+        button.disabled = true;
+        button.textContent = form.dataset.sending!;
+      }
+    });
   }
 </script>

@@ -668,6 +668,17 @@ a.place strong::after {
   gap: 0.35rem;
 }
 
+.field-error {
+  margin: 0.3rem 0 0;
+  color: #8a1c12;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+[aria-invalid="true"] {
+  border-color: #b3261e !important;
+  outline-color: #b3261e;
+}
+
 /* Site-wide notice under the header */
 .site-notice {
   padding: 0.7rem 0;

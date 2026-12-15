@@ -7,6 +7,8 @@
  *  links      every internal link and image on the page resolves (no 404s)
  *  R-LNG-02   the language toggle opens the matching page in the other language
  *  R-DON-01   a Donate link is on every page
+ *  R-FRM-06   a failed form send keeps the text, explains the field in the page language,
+ *             focuses it; a successful send clears the browser's copy
  * Run after `pnpm build`. Exit code 1 on any failure.
  */
 import { createServer } from "node:http";
@@ -118,6 +120,60 @@ for (const path of pages) {
   );
   if (!donate) fail("R-DON-01", `${path} has no Donate link`);
 
+  await page.close();
+}
+
+// R-FRM-06 and form recovery: a failed send keeps what was typed, explains the field in the
+// page language and focuses it; a successful send clears the saved copy. /api/inquiry is a
+// Pages Function (not served here), so its redirect is simulated.
+for (const [lang, path] of [
+  ["sw", "/sw/mawasiliano/"],
+  ["en", "/en/contact/"],
+]) {
+  const page = await context.newPage();
+  let reply = "error";
+  await page.route("**/api/inquiry", (r) =>
+    r.fulfill({
+      status: 303,
+      headers: { Location: `${path}?form=${reply}${reply === "error" ? "&fields=contact" : ""}#form` },
+    }),
+  );
+  await page.goto(BASE + path);
+  const typed = { name: "Amina", contact: "0712 345 678", message: "I would like to volunteer in Dodoma." };
+  await page.fill("#f-name", typed.name);
+  await page.fill("#f-contact", typed.contact);
+  await page.selectOption("#f-type", "volunteer");
+  await page.fill("#f-message", typed.message);
+  await Promise.all([page.waitForURL(/form=error/), page.click('button[type="submit"]')]);
+  const after = {
+    name: await page.inputValue("#f-name"),
+    contact: await page.inputValue("#f-contact"),
+    type: await page.inputValue("#f-type"),
+    message: await page.inputValue("#f-message"),
+  };
+  const want = { ...typed, type: "volunteer" };
+  if (Object.keys(want).some((k) => after[k] !== want[k]))
+    fail("R-FRM-06", `${path} lost what was typed after an error: ${JSON.stringify(after)}`);
+  if (!(await page.isVisible("#err-contact"))) fail("R-FRM-06", `${path} does not explain the contact field`);
+  if (await page.isVisible("#err-name")) fail("R-FRM-06", `${path} shows an error for a field that was fine`);
+  if ((await page.getAttribute("#f-contact", "aria-describedby")) !== "err-contact")
+    fail("R-FRM-06", `${path} error is not linked to its field`);
+  const focused = await page
+    .waitForFunction(() => document.activeElement?.id === "f-contact", null, { timeout: 3000 })
+    .then(
+      () => true,
+      () => false,
+    );
+  if (!focused) fail("R-FRM-06", `${path} does not move focus to the field to fix`);
+  const errText = await page.textContent("#err-contact");
+  const looksEnglish = /Please/.test(errText ?? "");
+  if ((lang === "sw") === looksEnglish)
+    fail("R-FRM-06", `${path} error is not in the page language: ${errText}`);
+
+  reply = "sent";
+  await Promise.all([page.waitForURL(/form=sent/), page.click('button[type="submit"]')]);
+  if (await page.evaluate(() => sessionStorage.getItem("inquiry-draft")))
+    fail("R-FRM-04", `${path} keeps the typed text in the browser after sending`);
   await page.close();
 }
 
