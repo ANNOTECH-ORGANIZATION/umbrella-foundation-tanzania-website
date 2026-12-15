@@ -35,6 +35,11 @@ export const sw = {
   "stories.all": "Zote",
   "stories.none": "Bado hakuna hadithi hapa.",
   "story.gallery": "Picha",
+  "story.related": "Hadithi nyingine kama hii",
+  "share.title": "Shiriki hadithi hii",
+  "share.whatsapp": "Shiriki kwa WhatsApp",
+  "share.more": "Shiriki au nakili kiungo",
+  "share.copied": "Kiungo kimenakiliwa.",
   "story.breadcrumbHome": "Mwanzo",
   "stories.onlyOther": "Baadhi ya hadithi zinapatikana kwa Kiingereza tu.",
   "stories.onlyInBanner":

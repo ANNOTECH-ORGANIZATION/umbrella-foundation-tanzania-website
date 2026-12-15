@@ -129,6 +129,27 @@ export async function getOtherLangOnly(lang: Lang): Promise<Story[]> {
   return all.filter((s) => s.lang !== lang && !groups.has(s.translationGroup));
 }
 
+/**
+ * Up to `n` other stories for the end of a story page: same topic or same region first,
+ * then the newest. Stories in the reader's language come before the other language.
+ */
+export async function getRelated(story: Story, n = 3): Promise<Story[]> {
+  const all = (await getAllStories()).filter((s) => s.translationGroup !== story.translationGroup);
+  // One version per story: prefer the reader's language.
+  const byGroup = new Map<string, Story>();
+  for (const s of all) {
+    const seen = byGroup.get(s.translationGroup);
+    if (!seen || (seen.lang !== story.lang && s.lang === story.lang)) byGroup.set(s.translationGroup, s);
+  }
+  const score = (s: Story) =>
+    (s.focusArea.key === story.focusArea.key ? 2 : 0) +
+    (regionSlug(s.place.region) === regionSlug(story.place.region) ? 1 : 0) +
+    (s.lang === story.lang ? 0.5 : 0);
+  return [...byGroup.values()]
+    .sort((a, b) => score(b) - score(a) || b.date.localeCompare(a.date))
+    .slice(0, n);
+}
+
 /** URL-safe slug for a region name: "Dar es Salaam" -> "dar-es-salaam". */
 export const regionSlug = (region: string) =>
   region
