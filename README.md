@@ -46,7 +46,8 @@ foundation: a few documented, dated activities instead of big numbers.
 | **A donor** | One M-Pesa channel in the foundation's registered name, step by step, with the exact name to check before confirming, plus a warning about fake accounts |
 | **A company or partner** | What a partnership looks like and a contact form that reaches the team |
 | **A volunteer** | How to help, and a form or WhatsApp in one tap |
-| **The foundation's team** | An editor (Sanity Studio) to publish a story from a phone, without a developer |
+| **The foundation's team** | An editor (Sanity Studio) to publish a story from a phone, without a developer: fixed pages per language, a "Create English version" button, a **Ready to publish?** check on every story, and a site-wide notice for fraud warnings |
+| **Anyone following along** | Stories by region, an RSS feed per language, WhatsApp and Facebook share buttons, and a clean printout of each story |
 
 Every story answers the same questions, UNDP-style: **what was done, where, when, who
 funded it, and what changed.**
@@ -91,6 +92,7 @@ These are built into the code, not just written down.
 | Logo (vector redraw) | ✅ Final |
 | Project proposal (PDF) | ✅ Approved v1.2, to be submitted with the preview link |
 | Site, editor, contact form, CI | ✅ Built, all checks passing, sample content |
+| Phase 1 features (regions, gallery, sharing, notices, feeds, Studio helpers, keyboard and tap-target checks) | 🔍 In review as stacked pull requests |
 | Real content from the foundation | ⏳ Waiting: stories with consent, photos, founder bio, proof documents |
 | Accounts (Cloudflare, Sanity, Resend, domain) | ⏳ Waiting on the foundation |
 | Kiswahili review by a native speaker | ⏳ Waiting |
@@ -104,6 +106,7 @@ Full plan and what is waiting on whom: [docs/01-project-plan.md](docs/01-project
 flowchart LR
   ED[Foundation editor<br/>phone or laptop] -->|publishes| S[(Sanity<br/>content)]
   S -->|webhook: rebuild| CF[Cloudflare Pages<br/>static Astro site]
+  NB[Nightly rebuild<br/>GitHub Actions] -->|deploy hook| CF
   GH[GitHub repo<br/>code, payment details] -->|CI passes, deploy| CF
   V[Visitor] -->|reads, donates via M-Pesa| CF
   V -->|contact form| FN[Pages Function<br/>/api/inquiry]
@@ -115,8 +118,13 @@ flowchart LR
   slow down a 3G visitor, almost no JavaScript.
 - **Sanity** holds stories and page text. If no Sanity project is configured, the site
   builds from the sample content in `src/content-seed/`, so it works out of the box.
-- **One small function** handles the contact form: honeypot, validation, a Turnstile spam
-  check, then an email through Resend. No database; the email is the record.
+- **One small function** handles the contact form: it refuses posts from other sites and
+  oversized bodies, then runs a honeypot, validation and a Turnstile spam check, and sends an
+  email through Resend. No database; the email is the record. If sending fails, the visitor's
+  text is kept in their own browser tab so they need not type it again.
+- **Rebuilt on publish and every night.** Publishing in Sanity rebuilds the site in about two
+  minutes; a nightly rebuild just after midnight in Tanzania starts and ends dated notices.
+- **Weekly content backup** of the Sanity dataset as a GitHub Actions artifact (90 days).
 - **Two languages** with matching URLs: `/sw/kuhusu/` ↔ `/en/about/`, `/sw/hadithi/` ↔
   `/en/stories/`, linked with `hreflang` for search engines.
 
@@ -149,13 +157,16 @@ Running cost at launch: the domain only. Everything else fits in free plans
 │  ├─ layouts/          # Base layout: SEO, hreflang, Open Graph, JSON-LD
 │  ├─ config/           # site.ts (contacts, accounts), donation.ts (protected), facts.ts (proof)
 │  ├─ i18n/             # sw.ts, en.ts (typed: a missing key fails the build)
-│  ├─ lib/              # content loading (Sanity or seed), form parsing, strict-mode guard
+│  ├─ lib/              # content loading (Sanity or seed), form parsing, feeds, notices, strict-mode guard
 │  ├─ content-seed/     # sample content used until Sanity is connected
 │  └─ styles/           # one global stylesheet, mobile first
 ├─ functions/api/       # inquiry.ts: the contact form endpoint (Cloudflare Pages Function)
 ├─ studio/              # Sanity Studio: schemas with consent and approval rules
+│  ├─ structure/        # fixed pages per language, the "Ready to publish?" tab
+│  ├─ actions/          # "Create translation", "View on website"
+│  └─ lib/              # rules shared with the website (link check, story checklist)
 ├─ public/              # logos, favicons, _headers (security), _redirects
-├─ scripts/             # verify-build.mjs and qa.mjs: check the built site against requirements
+├─ scripts/             # verify-build, qa (browser checks), readiness (launch report), lhci-summary
 ├─ tests/               # unit tests
 └─ docs/                # plan, system docs, brand, proposal, research (start at docs/README.md)
 ```
@@ -188,8 +199,8 @@ uses the sample content.
 | `pnpm preview` | Serve the built site |
 | `pnpm check` | Type-check Astro and TypeScript |
 | `pnpm test` | Unit tests (form, donation check, content, feeds, Studio helpers) |
-| `pnpm verify` | Check the build: both languages, hreflang, sitemap, page weight, no placeholders in strict mode |
-| `pnpm qa` | Open every built page in Chromium: accessibility (axe), broken links, language toggle, Donate link |
+| `pnpm verify` | Check the build: both languages, hreflang, sitemap, JSON-LD, feeds, security headers, page and image weight, no placeholders in strict mode |
+| `pnpm qa` | Open every built page in Chromium: accessibility (axe, WCAG 2.2), keyboard walk, 44 px tap targets, broken links, language toggle, Donate link, contact form round trip, no-JavaScript fallback |
 | `pnpm readiness` | List what still waits on the foundation before launch: payment check, facts, contacts, placeholders, open questions (also in each CI run's summary) |
 | `pnpm lhci` | Lighthouse on a throttled phone: speed, accessibility and SEO scores, page-weight budget |
 | `pnpm lint` / `pnpm format` | ESLint and Prettier: check / fix |
