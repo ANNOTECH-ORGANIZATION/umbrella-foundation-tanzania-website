@@ -48,3 +48,5 @@ jobs:
         with: { node-version-file: .nvmrc, cache: pnpm, cache-dependency-path: studio/pnpm-lock.yaml }
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
+      - name: Build the Studio
+        run: pnpm build
