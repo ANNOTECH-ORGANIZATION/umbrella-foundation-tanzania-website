@@ -33,6 +33,9 @@ Do not open the Studio until all of these are "yes".
 8. Open the **Ready to publish?** tab at the top of the story. It lists what is still
    missing (✗) in plain words and shows the fact box as the website will show it. When it
    says "Ready to publish", go back to **Edit**.
+
+   ![The "Ready to publish?" tab for a draft story: missing facts, photo description, consent and approver are marked ✗ with what to do](screenshots/studio-ready-to-publish.png)
+
 9. Press **Publish**. The website updates in about 2 minutes.
 10. Check the story on the live site on your phone.
 
