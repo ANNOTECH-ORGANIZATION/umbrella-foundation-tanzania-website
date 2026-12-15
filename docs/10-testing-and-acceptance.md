@@ -64,7 +64,7 @@ item passes. Sources: BRD/TSD in [reference/](reference/BRD-and-TSD.md).
 | --- | --- | --- | --- |
 | R-OPS-01 | Editor publishes a story with no developer help | Done live during handover training | Handover |
 | R-OPS-02 | Domain, hosting, CMS owned by the foundation with 2FA on | Check account settings together | Handover |
-| R-OPS-03 | Security headers present (CSP, HSTS, nosniff, referrer policy) | securityheaders-style check | Launch |
+| R-OPS-03 | Security headers present (CSP, HSTS, nosniff, referrer policy) | `pnpm verify` checks `_headers` and that the CSP allows every external script, image and frame on every page; securityheaders-style check on the live domain | Build + Launch |
 | R-OPS-04 | Rollback tested | Roll back a preview deploy once | Launch |
 | R-OPS-05 | Content backup job runs | Check first artifact | Handover |
 
