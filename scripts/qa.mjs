@@ -12,6 +12,8 @@
  *             bottom bar (WCAG 2.2 2.4.7, 2.4.11), forwards and backwards, phone and desktop
  *  R-FRM-06   a failed form send keeps the text, explains the field in the page language,
  *             focuses it; a successful send clears the browser's copy
+ *  R-A11Y-03  tap targets: every link, button and field on the phone layout is at least
+ *             44×44 px (doc 07), except links inside running text
  * Run after `pnpm build`. Exit code 1 on any failure.
  */
 import { createServer } from "node:http";
@@ -169,6 +171,30 @@ for (const path of pages) {
     as.some((a) => /\/(shiriki|get-involved)\/#donate/.test(a.getAttribute("href") ?? "")),
   );
   if (!donate) fail("R-DON-01", `${path} has no Donate link`);
+
+  // R-A11Y-03: tap targets of at least 44×44 px. A link inside a sentence is exempt; a
+  // "stretched" link (absolute ::after, e.g. a story card title) counts the area it covers.
+  const small = await page.evaluate(() =>
+    [...document.querySelectorAll("a[href],button,input:not([type=hidden]),select,textarea,summary")]
+      .filter((e) => !e.closest(".hp,[hidden],.skip") && e.getClientRects().length)
+      .flatMap((e) => {
+        const cs = getComputedStyle(e);
+        const parent = e.parentElement;
+        const inText =
+          e.tagName === "A" &&
+          cs.display === "inline" &&
+          parent &&
+          !/^H[1-6]$/.test(parent.tagName) &&
+          parent.textContent.trim().length > e.textContent.trim().length + 3;
+        if (inText) return [];
+        const stretched = getComputedStyle(e, "::after").position === "absolute" && e.offsetParent;
+        const r = (stretched ? e.offsetParent : e).getBoundingClientRect();
+        if (r.width >= 44 && r.height >= 44) return [];
+        const label = (e.textContent || e.getAttribute("aria-label") || e.id).trim().slice(0, 30);
+        return [`${e.tagName.toLowerCase()} "${label}" ${Math.round(r.width)}×${Math.round(r.height)}`];
+      }),
+  );
+  for (const s of small) fail("R-A11Y-03", `${path} tap target too small: ${s}`);
 
   // R-A11Y-02: skip link first, then a full keyboard walk on the phone and the desktop layout.
   await page.goto(BASE + path, { waitUntil: "load" });

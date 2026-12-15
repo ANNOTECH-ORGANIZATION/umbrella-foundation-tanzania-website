@@ -69,7 +69,9 @@ const keys = new Set([...stories, ...otherOnly].map((s) => s.focusArea.key));
       })}
       {otherOnly.length > 0 && <p class="notice">{t(lang, "stories.onlyOther")}</p>}
       <p class="muted" style="margin-top:2rem">
-        <a href={feedPath[lang]}>{t(lang, "stories.feed")}</a>
+        <a class="tap" href={feedPath[lang]}>
+          {t(lang, "stories.feed")}
+        </a>
       </p>
     </div>
   </section>

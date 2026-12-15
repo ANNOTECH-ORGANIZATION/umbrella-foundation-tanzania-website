@@ -27,7 +27,9 @@ const alternates = { [lang]: placePath(lang, place.slug), [other(lang)]: placePa
   <section class="hero">
     <div class="wrap">
       <p class="meta">
-        <a href={routes.stories[lang]}>← {t(lang, "stories.title")}</a>
+        <a class="tap" href={routes.stories[lang]}>
+          ← {t(lang, "stories.title")}
+        </a>
       </p>
       <h1>{title}</h1>
     </div>
