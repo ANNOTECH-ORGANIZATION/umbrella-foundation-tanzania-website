@@ -13,7 +13,7 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write . && eslint . --fix",
     "qa": "node scripts/qa.mjs",
-    "lhci": "lhci autorun"
+    "lhci": "lhci autorun; s=$?; node scripts/lhci-summary.mjs; exit $s"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
