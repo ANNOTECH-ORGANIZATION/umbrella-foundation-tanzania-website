@@ -13,10 +13,11 @@
 | D-07 | Draft preview for editors (see a story before publishing) | Open | Useful but adds a read token and a preview route. Suggest Phase 1.1 |
 | D-08 | Swahili URL slugs (`kuhusu`, `hadithi`, `shiriki`, `mawasiliano`, `faragha`) | Proposed | Foundation to confirm wording |
 | D-09 | Shared password manager for credentials | Open | e.g. Bitwarden Organizations (free tier for 2 users) |
-| D-10 | Fonts: system font stack, or one subsetted brand font | Open | Depends on the logo and brand files [OPEN Q5] |
+| D-10 | Fonts: system font stack for body text; logo stays an image (text outlined) | Proposed | Logo is final (D-14), so no web font is needed for it |
 | D-11 | Long-term storage for content backups | Open | Workflow artifacts last 90 days; consider a private storage bucket |
 | D-12 | Impact total (TZS 108.1M) shown only with records behind it | **Decided** | BRD §6 |
 | D-13 | Areas shown: Dar es Salaam, Dodoma, Arusha, Pwani (BRD listed two) | **Decided** | Foundation answers Q18, Q19 |
+| D-14 | Logo: redrawn vector logo reading "The Umbrella FOUNDATION TANZANIA" (files in `brand/`) is the official logo | **Decided** (sponsor, 15 Dec 2026, final) | Orange full-colour version is primary; white version for dark blue backgrounds |
 
 ## 2. Risk register
 

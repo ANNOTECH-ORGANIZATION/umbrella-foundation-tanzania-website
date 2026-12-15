@@ -1,5 +1,8 @@
 # Brand: logo files
 
+**Status: FINAL, approved by the project sponsor on 15 December 2026.** Use these files
+as they are. Changes need a new approval and an entry in `../11-decisions-and-risks.md`.
+
 Redrawn as vector from the foundation's printed logo (December 2026 snapshot), with one
 change requested by the project sponsor: "FOUNDATION" is tightened and moved slightly
 left, and "TANZANIA" follows it at the same size, so the line reads
