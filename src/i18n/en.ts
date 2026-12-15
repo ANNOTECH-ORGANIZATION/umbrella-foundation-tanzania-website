@@ -34,6 +34,8 @@ export const en: Record<keyof typeof sw, string> = {
   "stories.none": "No stories here yet.",
   "story.gallery": "Photos",
   "story.related": "More stories like this",
+  "notice.label": "Notice",
+  "notice.more": "More information",
   "share.title": "Share this story",
   "share.whatsapp": "Share on WhatsApp",
   "share.more": "Share or copy link",

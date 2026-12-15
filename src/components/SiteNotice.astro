@@ -1,0 +1,33 @@
+---
+/** Site-wide notice under the header, e.g. a warning about a fake account (doc 08 runbook). */
+import type { Lang } from "../config/site";
+import { getContent } from "../lib/content";
+import { isNoticeShown, todayInTanzania } from "../lib/notice";
+import { t, formatDate } from "../i18n";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const n = (await getContent(lang)).notice;
+const show = isNoticeShown(n, todayInTanzania());
+---
+
+{show && n && (
+  <aside class={`site-notice site-notice--${n.level}`} aria-label={t(lang, "notice.label")}>
+    <div class="wrap">
+      <p>
+        <strong>
+          {n.level === "warning" ? "⚠ " : ""}
+          {t(lang, "notice.label")}, <time datetime={n.from}>{formatDate(lang, n.from)}</time>:
+        </strong>{" "}
+        {n.message}
+        {n.linkUrl && (
+          <>
+            {" "}
+            <a href={n.linkUrl}>{n.linkText || t(lang, "notice.more")}</a>
+          </>
+        )}
+      </p>
+    </div>
+  </aside>
+)}

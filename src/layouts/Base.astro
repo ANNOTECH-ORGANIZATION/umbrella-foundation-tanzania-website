@@ -7,6 +7,7 @@ import { htmlLang, routes, t, type PageKey } from "../i18n";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import MobileBar from "../components/MobileBar.astro";
+import SiteNotice from "../components/SiteNotice.astro";
 
 interface Props {
   lang: Lang;
@@ -100,6 +101,7 @@ const ld = {
       {t(lang, "skip")}
     </a>
     <Header lang={lang} page={page} alternates={alternates} />
+    <SiteNotice lang={lang} />
     <main id="main">
       <slot />
     </main>

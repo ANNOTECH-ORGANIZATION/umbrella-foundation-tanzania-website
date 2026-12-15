@@ -59,6 +59,22 @@ Bagamoyo), `slug`. Shared across languages (place names are the same).
 
 `name`, `logo`, `url`, `permissionConfirmed` (must be true to show), `since`.
 
+### `siteNotice` (optional, one per language)
+
+| Field | Type | Required | Rules |
+| --- | --- | --- | --- |
+| `language` | `sw` \| `en` | Yes | Make one notice per language |
+| `active` | boolean | Yes | Untick to remove the notice |
+| `level` | `warning` \| `info` | Yes | Warning (yellow) for fraud or fake accounts |
+| `message` | text | Yes | 10 to 280 characters |
+| `from` | date | Yes | First day shown; printed on the notice |
+| `until` | date | No | Last day shown; empty means until switched off |
+| `linkUrl`, `linkText` | url, string | No | e.g. to the donation steps |
+
+Only the newest active notice per language is shown, on every page under the header. The
+site is static: a notice appears or disappears at the next rebuild after its dates (every
+publish rebuilds).
+
 ### Singleton pages (one per language)
 
 | Type | Fields |

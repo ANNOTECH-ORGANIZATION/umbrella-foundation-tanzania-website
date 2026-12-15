@@ -36,6 +36,8 @@ export const sw = {
   "stories.none": "Bado hakuna hadithi hapa.",
   "story.gallery": "Picha",
   "story.related": "Hadithi nyingine kama hii",
+  "notice.label": "Tangazo",
+  "notice.more": "Maelezo zaidi",
   "share.title": "Shiriki hadithi hii",
   "share.whatsapp": "Shiriki kwa WhatsApp",
   "share.more": "Shiriki au nakili kiungo",

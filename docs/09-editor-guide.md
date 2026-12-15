@@ -40,6 +40,21 @@ Do not open the Studio until all of these are "yes".
    translation for stories.**
 4. Publish. The language toggle now links the two versions.
 
+## Warning visitors: the site notice
+
+Use this when someone pretends to be the foundation (a fake account, a fake M-Pesa number),
+or for short news such as an event date.
+
+1. In Studio, open **Site notice / Tangazo** → **Create**.
+2. Language: Kiswahili. Type: **Warning** for fraud, **Information** for news.
+3. Message, one or two sentences. Example: "Akaunti ya Instagram @… si yetu. Tunapokea
+   michango kupitia namba ya M-Pesa iliyo kwenye tovuti hii pekee."
+4. "Show from": today. "Show until": leave empty for fraud warnings.
+5. Publish, then make the English one the same way.
+6. To remove it: open the notice, untick **Show on the website**, publish.
+
+The yellow bar appears on every page in about 2 minutes.
+
 ## If something goes wrong
 
 | Problem | What to do |

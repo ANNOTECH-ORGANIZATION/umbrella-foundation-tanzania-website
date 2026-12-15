@@ -102,6 +102,18 @@ export interface TeamMember {
   consentToPublish: boolean;
 }
 
+/** Site-wide notice, e.g. "Beware: a fake account is asking for money in our name". */
+export interface SiteNotice {
+  level: "warning" | "info";
+  message: string;
+  /** YYYY-MM-DD: first day shown, and the date printed on the notice. */
+  from: string;
+  /** YYYY-MM-DD: last day shown, or null to show until switched off. */
+  until: string | null;
+  linkUrl: string | null;
+  linkText: string | null;
+}
+
 export interface SiteContent {
   focusAreas: FocusArea[];
   stories: Story[];
@@ -112,4 +124,6 @@ export interface SiteContent {
   privacy: LegalPage;
   partners: Partner[];
   team: TeamMember[];
+  /** The active notice for this language, if any. */
+  notice: SiteNotice | null;
 }

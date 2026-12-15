@@ -39,13 +39,14 @@ const Q = {
   involved: `*[_type == "getInvolvedPage" && language == $lang][0] { donateIntro, volunteerText, partnerText, partnerBenefits }`,
   privacy: `*[_type == "legalPage" && language == $lang && key == "privacy"][0] { title, body, lastReviewed }`,
   partners: `*[_type == "partner" && permissionConfirmed == true] | order(name asc) { name, url, "logo": logo ${imgProj}, permissionConfirmed }`,
+  notice: `*[_type == "siteNotice" && language == $lang && active == true] | order(from desc)[0] { level, message, from, until, linkUrl, linkText }`,
   team: `*[_type == "teamMember" && consentToPublish == true] | order(order asc) { name, "role": role[$lang], "bio": bio[$lang], "photo": photo ${imgProj}, consentToPublish }`,
 };
 
 async function fromSanity(lang: Lang): Promise<SiteContent> {
   const c = client!;
   const params = { lang };
-  const [focusAreas, rawStories, timeline, home, about, involved, privacy, partners, team] =
+  const [focusAreas, rawStories, timeline, home, about, involved, privacy, partners, team, notice] =
     await Promise.all([
       c.fetch(Q.focusAreas, params),
       c.fetch(Q.stories),
@@ -56,6 +57,7 @@ async function fromSanity(lang: Lang): Promise<SiteContent> {
       c.fetch(Q.privacy, params),
       c.fetch(Q.partners),
       c.fetch(Q.team, params),
+      c.fetch(Q.notice, params),
     ]);
   /* eslint-disable @typescript-eslint/no-explicit-any -- raw Sanity documents, shaped by the GROQ queries above */
   const stories: Story[] = rawStories.map((s: any) => ({
@@ -91,6 +93,16 @@ async function fromSanity(lang: Lang): Promise<SiteContent> {
     },
     partners,
     team,
+    notice: notice?.message
+      ? {
+          level: notice.level === "info" ? "info" : "warning",
+          message: notice.message,
+          from: notice.from,
+          until: notice.until ?? null,
+          linkUrl: notice.linkUrl ?? null,
+          linkText: notice.linkText ?? null,
+        }
+      : null,
   };
 }
 
