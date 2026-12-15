@@ -10,6 +10,12 @@
 | Weekly (Monday) | `backup-content.yml` exports the Sanity dataset (§5) |
 | Monthly | Dependabot opens dependency update PRs |
 
+Branch protection on `main` (GitHub → Settings → Branches → Add rule, pattern `main`):
+require a pull request before merging; require status checks `site` and `studio` to pass,
+and branches to be up to date; require conversation resolution; block force pushes and
+deletion. Approvals: 0 while one developer works on the repo, 1 once a second reviewer
+exists.
+
 Production build guards (fail the build):
 
 Set `STRICT_CONTENT=true` on the production environment only. Then:
@@ -70,7 +76,7 @@ Security → WAF → Rate limiting rules → create one rule:
 - Count by: IP; Action: Block
 - Threshold: the strictest the plan allows. The docs asked for 5 requests per 10 minutes
   (R-FRM-03). The free plan only allows short windows (10 seconds at the time of writing), so on
-  free use 2 requests per 10 seconds and rely on Turnstile for the rest (D-15). A paid plan
+  free use 2 requests per 10 seconds and rely on Turnstile for the rest (D-15, approved). A paid plan
   allows the full 10-minute window.
 
 ## 3c. Content backup

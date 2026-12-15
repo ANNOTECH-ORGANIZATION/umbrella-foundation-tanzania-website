@@ -46,7 +46,7 @@ allowed for: expect slower answers from the foundation in the last week of Decem
 - [x] Scaffold Astro project (TypeScript, strict), Node LTS, pnpm, lockfile committed
 - [x] Code quality: ESLint, Prettier, `astro check`
 - [x] GitHub Actions: install, lint, type check, tests, build, link check, axe, Lighthouse CI budget; weekly content backup
-- [ ] Branch protection on `main`: PR plus passing checks required
+- [ ] Branch protection on `main`: PR plus passing checks `site` and `studio` required (set by the repo admin in GitHub settings; steps in doc 08 §1)
 - [ ] Cloudflare Pages project connected to the repo: `main` deploys production, other branches deploy previews
 - [ ] Sanity project (free plan), datasets `production` and `development`, Studio in `/studio` folder, deployed to `<name>.sanity.studio`
 - [x] Environment variables documented in doc 08
