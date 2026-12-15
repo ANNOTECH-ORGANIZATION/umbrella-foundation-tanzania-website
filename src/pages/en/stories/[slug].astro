@@ -1,0 +1,9 @@
+---
+import Story from "../../../views/Story.astro";
+import { getStories } from "../../../lib/content";
+export async function getStaticPaths() {
+  return (await getStories("en")).map((story) => ({ params: { slug: story.slug }, props: { story } }));
+}
+const { story } = Astro.props;
+---
+<Story story={story} />

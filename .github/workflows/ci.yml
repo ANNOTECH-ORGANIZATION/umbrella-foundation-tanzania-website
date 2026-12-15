@@ -1,0 +1,32 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm exec tsc -p functions/tsconfig.json
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm verify
+  studio:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: studio } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { package_json_file: studio/package.json }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: pnpm, cache-dependency-path: studio/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck

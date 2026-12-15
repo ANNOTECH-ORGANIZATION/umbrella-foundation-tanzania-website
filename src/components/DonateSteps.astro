@@ -1,0 +1,48 @@
+---
+import type { Lang } from "../config/site";
+import { donation, formatNumber } from "../config/donation";
+import { strict } from "../lib/strict";
+import { t } from "../i18n";
+import Placeholder from "./Placeholder.astro";
+interface Props { lang: Lang; intro: string }
+const { lang, intro } = Astro.props;
+const ch = donation.channels[0]!;
+// R-DON-02: unverified payment details can never reach a production build.
+if (strict && !ch.verifiedOn) throw new Error("[donation guard] Payment details are not verified (src/config/donation.ts verifiedOn is null).");
+---
+<section id="donate" class="donate" aria-labelledby="donate-h">
+  <h2 id="donate-h">{t(lang, "involved.donateTitle")}</h2>
+  <p>{intro}</p>
+  {!ch.verifiedOn && <p><Placeholder lang={lang} what="M-Pesa details: two-person verification" /></p>}
+  <ol>
+    <li>{t(lang, "donate.step1")}</li>
+    <li>{t(lang, "donate.step2")}</li>
+    <li>{t(lang, "donate.step3")}</li>
+    <li>{t(lang, "donate.step4")}</li>
+  </ol>
+  <div class="number-box">
+    <div>
+      <div class="muted">{t(lang, "donate.number")}</div>
+      <div class="number" id="mpesa-number">{formatNumber(ch.number)}</div>
+    </div>
+    <div><span class="payee">{ch.registeredName}</span></div>
+    <button type="button" class="btn btn--ghost" data-copy={ch.number} data-copied={t(lang, "donate.copied")} hidden>{t(lang, "donate.copy")}</button>
+  </div>
+  <p class="warn" style="margin-top:1rem">{t(lang, "donate.nameWarning")}</p>
+  <p style="margin:0">{t(lang, "donate.onlyNumber")}</p>
+</section>
+<script>
+  // Progressive enhancement: the number is plain text without JavaScript (R-DON-05).
+  document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) => {
+    if (!navigator.clipboard) return;
+    b.hidden = false;
+    const label = b.textContent;
+    b.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy!);
+        b.textContent = b.dataset.copied!;
+        setTimeout(() => (b.textContent = label), 2000);
+      } catch {}
+    });
+  });
+</script>

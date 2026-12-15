@@ -78,7 +78,7 @@ sequenceDiagram
   participant B as Browser
   participant F as /api/inquiry (Pages Function)
   participant T as Turnstile siteverify
-  participant E as Email (send_email binding)
+  participant E as Email (Resend API)
   B->>F: POST form (works without JavaScript)
   F->>F: Honeypot empty? Fields valid? Rate limit ok?
   F->>T: Verify token + visitor IP
@@ -89,8 +89,8 @@ sequenceDiagram
 
 - **Rate limit:** Cloudflare rate-limiting rule, 5 submissions per IP per 10 minutes.
 - **Email:** subject `[Website] <type>: <name>`, body with all fields and the page
-  language. Sent with the Cloudflare Email Routing `send_email` binding to the verified
-  foundation inbox [DECIDE D-05].
+  language. Sent through the Resend HTTP API (`RESEND_API_KEY`, `INQUIRY_TO`, `INQUIRY_FROM` set as
+  Cloudflare Pages secrets) to the foundation inbox (D-05). Reply-To is the visitor's email when given.
 - **Nothing is stored.** No database, no logs of message content. The email is the record (R-FRM-04).
 - **Failure:** if email sending fails, the visitor sees "Please message us on WhatsApp"
   with the click-to-chat link, and the error (without personal data) is logged.

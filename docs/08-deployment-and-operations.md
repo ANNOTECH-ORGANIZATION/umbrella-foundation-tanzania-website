@@ -38,7 +38,9 @@ An `.env.example` in the repo lists all variables without values.
 2. Point nameservers to Cloudflare.
 3. Add the custom domain to Cloudflare Pages; HTTPS certificate is automatic.
 4. Redirect `www` to the bare domain (or the reverse; pick one).
-5. Set up Cloudflare Email Routing for the inbox address used by the form.
+5. Create a free Resend account, verify the sending domain (DNS records in Cloudflare), and set
+   `RESEND_API_KEY`, `INQUIRY_TO`, `INQUIRY_FROM`, `TURNSTILE_SECRET_KEY` and `EMAIL_PROVIDER=resend`
+   as Pages secrets/variables.
 
 ## 4. Runbook
 
@@ -49,7 +51,7 @@ An `.env.example` in the repo lists all variables without values.
 | Bad code deploy | Cloudflare Pages → Deployments → "Rollback" to previous deploy; then fix in a PR |
 | Build failing after publish | Check Cloudflare Pages build log; usually a validation guard (missing consent/approver) |
 | Spam getting through | Raise Turnstile mode, tighten rate limit rule |
-| Form emails not arriving | Check Email Routing destination is verified; check Function logs; meanwhile the form shows the WhatsApp fallback |
+| Form emails not arriving | Check the Resend dashboard (domain verified, delivery log) and the Function logs; meanwhile the form shows the WhatsApp fallback |
 | Someone reports a fake account or number | Post a warning on official accounts; add a dated notice on the site; report the account to the platform |
 | Payment details must change | Follow the procedure in doc 05 §1 exactly |
 | Story removal request | Unpublish within 48 hours; confirm to the person |
@@ -77,7 +79,7 @@ An `.env.example` in the repo lists all variables without values.
 
 | Item | Cost |
 | --- | --- |
-| Cloudflare Pages, Turnstile, Email Routing, Web Analytics | Free plans |
+| Cloudflare Pages, Turnstile, Web Analytics; Resend (3,000 emails/month) | Free plans |
 | Sanity | Free plan (check limits against usage yearly) |
 | GitHub | Existing organization |
 | Domain `.or.tz` | Yearly fee [OPEN Q39: get registrar quote] |

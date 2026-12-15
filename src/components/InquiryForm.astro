@@ -1,0 +1,60 @@
+---
+import type { Lang } from "../config/site";
+import { site } from "../config/site";
+import { INQUIRY_TYPES } from "../lib/inquiry";
+import { routes, t, type UIKey } from "../i18n";
+interface Props { lang: Lang; preset?: (typeof INQUIRY_TYPES)[number] }
+const { lang, preset } = Astro.props;
+const siteKey = (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined) || "1x00000000000000000000AA";
+---
+<section id="form" aria-labelledby="form-h">
+  <h2 id="form-h">{t(lang, "form.title")}</h2>
+  <div id="form-status" role="status" aria-live="polite"></div>
+  <form class="form" method="post" action="/api/inquiry" data-sent={t(lang, "form.sent")} data-error={t(lang, "form.error")}>
+    <input type="hidden" name="language" value={lang} />
+    <div class="hp" aria-hidden="true">
+      <label for="website">Website</label>
+      <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+    <div>
+      <label for="f-name">{t(lang, "form.name")}</label>
+      <input id="f-name" name="name" required minlength="2" maxlength="80" autocomplete="name" />
+    </div>
+    <div>
+      <label for="f-contact">{t(lang, "form.contact")}</label>
+      <input id="f-contact" name="contact" required maxlength="120" autocomplete="tel" inputmode="tel" />
+    </div>
+    <div>
+      <label for="f-type">{t(lang, "form.type")}</label>
+      <select id="f-type" name="type" required>
+        {INQUIRY_TYPES.map((k) => <option value={k} selected={preset === k}>{t(lang, `form.type.${k}` as UIKey)}</option>)}
+      </select>
+    </div>
+    <div>
+      <label for="f-message">{t(lang, "form.message")}</label>
+      <textarea id="f-message" name="message" required minlength="10" maxlength="2000"></textarea>
+    </div>
+    <div class="cf-turnstile" data-sitekey={siteKey} data-language={lang}></div>
+    <p class="muted" style="margin:0">{t(lang, "form.privacy")} <a href={routes.privacy[lang]}>{t(lang, "footer.privacy")}</a></p>
+    <div style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:center">
+      <button class="btn btn--donate" type="submit">{t(lang, "form.send")}</button>
+      <span class="muted">{t(lang, "form.orWhatsapp")}</span>
+      <a class="btn btn--wa" href={`https://wa.me/${site.contact.whatsapp.e164}`} rel="noopener">WhatsApp</a>
+    </div>
+  </form>
+</section>
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+  // Show the result after the redirect from /api/inquiry (?form=sent|error&fields=...).
+  const q = new URLSearchParams(location.search);
+  const form = document.querySelector<HTMLFormElement>("form[data-sent]");
+  const box = document.getElementById("form-status");
+  const status = q.get("form");
+  if (form && box && status) {
+    box.className = status === "sent" ? "notice notice--ok" : "notice notice--err";
+    box.textContent = status === "sent" ? form.dataset.sent! : form.dataset.error!;
+    for (const f of (q.get("fields") ?? "").split(",").filter(Boolean)) {
+      form.querySelector(`[name="${CSS.escape(f)}"]`)?.setAttribute("aria-invalid", "true");
+    }
+  }
+</script>

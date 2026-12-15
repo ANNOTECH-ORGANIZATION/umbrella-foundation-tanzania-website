@@ -1,0 +1,16 @@
+---
+import type { TimelineEvent } from "../lib/types";
+import type { Lang } from "../config/site";
+import { formatDate } from "../i18n";
+interface Props { items: TimelineEvent[]; lang: Lang }
+const { items, lang } = Astro.props;
+---
+<ol class="timeline">
+  {items.map((e) => (
+    <li>
+      <time datetime={e.date}>{formatDate(lang, e.date, e.datePrecision)}</time>
+      <h3>{e.title}</h3>
+      <p class="muted">{e.description}{e.proofUrl && <> · <a href={e.proofUrl} rel="noopener">↗</a></>}</p>
+    </li>
+  ))}
+</ol>

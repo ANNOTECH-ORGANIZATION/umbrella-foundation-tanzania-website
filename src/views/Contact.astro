@@ -1,0 +1,42 @@
+---
+import type { Lang } from "../config/site";
+import { site } from "../config/site";
+import Base from "../layouts/Base.astro";
+import InquiryForm from "../components/InquiryForm.astro";
+import OfficialAccounts from "../components/OfficialAccounts.astro";
+import Placeholder from "../components/Placeholder.astro";
+import { t } from "../i18n";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const { whatsapp, phone, email, helpLine } = site.contact;
+---
+<Base lang={lang} page="contact" title={t(lang, "contact.title")} description={t(lang, "contact.helpText")}>
+  <section class="hero"><div class="wrap"><h1>{t(lang, "contact.title")}</h1></div></section>
+  <section class="section"><div class="wrap grid grid--2" style="align-items:start">
+    <div>
+      <dl>
+        <dt><strong>{t(lang, "contact.phone")}</strong></dt><dd style="margin:0 0 .8rem"><a href={`tel:+${phone.e164}`}>{phone.display}</a></dd>
+        <dt><strong>{t(lang, "contact.whatsapp")}</strong></dt><dd style="margin:0 0 .8rem"><a href={`https://wa.me/${whatsapp.e164}`} rel="noopener">{whatsapp.display}</a></dd>
+        <dt><strong>{t(lang, "contact.email")}</strong></dt><dd style="margin:0 0 .8rem">{email.address ? <a href={`mailto:${email.address}`}>{email.address}</a> : <Placeholder lang={lang} what="public email (Q26)" />}</dd>
+      </dl>
+      {!(whatsapp.verified && phone.verified) && <Placeholder lang={lang} what="confirm phone and WhatsApp numbers (Q26)" />}
+      <div class="card" style="margin-top:1.5rem">
+        <h2>{t(lang, "contact.helpTitle")}</h2>
+        <p>{t(lang, "contact.helpText")}</p>
+        {helpLine.display ? <p><a class="btn btn--ghost" href={`tel:+${helpLine.e164}`}>{helpLine.display}</a></p> : <Placeholder lang={lang} what="help line number (Q30)" />}
+      </div>
+      <div style="margin-top:1.5rem">
+        <h2>{t(lang, "contact.officialTitle")}</h2>
+        <OfficialAccounts />
+        <p class="muted" style="margin-top:.6rem">{t(lang, "footer.official")}</p>
+      </div>
+    </div>
+    <InquiryForm lang={lang} />
+  </div></section>
+  <script>
+    // Preselect the inquiry type from ?type= (links from Get Involved).
+    const type = new URLSearchParams(location.search).get("type");
+    const sel = document.querySelector<HTMLSelectElement>("#f-type");
+    if (type && sel && [...sel.options].some((o) => o.value === type)) sel.value = type;
+  </script>
+</Base>

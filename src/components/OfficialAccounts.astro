@@ -1,0 +1,8 @@
+---
+import { site } from "../config/site";
+---
+<ul class="official">
+  {site.social.map((s) => (
+    <li><a href={s.url} rel="noopener me">{s.platform} {s.handle}</a></li>
+  ))}
+</ul>

@@ -76,7 +76,7 @@ Bagamoyo), `slug`. Shared across languages (place names are the same).
 | `src/config/donation.ts` | Payment channel(s), number, registered payer name, verified date, verified by | Fraud protection (doc 05, D-03) |
 | `src/config/facts.ts` | Registration (type, body, number, date, proof), award (name, organiser, date, proof), each with `verified: boolean` | Only verified facts render; changes reviewed in PRs |
 | `src/config/site.ts` | Phone, WhatsApp, email, official social accounts | Same list as the fraud warning; changes reviewed |
-| `src/i18n/*.json` | UI labels | Rarely change |
+| `src/i18n/*.ts` | UI labels | Rarely change |
 
 ## 4. Roles
 

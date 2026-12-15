@@ -1,0 +1,76 @@
+---
+import "../styles/global.css";
+import type { Lang } from "../config/site";
+import { site } from "../config/site";
+import { visibleFacts } from "../config/facts";
+import { htmlLang, routes, t, type PageKey } from "../i18n";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import MobileBar from "../components/MobileBar.astro";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  page?: PageKey;
+  /** Path of this page in each language (defaults to the route table for `page`). */
+  alternates?: Partial<Record<Lang, string>>;
+  ogImage?: string;
+  jsonLd?: boolean;
+}
+
+const { lang, title, description, page, ogImage, jsonLd = false } = Astro.props;
+const alternates = Astro.props.alternates ?? (page ? routes[page] : {});
+const siteUrl = Astro.site!;
+const canonical = new URL(Astro.url.pathname, siteUrl).toString();
+const fullTitle = page === "home" ? `${site.name}` : `${title} | ${site.name}`;
+const og = new URL(ogImage ?? "/og-default.png", siteUrl).toString();
+const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN as string | undefined;
+
+const ld = {
+  "@context": "https://schema.org",
+  "@type": "NGO",
+  name: site.name,
+  url: new URL("/", siteUrl).toString(),
+  logo: new URL("/brand/logo.png", siteUrl).toString(),
+  sameAs: site.social.map((s) => s.url),
+  address: { "@type": "PostalAddress", addressLocality: site.city, addressCountry: site.country },
+  ...(visibleFacts().find((f) => f.id === "registration") ? { identifier: visibleFacts().find((f) => f.id === "registration")!.detail.en } : {}),
+};
+---
+<!doctype html>
+<html lang={htmlLang[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {alternates.sw && <link rel="alternate" hreflang="sw" href={new URL(alternates.sw, siteUrl).toString()} />}
+    {alternates.en && <link rel="alternate" hreflang="en" href={new URL(alternates.en, siteUrl).toString()} />}
+    {alternates.sw && <link rel="alternate" hreflang="x-default" href={new URL(alternates.sw, siteUrl).toString()} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:locale" content={lang === "sw" ? "sw_TZ" : "en_GB"} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#14325c" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">{t(lang, "skip")}</a>
+    <Header lang={lang} page={page} alternates={alternates} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <MobileBar lang={lang} />
+    {beacon && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: beacon })} />}
+  </body>
+</html>

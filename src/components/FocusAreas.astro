@@ -1,0 +1,13 @@
+---
+import type { FocusArea } from "../lib/types";
+interface Props { items: FocusArea[] }
+const { items } = Astro.props;
+---
+<div class="grid grid--3">
+  {items.map((f) => (
+    <article class="card focus-card">
+      <h3>{f.title}</h3>
+      <p class="muted">{f.description}</p>
+    </article>
+  ))}
+</div>

@@ -1,0 +1,4 @@
+# Payment details need two reviewers (docs/05-donations-and-forms.md, decision D-03).
+# Replace the placeholder handles with the two named people before launch.
+/src/config/donation.ts @annotech-organization/umbrella-payment-reviewers
+/public/_headers        @annotech-organization/umbrella-payment-reviewers

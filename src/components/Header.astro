@@ -1,0 +1,37 @@
+---
+import type { Lang } from "../config/site";
+import { routes, t, other, type PageKey } from "../i18n";
+
+interface Props { lang: Lang; page?: PageKey; alternates: Partial<Record<Lang, string>> }
+const { lang, page, alternates } = Astro.props;
+const o = other(lang);
+const toggleHref = alternates[o] ?? routes.home[o];
+const items: { key: PageKey; label: string }[] = [
+  { key: "home", label: t(lang, "nav.home") },
+  { key: "about", label: t(lang, "nav.about") },
+  { key: "stories", label: t(lang, "nav.stories") },
+  { key: "involved", label: t(lang, "nav.involved") },
+  { key: "contact", label: t(lang, "nav.contact") },
+];
+const donateHref = `${routes.involved[lang]}#donate`;
+---
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href={routes.home[lang]}>
+      <img src="/brand/logo.svg" width="150" height="70" alt="The Umbrella Foundation Tanzania" />
+    </a>
+    <nav class="nav" aria-label={t(lang, "nav.menu")}>
+      <ul class="nav-inline">
+        {items.map((i) => <li><a href={routes[i.key][lang]} aria-current={page === i.key ? "page" : undefined}>{i.label}</a></li>)}
+      </ul>
+      <a class="lang" href={toggleHref} hreflang={o} lang={o} aria-label={t(lang, "lang.switchLabel")}>{o.toUpperCase()}</a>
+      <details>
+        <summary>{t(lang, "nav.menu")}</summary>
+        <ul>
+          {items.map((i) => <li><a href={routes[i.key][lang]} aria-current={page === i.key ? "page" : undefined}>{i.label}</a></li>)}
+        </ul>
+      </details>
+      <a class="btn btn--donate header-donate" href={donateHref}>{t(lang, "cta.donate")}</a>
+    </nav>
+  </div>
+</header>

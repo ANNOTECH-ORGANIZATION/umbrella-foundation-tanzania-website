@@ -20,7 +20,7 @@ where avoidable). Credentials stored in a shared password manager [DECIDE D-09: 
 | Account | Owner | Admins | 2FA |
 | --- | --- | --- | --- |
 | Domain registrar (.or.tz) | Foundation | Foundation lead, technical owner | Required |
-| Cloudflare (DNS, Pages, Turnstile, Email Routing) | Foundation | Technical owner, developer until handover | Required |
+| Cloudflare (DNS, Pages, Turnstile); Resend (form email) | Foundation | Technical owner, developer until handover | Required |
 | Sanity | Foundation | Technical owner, developer until handover | Required |
 | GitHub repository | Annotech organization [DECIDE D-06: transfer at handover?] | Annotech | Required |
 | Foundation email | Foundation | Foundation lead | Required |

@@ -8,7 +8,7 @@
 | D-02 | Swahili is the default language, at `/sw/` | **Decided** | TSD; most visitors come from Swahili TikTok |
 | D-03 | Payment details live in the repo (`donation.ts`), **not in Sanity**. Changes to the TSD | Proposed | TSD wanted an admin-only CMS field. Sanity's free plan has fixed roles, so an Editor could change it. Git gives history, review (CODEOWNERS) and a build guard. Cost: a developer is needed to change the number, which is the intended friction |
 | D-04 | Use Sanity free plan roles (Administrator, Editor, Viewer) | Proposed | Confirm available roles at setup; custom roles need a paid plan |
-| D-05 | Form email through Cloudflare Email Routing `send_email` binding | Proposed | Free, same provider; needs the domain on Cloudflare. Fallback: a transactional email API (free tier) if the binding doesn't fit |
+| D-05 | Form email through the Resend HTTP API (free tier) | Decided in build | `send_email` in Pages Functions could not be confirmed; Resend is a plain HTTPS call, easy to test and to swap. Nothing is stored |
 | D-06 | GitHub repository stays in `ANNOTECH-ORGANIZATION`; foundation owns domain, Cloudflare and Sanity | **Open** | Agree whether to transfer the repo at handover |
 | D-07 | Draft preview for editors (see a story before publishing) | Open | Useful but adds a read token and a preview route. Suggest Phase 1.1 |
 | D-08 | Swahili URL slugs (`kuhusu`, `hadithi`, `shiriki`, `mawasiliano`, `faragha`) | Proposed | Foundation to confirm wording |
@@ -43,4 +43,4 @@
 | Donation details as one admin-only CMS field | In the repo with two-person procedure (D-03) | Free CMS plan can't restrict one field; fraud risk is higher than assumed |
 | Areas: Dar es Salaam, Dodoma | Plus Arusha and Pwani (D-13) | Foundation's activity list |
 | Story fields | Added `beneficiaryNaming`, `approvedOn`, `sourcePostUrl`, `translationGroup` | Consent rules, audit, linking languages |
-| Form delivery: email | Specified as Cloudflare Email Routing binding (D-05) | Concrete, free choice |
+| Form delivery: email | Resend HTTP API from the Pages Function (D-05) | Concrete, free choice |

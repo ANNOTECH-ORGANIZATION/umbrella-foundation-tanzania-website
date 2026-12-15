@@ -30,7 +30,7 @@ flowchart LR
     CFP[Cloudflare Pages<br/>build + static hosting]
     FN[Pages Function<br/>/api/inquiry]
     TS[Turnstile]
-    EM[Email Routing<br/>send to foundation inbox]
+    EM[Resend email API<br/>send to foundation inbox]
     WA[Web Analytics<br/>no cookies]
   end
   V[Visitor<br/>mostly TikTok/Instagram on mobile]
@@ -59,7 +59,7 @@ flowchart LR
 | Hosting/CDN | Cloudflare Pages | Static files, HTTPS, previews | Free plan |
 | Server code | Cloudflare Pages Function | `/api/inquiry` only | No data stored |
 | Spam protection | Honeypot + Cloudflare Turnstile | Form | |
-| Email delivery | Cloudflare Email Routing `send_email` binding | Form messages to the foundation inbox | [DECIDE D-05]: fallback is a transactional email API |
+| Email delivery | Resend HTTP API (free tier) from the Pages Function | Form messages to the foundation inbox | D-05. `EMAIL_PROVIDER=log` for local tests |
 | Analytics | Cloudflare Web Analytics | Page views, no cookies | No cookie banner needed |
 | Images | Sanity image CDN | Resize, WebP/AVIF, lazy loading | 200 KB max per image as served |
 | Code hosting and CI | GitHub (`ANNOTECH-ORGANIZATION`), GitHub Actions | | |
@@ -70,7 +70,7 @@ flowchart LR
 | Data | Lives in | Who can change it | Why |
 | --- | --- | --- | --- |
 | Stories, pages, timeline, team, partners | Sanity | Editors | Must be editable without a developer |
-| UI labels (buttons, menu) | `src/i18n/{sw,en}.json` in repo | Developer | Rarely change; reviewed with code |
+| UI labels (buttons, menu) | `src/i18n/{sw,en}.ts` in repo | Developer | Rarely change; reviewed with code |
 | **Payment details** | `src/config/donation.ts` in repo | Developer, after two-person confirmation | Highest fraud risk; needs history and review. See doc 05 and D-03 |
 | Facts for the trust strip (registration, award) | `src/config/facts.ts` in repo, each with `verified` flag and proof link | Developer | Only verified facts render (R-CON-02) |
 | Form submissions | Email in the foundation inbox only | — | Nothing stored on the server (R-FRM-04) |
@@ -109,7 +109,7 @@ pauses. If the build fails, the last good version stays live.
 │  │  └─ 404.astro
 │  ├─ components/            # Header, Footer, TrustStrip, StoryCard, DonateSteps, InquiryForm …
 │  ├─ layouts/
-│  ├─ i18n/                  # sw.json, en.json, helpers
+│  ├─ i18n/                  # sw.ts, en.ts, helpers (typed: a missing key fails the build)
 │  ├─ config/                # donation.ts, facts.ts, site.ts
 │  └─ lib/sanity/            # client, GROQ queries, types
 ├─ functions/api/inquiry.ts  # Cloudflare Pages Function

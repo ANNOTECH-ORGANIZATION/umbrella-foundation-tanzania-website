@@ -55,7 +55,7 @@ allowed for: expect slower answers from the foundation in the last week of Decem
 
 - [ ] Layout: header with language toggle, Donate button on every page, footer with official accounts
 - [ ] Pages per doc 03: Home, About, Programs and Stories, Story detail, Get Involved, Contact, Privacy and Consent, 404
-- [ ] UI strings in `src/i18n/sw.json` and `src/i18n/en.json`
+- [ ] UI strings in `src/i18n/sw.ts` and `src/i18n/en.ts`
 - [ ] Placeholder guard: production build fails if placeholder content remains (doc 10, R-CON-04)
 
 ### M3. CMS and content flow (developer, half a day)
