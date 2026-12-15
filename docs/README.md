@@ -1,8 +1,8 @@
 # Documentation: The Umbrella Foundation Tanzania website
 
-Status: **draft for review, 15 December 2026.** Stack approved: **Astro + Sanity on
-Cloudflare Pages** (questionnaire question 36, option a). No code until these docs are
-approved.
+Status: **approved, 15 December 2026; kept up to date with the build.** Stack: **Astro +
+Sanity on Cloudflare Pages** (questionnaire question 36, option a). The site is built with
+sample content; see the [project README](../README.md) for how to run it.
 
 ## Read in this order
 
@@ -30,7 +30,7 @@ Kept in [`reference/`](reference/):
 - `foundation-questionnaire-answers.md`: the foundation's answers, round 1
 - `answers-review.md`: review of those answers and remaining gaps
 
-Logo files and colours: [`brand/`](brand/README.md).
+Logo files and colours: [`brand/`](brand/README.md). Screenshots of the current build: [`screenshots/`](screenshots/).
 
 Project proposal (PDF, for the foundation): [`proposal/`](proposal/Umbrella-Foundation-Tanzania-Website-Proposal.pdf). Regenerate with `python3 docs/proposal/build_proposal.py <output.pdf>` (needs reportlab and DejaVu fonts).
 
