@@ -19,6 +19,14 @@ export const routes: Record<PageKey, Record<Lang, string>> = {
 
 export const storyPath = (lang: Lang, slug: string) => `${routes.stories[lang]}${slug}/`;
 
+/** Stories from one place: /sw/hadithi/mahali/<place>/ and /en/stories/place/<place>/ */
+const placeSegment: Record<Lang, string> = { sw: "mahali", en: "place" };
+export const placePath = (lang: Lang, placeSlug: string) =>
+  `${routes.stories[lang]}${placeSegment[lang]}/${placeSlug}/`;
+
+/** Anchor on the story list that shows "the story you were reading is only in <lang>". */
+export const onlyInAnchor = (storyLang: Lang) => `only-${storyLang}`;
+
 const dict = { sw, en };
 export type UIKey = keyof typeof sw;
 

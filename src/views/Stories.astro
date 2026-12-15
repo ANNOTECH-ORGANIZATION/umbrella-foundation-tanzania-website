@@ -2,8 +2,8 @@
 import type { Lang } from "../config/site";
 import Base from "../layouts/Base.astro";
 import StoryCard from "../components/StoryCard.astro";
-import { getContent, getStories, getOtherLangOnly } from "../lib/content";
-import { t } from "../i18n";
+import { getContent, getStories, getOtherLangOnly, getPlaces } from "../lib/content";
+import { t, other, placePath, onlyInAnchor } from "../i18n";
 interface Props {
   lang: Lang;
 }
@@ -11,6 +11,7 @@ const { lang } = Astro.props;
 const c = await getContent(lang);
 const stories = await getStories(lang);
 const otherOnly = await getOtherLangOnly(lang);
+const places = await getPlaces();
 const keys = new Set([...stories, ...otherOnly].map((s) => s.focusArea.key));
 ---
 
@@ -19,7 +20,10 @@ const keys = new Set([...stories, ...otherOnly].map((s) => s.focusArea.key));
     <div class="wrap">
       <h1>{t(lang, "stories.title")}</h1>
       <p class="lead">{t(lang, "stories.intro")}</p>
-      <p class="meta" style="gap:.5rem">
+      <p id={onlyInAnchor(other(lang))} class="notice target-banner" role="status">
+        {t(lang, "stories.onlyInBanner")}
+      </p>
+      <p class="meta" style="gap:.5rem" aria-label={t(lang, "stories.byTopic")}>
         <a class="tag" href="#all">
           {t(lang, "stories.all")}
         </a>
@@ -31,6 +35,16 @@ const keys = new Set([...stories, ...otherOnly].map((s) => s.focusArea.key));
             </a>
           ))}
       </p>
+      {places.length > 0 && (
+        <p class="meta" style="gap:.5rem">
+          <span>{t(lang, "stories.byPlace")}:</span>
+          {places.map((p) => (
+            <a class="tag" href={placePath(lang, p.slug)}>
+              {p.region} ({p.count})
+            </a>
+          ))}
+        </p>
+      )}
     </div>
   </section>
   <section class="section" id="all">

@@ -18,6 +18,7 @@ export const en: Record<keyof typeof sw, string> = {
   "home.latestTitle": "Latest stories",
   "home.placesTitle": "Where we work",
   "home.placesStories": "stories",
+  "home.placesStory": "story",
   "home.communityTitle": "Join the Wana-Umbrella",
   "home.communityText":
     "Thousands of Tanzanians already help, one small contribution at a time. Give, volunteer, or partner with us.",
@@ -33,7 +34,12 @@ export const en: Record<keyof typeof sw, string> = {
   "stories.none": "No stories here yet.",
   "story.gallery": "Photos",
   "story.breadcrumbHome": "Home",
-  "stories.onlyOther": "Some stories are only available in English.",
+  "stories.onlyOther": "Some stories are only available in Kiswahili.",
+  "stories.onlyInBanner":
+    "The story you were reading is only available in Kiswahili. Here are our stories in English.",
+  "stories.byPlace": "By place",
+  "stories.byTopic": "By topic",
+  "stories.fromPlace": "Stories from",
   "story.what": "What was done",
   "story.where": "Where",
   "story.when": "When",

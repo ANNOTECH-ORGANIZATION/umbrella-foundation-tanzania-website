@@ -129,6 +129,30 @@ export async function getOtherLangOnly(lang: Lang): Promise<Story[]> {
   return all.filter((s) => s.lang !== lang && !groups.has(s.translationGroup));
 }
 
+/** URL-safe slug for a region name: "Dar es Salaam" -> "dar-es-salaam". */
+export const regionSlug = (region: string) =>
+  region
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/** Regions that have at least one published story (any language), with the number of stories. */
+export async function getPlaces(): Promise<{ slug: string; region: string; count: number }[]> {
+  const all = await getAllStories();
+  const byRegion = new Map<string, { region: string; groups: Set<string> }>();
+  for (const s of all) {
+    const key = regionSlug(s.place.region);
+    const p = byRegion.get(key) ?? { region: s.place.region, groups: new Set<string>() };
+    p.groups.add(s.translationGroup);
+    byRegion.set(key, p);
+  }
+  return [...byRegion.entries()]
+    .map(([slug, p]) => ({ slug, region: p.region, count: p.groups.size }))
+    .sort((a, b) => b.count - a.count || a.region.localeCompare(b.region));
+}
+
 export async function getTranslation(story: Story): Promise<Story | undefined> {
   return (await getAllStories()).find(
     (s) => s.translationGroup === story.translationGroup && s.lang !== story.lang,

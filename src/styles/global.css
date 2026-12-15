@@ -439,6 +439,16 @@ p {
   color: #c9d6e8;
   font-size: 0.9rem;
 }
+a.place {
+  text-decoration: none;
+}
+a.place:hover,
+a.place:focus-visible {
+  background: #1d4078;
+}
+a.place strong::after {
+  content: " →";
+}
 
 /* Story photo gallery: one column on phones, two from tablets up */
 .gallery {
@@ -569,6 +579,16 @@ p {
   padding: 0.9rem 1.1rem;
   background: #eef2f8;
   color: var(--navy);
+}
+/* Shown only when the URL points at it, e.g. the language toggle from a one-language story. */
+.target-banner {
+  display: none;
+  scroll-margin-top: 5.5rem; /* clear the sticky header */
+  margin-bottom: 1rem;
+  border-left: 4px solid #fbb321;
+}
+.target-banner:target {
+  display: block;
 }
 .notice--ok {
   background: #e7f6ee;

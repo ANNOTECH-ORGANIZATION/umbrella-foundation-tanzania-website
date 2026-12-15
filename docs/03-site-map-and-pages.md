@@ -11,6 +11,7 @@ Swahili is the default language. Every page exists at the same path in both lang
 | About | `/sw/kuhusu/` | `/en/about/` | Sanity `aboutPage`, `timelineEvent`, `teamMember` |
 | Programs and Stories | `/sw/hadithi/` | `/en/stories/` | Sanity `story`, `focusArea`, `location` |
 | Story | `/sw/hadithi/<slug>/` | `/en/stories/<slug>/` | Sanity `story` |
+| Stories from one region | `/sw/hadithi/mahali/<region>/` | `/en/stories/place/<region>/` | Sanity `story` (by `location.region`); a page exists for each region with a published story |
 | Get Involved | `/sw/shiriki/` | `/en/get-involved/` | Sanity `getInvolvedPage` + `donation.ts` |
 | Contact | `/sw/mawasiliano/` | `/en/contact/` | `site.ts` (phones, email, official accounts) |
 | Privacy and Consent | `/sw/faragha/` | `/en/privacy/` | Sanity `legalPage` |
@@ -19,8 +20,10 @@ Swahili is the default language. Every page exists at the same path in both lang
 Swahili slugs are a draft: [DECIDE D-08] confirm with the foundation.
 
 The language toggle links to the same page in the other language. If a story exists only
-in one language, the toggle goes to the other language's story list with a short banner:
-"Hadithi hii inapatikana kwa Kiswahili tu" / "This story is available in English only".
+in one language, the toggle goes to the other language's story list with a short banner
+(shown only when arriving that way, via the `#only-sw` / `#only-en` anchor, no JavaScript):
+"Hadithi uliyokuwa ukisoma inapatikana kwa Kiingereza tu…" / "The story you were reading is
+only available in Kiswahili…".
 Stories are never machine-translated (TSD Part B §3).
 
 ## 2. Global elements (every page)
@@ -48,7 +51,7 @@ Stories are never machine-translated (TSD Part B §3).
    - Promoting education and learning opportunities
    - Empowering women, children and youth
 4. Three latest stories (card: photo, title, district, date, focus area)
-5. Where we work: Dar es Salaam, Dodoma, Arusha, Pwani, each with its number of published stories
+5. Where we work: Dar es Salaam, Dodoma, Arusha, Pwani (plus any other region with a story), each with its number of published stories, linking to that region's stories
 6. "Wana-Umbrella" call to action: donate, volunteer, partner
 7. Impact total (TZS 108.1M) **only if** backed by records [OPEN Q16]; otherwise hidden
 
@@ -68,8 +71,8 @@ Stories are never machine-translated (TSD Part B §3).
 ### Programs and Stories
 
 - Intro: three focus areas
-- Story list, newest first, filter chips by focus area and by place (simple links, no
-  search in Phase 1)
+- Story list, newest first, filter chips by focus area (jump links) and by place (links to
+  the region pages, with counts). No search in Phase 1
 - Story card: photo, title, district, date, focus area
 
 ### Story detail (modelled on a UNDP project page, scaled down)
