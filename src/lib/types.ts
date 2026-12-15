@@ -37,6 +37,8 @@ export interface Story {
   outcome: string;
   bodyHtml: string;
   mainImage: Img | null;
+  /** Up to 6 more photos, each with alt text and an optional caption. */
+  gallery: Img[];
   sourcePostUrl: string | null;
   consentConfirmed: boolean;
   approvedBy: string;

@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Page weight without images | < 500 KB (target < 150 KB) | Lighthouse CI budget |
 | Each image as served | ≤ 200 KB, WebP or AVIF, lazy-loaded below the fold | Build script + Lighthouse |
-| JavaScript | < 30 KB total on any page (Turnstile excluded) | Lighthouse CI budget |
+| JavaScript | < 30 KB total on any page (Turnstile excluded) | Lighthouse CI budget (`resource-summary:script:size` ≤ 30 KB) |
 | Load on throttled 3G, mid-range Android | < 3 s for Home and Get Involved (Largest Contentful Paint) | Lighthouse "Slow 3G / Moto G" profile in CI + one real-phone test before launch |
 | Lighthouse performance score | ≥ 90 mobile | Lighthouse CI |
 
@@ -27,6 +27,8 @@ How:
 - OpenGraph and Twitter card tags per page (title, summary, image 1200×630) so WhatsApp,
   Instagram and Facebook previews look right; stories use their main image
 - `sitemap.xml` (both languages) and `robots.txt`
+- JSON-LD on each story: `Article` (headline, date, place, image, publisher) and
+  `BreadcrumbList` (Home › Stories › story), with `og:type` `article`. Checked by `pnpm verify`
 - JSON-LD `NGO` (schema.org Organization subtype) on Home: name "The Umbrella Foundation
   Tanzania", URL, logo, `sameAs` official accounts, address (city), and
   registration number **only once verified**

@@ -440,6 +440,29 @@ p {
   font-size: 0.9rem;
 }
 
+/* Story photo gallery: one column on phones, two from tablets up */
+.gallery {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 40rem) {
+  .gallery {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.gallery figure {
+  margin: 0;
+}
+.gallery img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+.gallery figcaption {
+  font-size: 0.9rem;
+  margin-top: 0.35rem;
+}
+
 /* Fact box (story) */
 .factbox {
   display: grid;

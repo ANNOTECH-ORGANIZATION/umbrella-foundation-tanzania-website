@@ -31,6 +31,8 @@ export const en: Record<keyof typeof sw, string> = {
     "Every story is a real activity: where it happened, when, who funded it, and what changed.",
   "stories.all": "All",
   "stories.none": "No stories here yet.",
+  "story.gallery": "Photos",
+  "story.breadcrumbHome": "Home",
   "stories.onlyOther": "Some stories are only available in English.",
   "story.what": "What was done",
   "story.where": "Where",

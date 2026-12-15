@@ -76,7 +76,7 @@ Stories are never machine-translated (TSD Part B §3).
 
 - Title, date, place (district and region), focus area
 - Fact box: **what** was done, **where**, **when**, **who funded it**, **outcome**
-- Body text and photos with captions
+- Body text, then a gallery of up to 6 photos with captions (lazy-loaded, each keeps its own shape)
 - Link to the original TikTok or Instagram post (no embedded autoplay video)
 - "Support stories like this" → Donate
 - Shown only if consent is confirmed and an approver is named (enforced in Sanity, doc 04)

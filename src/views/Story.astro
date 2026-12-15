@@ -3,7 +3,8 @@ import type { Lang } from "../config/site";
 import type { Story } from "../lib/types";
 import Base from "../layouts/Base.astro";
 import Placeholder from "../components/Placeholder.astro";
-import { getTranslation, imgUrl } from "../lib/content";
+import { getTranslation, imgUrl, imgHeight } from "../lib/content";
+import { site } from "../config/site";
 import { routes, storyPath, t, formatDate, other } from "../i18n";
 interface Props {
   story: Story;
@@ -17,9 +18,57 @@ const alternates = {
   [other(lang)]: tr ? storyPath(tr.lang, tr.slug) : routes.stories[other(lang)],
 };
 const og = story.mainImage ? imgUrl(story.mainImage, 1200) : undefined;
+const siteUrl = Astro.site!;
+const abs = (path: string) => new URL(path, siteUrl).toString();
+const where = `${story.place.district ? `${story.place.district}, ` : ""}${story.place.region}`;
+
+// schema.org: the story as an Article, and where it sits on the site (search engines).
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: story.title,
+    description: story.summary,
+    inLanguage: lang === "sw" ? "sw-TZ" : "en",
+    datePublished: story.approvedOn || story.date,
+    contentLocation: { "@type": "Place", name: `${where}, Tanzania` },
+    about: story.focusArea.title,
+    mainEntityOfPage: abs(storyPath(lang, story.slug)),
+    ...(story.mainImage ? { image: [imgUrl(story.mainImage, 1200)] } : {}),
+    author: { "@type": "NGO", name: site.name, url: abs("/") },
+    publisher: {
+      "@type": "NGO",
+      name: site.name,
+      logo: { "@type": "ImageObject", url: abs("/brand/logo.png") },
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: t(lang, "story.breadcrumbHome"),
+        item: abs(routes.home[lang]),
+      },
+      { "@type": "ListItem", position: 2, name: t(lang, "stories.title"), item: abs(routes.stories[lang]) },
+      { "@type": "ListItem", position: 3, name: story.title, item: abs(storyPath(lang, story.slug)) },
+    ],
+  },
+];
 ---
 
-<Base lang={lang} title={story.title} description={story.summary} alternates={alternates} ogImage={og}>
+<Base
+  lang={lang}
+  title={story.title}
+  description={story.summary}
+  alternates={alternates}
+  ogImage={og}
+  ogImageAlt={story.mainImage?.alt}
+  ogType="article"
+  structuredData={structuredData}
+>
   <article>
     <section class="hero">
       <div class="wrap prose">
@@ -46,7 +95,7 @@ const og = story.mainImage ? imgUrl(story.mainImage, 1200) : undefined;
               sizes="(min-width: 48rem) 44rem, 100vw"
               alt={story.mainImage.alt}
               width="960"
-              height="600"
+              height={imgHeight(story.mainImage, 960)}
               style="border-radius:var(--radius)"
             />
             {story.mainImage.caption && <figcaption class="muted">{story.mainImage.caption}</figcaption>}
@@ -70,6 +119,28 @@ const og = story.mainImage ? imgUrl(story.mainImage, 1200) : undefined;
         <div style="margin-top:1.5rem">
           <Fragment set:html={story.bodyHtml} />
         </div>
+        {story.gallery.length > 0 && (
+          <section aria-labelledby="gallery-h" style="margin-top:2rem">
+            <h2 id="gallery-h">{t(lang, "story.gallery")}</h2>
+            <div class="gallery">
+              {story.gallery.map((g) => (
+                <figure>
+                  <img
+                    src={imgUrl(g, 480)}
+                    srcset={`${imgUrl(g, 480)} 480w, ${imgUrl(g, 960)} 960w`}
+                    sizes="(min-width: 48rem) 22rem, 100vw"
+                    alt={g.alt}
+                    width="480"
+                    height={imgHeight(g, 480)}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  {g.caption && <figcaption class="muted">{g.caption}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
         {story.sourcePostUrl && (
           <p>
             <a href={story.sourcePostUrl} rel="noopener">

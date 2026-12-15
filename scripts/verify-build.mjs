@@ -3,7 +3,8 @@
  * Post-build checks on dist/ (docs/10-testing-and-acceptance.md).
  *  R-LNG-01  every page exists in /sw/ and /en/
  *  R-LNG-02  every page links to its other-language version
- *  R-SEO-01  title, description, canonical, hreflang and OpenGraph tags on every page
+ *  R-SEO-01  title, description, canonical, hreflang and OpenGraph tags on every page;
+ *            valid JSON-LD, with Article + BreadcrumbList on story pages
  *  R-SEO-02  sitemap and robots.txt present
  *  R-CON-03  the full name "The Umbrella Foundation Tanzania" appears on every page
  *  R-CON-04  no placeholder markers when STRICT_CONTENT=true
@@ -51,6 +52,24 @@ for (const f of pages) {
   if (!html.includes("The Umbrella Foundation Tanzania"))
     fail("R-CON-03", `${path} never states the full name`);
   if (strict && html.includes("data-placeholder")) fail("R-CON-04", `${path} contains placeholder content`);
+
+  // Structured data must be valid JSON; story pages carry an Article and a BreadcrumbList (R-SEO-01).
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => {
+    try {
+      return JSON.parse(m[1]);
+    } catch {
+      fail("R-SEO-01", `${path} has invalid JSON-LD`);
+      return {};
+    }
+  });
+  const isStory = /^\/(sw\/hadithi|en\/stories)\/(?!mahali\/|place\/)[^/]+\/$/.test(path);
+  if (isStory) {
+    const types = ld.map((d) => d["@type"]);
+    if (!types.includes("Article")) fail("R-SEO-01", `${path} has no Article structured data`);
+    if (!types.includes("BreadcrumbList")) fail("R-SEO-01", `${path} has no BreadcrumbList structured data`);
+    if (!has(/<meta property="og:type" content="article"/))
+      fail("R-SEO-01", `${path} og:type is not article`);
+  }
 
   // Page weight: HTML + referenced local CSS/JS (images excluded).
   let bytes = Buffer.byteLength(html);
