@@ -87,9 +87,9 @@ def wordmark(mono=None, knock="#FFFFFF"):
 
     fill_word = mono or "url(#gOr)"
     fill_found = mono or FOUND
-    # long handle reaching down to the baseline of the "m", hooking its left stem;
+    # long handle reaching down to the baseline of the "m", hook curling to the right;
     # drawn behind all the lettering so it never covers text
-    long_shaft = "M0 105 L0 346 A21 21 0 0 1 -42 346"
+    long_shaft = "M0 105 L0 340 A21 21 0 0 0 42 340"
     canopy = umbrella(shaft="M0 105 L0 106")
     handle = f'<path d="{long_shaft}" fill="none" stroke="{SHAFT}" stroke-width="11" stroke-linecap="round"/>'
     if mono:

@@ -6,7 +6,7 @@
   <linearGradient id="gOr" gradientUnits="userSpaceOnUse" x1="0" y1="150" x2="0" y2="400">
     <stop offset="0" stop-color="#F9A11B"/><stop offset="1" stop-color="#EF5A24"/></linearGradient>
 </defs>
-<g transform="translate(196 48) rotate(-17) scale(0.92)"><path d="M0 105 L0 346 A21 21 0 0 1 -42 346" fill="none" stroke="#EF6A1F" stroke-width="11" stroke-linecap="round"/>
+<g transform="translate(196 48) rotate(-17) scale(0.92)"><path d="M0 105 L0 340 A21 21 0 0 0 42 340" fill="none" stroke="#EF6A1F" stroke-width="11" stroke-linecap="round"/>
     <g stroke-linecap="round" stroke-linejoin="round">
       <path d="M0 105 L0 106" fill="none" stroke="#EF6A1F" stroke-width="11"/>
       <path d="M0 -26 L0 4" stroke="#EF6A1F" stroke-width="9"/>
