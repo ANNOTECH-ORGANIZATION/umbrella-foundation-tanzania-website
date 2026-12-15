@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { execFileSync } from "node:child_process";
 import { questionRefs, placeholderPaths, collect, render } from "../scripts/readiness.mjs";
 
 describe("Launch readiness report", () => {
@@ -36,5 +37,10 @@ describe("Launch readiness report", () => {
     const { text, blocking } = render(empty);
     expect(blocking).toBe(0);
     expect(text).toContain("Ready from the code side");
+  });
+
+  it("runs under plain Node, as in CI (config files must not import other modules)", () => {
+    const out = execFileSync(process.execPath, ["scripts/readiness.mjs"], { encoding: "utf8" });
+    expect(out).toContain("# Launch readiness");
   });
 });
