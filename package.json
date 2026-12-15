@@ -16,6 +16,7 @@
     "lhci": "lhci autorun; s=$?; node scripts/lhci-summary.mjs; exit $s"
   },
   "dependencies": {
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@portabletext/to-html": "^6.0.0",
     "@sanity/client": "^8.18.0",
