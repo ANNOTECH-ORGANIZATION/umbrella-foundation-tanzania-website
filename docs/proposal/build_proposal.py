@@ -94,7 +94,7 @@ def cover(c, doc):
     rows = [("Prepared for", "The Umbrella Foundation Tanzania"),
             ("Prepared by", "Annotech"),
             ("Date", "15 December 2026"),
-            ("Version", "1.2 (for approval)")]
+            ("Version", "1.2")]
     yy = 36 * mm
     for k, v in rows:
         c.setFillColor(colors.HexColor("#9FB8C9")); c.drawString(M, yy, k)
@@ -168,8 +168,6 @@ def build(out):
                  ["Running cost", "Near zero: free hosting plans; the main yearly cost is the .or.tz domain"],
                  ["Ownership", "Domain, hosting and content accounts registered in the foundation's name"]],
                 [32 * mm, CW - 32 * mm]),
-          Spacer(1, 8),
-          callout("<b>Decision requested:</b> approve this proposal and the documentation in the project repository so the build can begin (section 14)."),
           PageBreak()]
 
     s += [P("2. Background and our understanding", "h1"),
