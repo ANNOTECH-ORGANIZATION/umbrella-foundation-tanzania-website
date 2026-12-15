@@ -10,11 +10,19 @@
 | Weekly (Monday) | `backup-content.yml` exports the Sanity dataset (§5) |
 | Monthly | Dependabot opens dependency update PRs |
 
-Branch protection on `main` (GitHub → Settings → Branches → Add rule, pattern `main`):
-require a pull request before merging; require status checks `site` and `studio` to pass,
-and branches to be up to date; require conversation resolution; block force pushes and
-deletion. Approvals: 0 while one developer works on the repo, 1 once a second reviewer
-exists.
+**Changes to `main` (D-16).** GitHub does not enforce branch protection on private repositories
+on the free plan, so `main` is protected by a working agreement instead:
+
+1. Nobody pushes to `main` directly. Every change goes through a pull request.
+2. A pull request is merged only when the `site` and `studio` checks pass and the project
+   sponsor has said to merge.
+3. No force pushes to `main`, and `main` is never deleted.
+
+When the organisation moves to a paid plan (or at handover, D-06), turn this into a real
+rule: GitHub → Settings → Branches → Add rule, pattern `main`; require a pull request;
+require status checks `site` and `studio` and up-to-date branches; require conversation
+resolution; block force pushes and deletion. Approvals: 0 with one developer, 1 once a
+second reviewer exists.
 
 Production build guards (fail the build):
 

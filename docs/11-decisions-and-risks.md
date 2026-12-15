@@ -19,6 +19,7 @@
 | D-13 | Areas shown: Dar es Salaam, Dodoma, Arusha, Pwani (BRD listed two) | **Decided** | Foundation answers Q18, Q19 |
 | D-14 | Logo: redrawn vector logo reading "The Umbrella FOUNDATION TANZANIA" (files in `brand/`) is the official logo | **Decided** (sponsor, 15 Dec 2026, final) | Orange full-colour version is primary; white version for dark blue backgrounds |
 | D-15 | Form rate limit uses the Cloudflare free-plan WAF rule (short window) plus Turnstile, instead of 5 per 10 minutes | **Approved** 15 Dec 2026 by the project sponsor | The 10-minute window needs a paid plan. Revisit if spam gets through (doc 08 §3b) |
+| D-16 | `main` changes only through pull requests with passing CI and the sponsor's go-ahead (working agreement) | **Approved** 15 Dec 2026 by the project sponsor | GitHub's free plan does not enforce branch protection on private repositories. Make it an enforced rule after a plan upgrade or at handover (D-06) |
 
 ## 2. Risk register
 
