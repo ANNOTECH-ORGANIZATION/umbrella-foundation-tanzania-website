@@ -302,6 +302,12 @@ p {
 .hero-art {
   display: none;
 }
+.hero-pic {
+  display: contents; /* the <img> stays the grid item */
+}
+.hero-pic source {
+  display: none;
+}
 @media (min-width: 60rem) {
   .hero-grid {
     grid-template-columns: 1.6fr 1fr;
