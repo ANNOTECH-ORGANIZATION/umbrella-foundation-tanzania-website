@@ -48,6 +48,12 @@ Do not open the Studio until all of these are "yes".
 The same button works for focus areas, timeline events, the page texts and site notices.
 The **SW** / **EN** label at the top of each document shows which language you are editing.
 
+## Editing page texts (home, about, get involved, privacy)
+
+Open **Pages / Kurasa**, pick the page, then **Kiswahili** or **English**. There is exactly one
+of each: you edit it, you never create a new one. After publishing, **View on website** (in
+the menu next to Publish) opens the live page; stories have the same button.
+
 ## Warning visitors: the site notice
 
 Use this when someone pretends to be the foundation (a fake account, a fake M-Pesa number),
