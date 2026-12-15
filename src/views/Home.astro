@@ -5,8 +5,8 @@ import TrustStrip from "../components/TrustStrip.astro";
 import FocusAreas from "../components/FocusAreas.astro";
 import StoryCard from "../components/StoryCard.astro";
 import Placeholder from "../components/Placeholder.astro";
-import { getContent, getStories, getAllStories, imgUrl } from "../lib/content";
-import { routes, t } from "../i18n";
+import { getContent, getStories, getAllStories, getPlaces, imgUrl, regionSlug } from "../lib/content";
+import { routes, placePath, t } from "../i18n";
 
 interface Props {
   lang: Lang;
@@ -16,11 +16,14 @@ const c = await getContent(lang);
 let latest = (await getStories(lang)).slice(0, 3);
 if (latest.length < 3)
   latest = [...latest, ...(await getAllStories()).filter((s) => s.lang !== lang)].slice(0, 3);
-const all = await getAllStories();
-const regions = ["Dar es Salaam", "Dodoma", "Arusha", "Pwani"].map((r) => ({
-  region: r,
-  count: new Set(all.filter((s) => s.place.region === r).map((s) => s.translationGroup)).size,
-}));
+// Regions we work in (D-13), plus any other region that has a published story.
+const withStories = await getPlaces();
+const regions = [
+  ...["Dar es Salaam", "Dodoma", "Arusha", "Pwani"].map(
+    (r) => withStories.find((p) => p.slug === regionSlug(r)) ?? { slug: regionSlug(r), region: r, count: 0 },
+  ),
+  ...withStories.filter((p) => !["dar-es-salaam", "dodoma", "arusha", "pwani"].includes(p.slug)),
+];
 ---
 
 <Base lang={lang} page="home" title={t(lang, "nav.home")} description={c.home.mission} jsonLd>
@@ -80,14 +83,23 @@ const regions = ["Dar es Salaam", "Dodoma", "Arusha", "Pwani"].map((r) => ({
     <div class="wrap">
       <h2 id="places-h">{t(lang, "home.placesTitle")}</h2>
       <div class="places">
-        {regions.map((r) => (
-          <div class="place">
-            <strong>{r.region}</strong>
-            <span>
-              {r.count} {t(lang, "home.placesStories")}
-            </span>
-          </div>
-        ))}
+        {regions.map((r) =>
+          r.count > 0 ? (
+            <a class="place" href={placePath(lang, r.slug)}>
+              <strong>{r.region}</strong>
+              <span>
+                {r.count} {t(lang, r.count === 1 ? "home.placesStory" : "home.placesStories")}
+              </span>
+            </a>
+          ) : (
+            <div class="place">
+              <strong>{r.region}</strong>
+              <span>
+                {r.count} {t(lang, r.count === 1 ? "home.placesStory" : "home.placesStories")}
+              </span>
+            </div>
+          ),
+        )}
       </div>
     </div>
   </section>

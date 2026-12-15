@@ -1,0 +1,50 @@
+---
+import type { Lang } from "../config/site";
+import Base from "../layouts/Base.astro";
+import StoryCard from "../components/StoryCard.astro";
+import { getStories, getOtherLangOnly, regionSlug } from "../lib/content";
+import { routes, placePath, t, other } from "../i18n";
+interface Props {
+  lang: Lang;
+  place: { slug: string; region: string };
+}
+const { lang, place } = Astro.props;
+const inPlace = <T extends { place: { region: string } }>(list: T[]) =>
+  list.filter((s) => regionSlug(s.place.region) === place.slug);
+const stories = inPlace(await getStories(lang));
+const otherOnly = inPlace(await getOtherLangOnly(lang));
+const title = `${t(lang, "stories.fromPlace")} ${place.region}`;
+const alternates = { [lang]: placePath(lang, place.slug), [other(lang)]: placePath(other(lang), place.slug) };
+---
+
+<Base
+  lang={lang}
+  page="stories"
+  title={title}
+  description={`${title}: ${t(lang, "stories.intro")}`}
+  alternates={alternates}
+>
+  <section class="hero">
+    <div class="wrap">
+      <p class="meta">
+        <a href={routes.stories[lang]}>← {t(lang, "stories.title")}</a>
+      </p>
+      <h1>{title}</h1>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      {stories.length + otherOnly.length === 0 && <p>{t(lang, "stories.none")}</p>}
+      <div class="grid grid--3">
+        {[...stories, ...otherOnly].map((s) => (
+          <StoryCard story={s} lang={lang} />
+        ))}
+      </div>
+      {otherOnly.length > 0 && (
+        <p class="notice" style="margin-top:1.5rem">
+          {t(lang, "stories.onlyOther")}
+        </p>
+      )}
+    </div>
+  </section>
+</Base>
