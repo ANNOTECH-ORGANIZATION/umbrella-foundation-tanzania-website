@@ -187,9 +187,10 @@ uses the sample content.
 | `pnpm build` | Build the static site into `dist/` |
 | `pnpm preview` | Serve the built site |
 | `pnpm check` | Type-check Astro and TypeScript |
-| `pnpm test` | Unit tests (form parsing and email formatting) |
+| `pnpm test` | Unit tests (form, donation check, content, feeds, Studio helpers) |
 | `pnpm verify` | Check the build: both languages, hreflang, sitemap, page weight, no placeholders in strict mode |
 | `pnpm qa` | Open every built page in Chromium: accessibility (axe), broken links, language toggle, Donate link |
+| `pnpm readiness` | List what still waits on the foundation before launch: payment check, facts, contacts, placeholders, open questions (also in each CI run's summary) |
 | `pnpm lhci` | Lighthouse on a throttled phone: speed, accessibility and SEO scores, page-weight budget |
 | `pnpm lint` / `pnpm format` | ESLint and Prettier: check / fix |
 

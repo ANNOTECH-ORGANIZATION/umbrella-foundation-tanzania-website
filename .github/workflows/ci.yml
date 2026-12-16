@@ -20,6 +20,8 @@ jobs:
         run: pnpm check && pnpm exec tsc -p functions/tsconfig.json
       - name: Unit tests
         run: pnpm test
+      - name: Launch readiness (report only, shown in the run summary)
+        run: pnpm readiness >> "$GITHUB_STEP_SUMMARY"
       - name: Build
         run: pnpm build
       - name: Verify build (languages, SEO, page weight)

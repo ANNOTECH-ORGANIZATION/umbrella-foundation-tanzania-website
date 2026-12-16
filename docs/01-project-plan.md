@@ -102,6 +102,10 @@ allowed for: expect slower answers from the foundation in the last week of Decem
 
 Numbers refer to the questionnaire ([reference/foundation-questionnaire-answers.md](reference/foundation-questionnaire-answers.md)).
 
+`pnpm readiness` prints what in the code still waits on these answers (unverified payment
+details, facts, contacts, placeholders, and every `[OPEN Qnn]` marker with its file). Each CI
+run shows the same report in its summary, so progress can be checked before each meeting.
+
 | Item | Q | Needed by | Blocks |
 | --- | --- | --- | --- |
 | Founder name spelling (Esco or Esko) | 6 | M2 | All pages |
