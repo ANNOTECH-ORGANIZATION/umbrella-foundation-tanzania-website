@@ -1,6 +1,7 @@
 import { defineField, defineType } from "sanity";
 import { imageWithAlt, languageField, translationGroupField } from "./shared";
 import { linkProblem } from "../lib/links";
+import { todayTZ } from "../lib/storyChecklist";
 
 /** docs/04-content-model.md §2. Publishing is blocked without consent and approver (BRD §6). */
 export const story = defineType({
@@ -28,7 +29,14 @@ export const story = defineType({
       title: "Date of the activity",
       type: "date",
       group: "facts",
-      validation: (r) => r.required(),
+      validation: (r) =>
+        r
+          .required()
+          .custom((v) =>
+            typeof v === "string" && v > todayTZ()
+              ? "Use the day it happened: this date is in the future."
+              : true,
+          ),
     }),
     defineField({
       name: "focusArea",

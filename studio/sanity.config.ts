@@ -3,7 +3,7 @@ import { structureTool } from "sanity/structure";
 import { schemaTypes } from "./schemaTypes";
 import { TRANSLATABLE, createTranslationAction, languageBadge } from "./actions/translation";
 import { viewOnSiteAction } from "./actions/viewOnSite";
-import { structure } from "./structure";
+import { defaultDocumentNode, structure } from "./structure";
 import { LANGS, PAGES, PAGE_TYPES, templateId } from "./structure/pages";
 
 /** "New page" templates that preset the language (and key) for the fixed page documents. */
@@ -23,7 +23,7 @@ export default defineConfig({
   title: "The Umbrella Foundation Tanzania",
   projectId: process.env.SANITY_STUDIO_PROJECT_ID || "replace-me",
   dataset: process.env.SANITY_STUDIO_DATASET || "production",
-  plugins: [structureTool({ structure })],
+  plugins: [structureTool({ structure, defaultDocumentNode })],
   schema: {
     types: schemaTypes,
     templates: (prev) => [...prev, ...pageTemplates],

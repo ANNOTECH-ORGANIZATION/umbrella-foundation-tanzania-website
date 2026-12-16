@@ -30,8 +30,14 @@ Do not open the Studio until all of these are "yes".
    it. Studio refuses a link to just instagram.com or a profile, because that proves nothing.
 6. Choose how people are named (first name is the default).
 7. Tick **"Written consent is on file"**. Fill in **Approved by** and **Approved on**.
-8. Press **Publish**. The website updates in about 2 minutes.
-9. Check the story on the live site on your phone.
+8. Open the **Ready to publish?** tab at the top of the story. It lists what is still
+   missing (✗) in plain words and shows the fact box as the website will show it. When it
+   says "Ready to publish", go back to **Edit**.
+
+   ![The "Ready to publish?" tab for a draft story: missing facts, photo description, consent and approver are marked ✗ with what to do](screenshots/studio-ready-to-publish.png)
+
+9. Press **Publish**. The website updates in about 2 minutes.
+10. Check the story on the live site on your phone.
 
 ### Adding the English version
 
