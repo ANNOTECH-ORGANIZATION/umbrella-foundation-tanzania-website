@@ -668,6 +668,69 @@ a.place strong::after {
   gap: 0.35rem;
 }
 
+/* Share bar (story pages) */
+.share {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #e3e7ee;
+}
+.share-title {
+  font-size: 1.05rem;
+  margin: 0 0 0.6rem;
+}
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.share-status:empty {
+  display: none;
+}
+
+/* Shown only on paper */
+.print-only {
+  display: none;
+}
+
+/* Printing a story (e.g. for a partner's report): content only, with link addresses. */
+@media print {
+  .site-header,
+  .site-footer,
+  .mobile-bar,
+  .skip,
+  .share,
+  .related,
+  .btn,
+  .placeholder {
+    display: none !important;
+  }
+  body {
+    color: #000;
+    background: #fff;
+    font-size: 11pt;
+  }
+  .print-only {
+    display: block;
+    font-size: 9pt;
+    color: #444;
+  }
+  .hero,
+  .section,
+  .section--tint {
+    background: none !important;
+    padding: 0.5rem 0 !important;
+  }
+  .prose a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+  .factbox,
+  figure {
+    break-inside: avoid;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;

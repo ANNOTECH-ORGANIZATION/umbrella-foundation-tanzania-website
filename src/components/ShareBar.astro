@@ -1,0 +1,63 @@
+---
+/**
+ * Share a page without trackers: plain links to WhatsApp and Facebook (no SDKs, no
+ * third-party scripts), plus a "Share" button that uses the phone's own share sheet
+ * when available and copies the link otherwise. Without JavaScript the button stays hidden.
+ */
+import type { Lang } from "../config/site";
+import { t } from "../i18n";
+interface Props {
+  lang: Lang;
+  url: string;
+  title: string;
+}
+const { lang, url, title } = Astro.props;
+const text = `${title} ${url}`;
+const whatsapp = `https://wa.me/?text=${encodeURIComponent(text)}`;
+const facebook = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+---
+
+<section class="share" aria-labelledby="share-h">
+  <h2 id="share-h" class="share-title">
+    {t(lang, "share.title")}
+  </h2>
+  <div class="share-actions">
+    <a class="btn btn--wa" href={whatsapp} rel="noopener" target="_blank">
+      {t(lang, "share.whatsapp")}
+    </a>
+    <a class="btn btn--ghost" href={facebook} rel="noopener" target="_blank">
+      Facebook
+    </a>
+    <button
+      type="button"
+      class="btn btn--ghost"
+      data-share-url={url}
+      data-share-title={title}
+      data-copied={t(lang, "share.copied")}
+      hidden
+    >
+      {t(lang, "share.more")}
+    </button>
+  </div>
+  <p class="muted share-status" role="status" aria-live="polite"></p>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-share-url]").forEach((b) => {
+    b.hidden = false;
+    const status = b.closest(".share")?.querySelector<HTMLElement>(".share-status");
+    b.addEventListener("click", async () => {
+      const url = b.dataset.shareUrl!;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: b.dataset.shareTitle, url });
+          return;
+        }
+        await navigator.clipboard.writeText(url);
+        if (status) status.textContent = b.dataset.copied!;
+      } catch {
+        // Share sheet closed or clipboard blocked: the WhatsApp and Facebook links still work.
+      }
+    });
+  });
+</script>

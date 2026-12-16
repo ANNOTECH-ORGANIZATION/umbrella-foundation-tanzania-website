@@ -33,6 +33,11 @@ export const en: Record<keyof typeof sw, string> = {
   "stories.all": "All",
   "stories.none": "No stories here yet.",
   "story.gallery": "Photos",
+  "story.related": "More stories like this",
+  "share.title": "Share this story",
+  "share.whatsapp": "Share on WhatsApp",
+  "share.more": "Share or copy link",
+  "share.copied": "Link copied.",
   "story.breadcrumbHome": "Home",
   "stories.onlyOther": "Some stories are only available in Kiswahili.",
   "stories.onlyInBanner":
