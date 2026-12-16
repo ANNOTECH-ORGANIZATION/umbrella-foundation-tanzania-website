@@ -45,6 +45,7 @@ export const en: Record<keyof typeof sw, string> = {
   "stories.onlyInBanner":
     "The story you were reading is only available in Kiswahili. Here are our stories in English.",
   "stories.byPlace": "By place",
+  "stories.feed": "Follow new stories (RSS)",
   "stories.byTopic": "By topic",
   "stories.fromPlace": "Stories from",
   "story.what": "What was done",

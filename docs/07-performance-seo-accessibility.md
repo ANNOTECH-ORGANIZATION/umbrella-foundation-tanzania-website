@@ -27,6 +27,8 @@ How:
 - OpenGraph and Twitter card tags per page (title, summary, image 1200×630) so WhatsApp,
   Instagram and Facebook previews look right; stories use their main image
 - `sitemap.xml` (both languages) and `robots.txt`
+- RSS feed of stories per language (`/sw/hadithi/rss.xml`, `/en/stories/rss.xml`), linked from
+  every page's `<head>` and from the stories page, for partners, journalists and feed readers
 - JSON-LD on each story: `Article` (headline, date, place, image, publisher) and
   `BreadcrumbList` (Home › Stories › story), with `og:type` `article`. Checked by `pnpm verify`
 - JSON-LD `NGO` (schema.org Organization subtype) on Home: name "The Umbrella Foundation

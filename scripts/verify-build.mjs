@@ -5,7 +5,7 @@
  *  R-LNG-02  every page links to its other-language version
  *  R-SEO-01  title, description, canonical, hreflang and OpenGraph tags on every page;
  *            valid JSON-LD, with Article + BreadcrumbList on story pages
- *  R-SEO-02  sitemap and robots.txt present
+ *  R-SEO-02  sitemap and robots.txt present; story feeds well formed and complete
  *  R-CON-03  the full name "The Umbrella Foundation Tanzania" appears on every page
  *  R-CON-04  no placeholder markers when STRICT_CONTENT=true
  *  R-PERF-02 HTML + CSS + JS per page under 500 KB (images excluded)
@@ -81,6 +81,26 @@ for (const f of pages) {
 }
 
 if (!files.some((f) => f.endsWith("sitemap-index.xml"))) fail("R-SEO-02", "sitemap-index.xml missing");
+
+// Story feeds: present, well formed, and listing exactly the story pages of that language.
+for (const [lang, dir] of [
+  ["sw", "sw/hadithi"],
+  ["en", "en/stories"],
+]) {
+  const feed = join(DIST, dir, "rss.xml");
+  if (!existsSync(feed)) {
+    fail("feeds", `/${dir}/rss.xml missing`);
+    continue;
+  }
+  const xml = readFileSync(feed, "utf8");
+  if (!xml.startsWith("<?xml") || !xml.includes("</rss>"))
+    fail("feeds", `/${dir}/rss.xml is not well formed`);
+  const linked = new Set([...xml.matchAll(/<link>([^<]+)<\/link>/g)].map((m) => new URL(m[1]).pathname));
+  const storyPages = pages
+    .map((f) => "/" + relative(DIST, f).replace(/index\.html$/, ""))
+    .filter((p) => p.startsWith(`/${dir}/`) && !/\/(mahali|place)\//.test(p) && p !== `/${dir}/`);
+  for (const p of storyPages) if (!linked.has(p)) fail("feeds", `${lang} feed is missing ${p}`);
+}
 if (!existsSync(join(DIST, "robots.txt"))) fail("R-SEO-02", "robots.txt missing");
 
 const placeholders = pages.filter((f) => readFileSync(f, "utf8").includes("data-placeholder")).length;

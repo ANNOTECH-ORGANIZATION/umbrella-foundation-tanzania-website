@@ -4,6 +4,7 @@ import Base from "../layouts/Base.astro";
 import StoryCard from "../components/StoryCard.astro";
 import { getContent, getStories, getOtherLangOnly, getPlaces } from "../lib/content";
 import { t, other, placePath, onlyInAnchor } from "../i18n";
+import { feedPath } from "../lib/feed";
 interface Props {
   lang: Lang;
 }
@@ -67,6 +68,9 @@ const keys = new Set([...stories, ...otherOnly].map((s) => s.focusArea.key));
         );
       })}
       {otherOnly.length > 0 && <p class="notice">{t(lang, "stories.onlyOther")}</p>}
+      <p class="muted" style="margin-top:2rem">
+        <a href={feedPath[lang]}>{t(lang, "stories.feed")}</a>
+      </p>
     </div>
   </section>
 </Base>

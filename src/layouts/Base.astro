@@ -8,6 +8,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import MobileBar from "../components/MobileBar.astro";
 import SiteNotice from "../components/SiteNotice.astro";
+import { feedPath } from "../lib/feed";
 
 interface Props {
   lang: Lang;
@@ -91,6 +92,12 @@ const ld = {
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${site.name}: ${t(lang, "stories.title")}`}
+      href={feedPath[lang]}
+    />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
     {structuredData.map((d) => (
       <script type="application/ld+json" set:html={JSON.stringify(d).replace(/</g, "\\u003c")} />

@@ -12,6 +12,7 @@ Swahili is the default language. Every page exists at the same path in both lang
 | Programs and Stories | `/sw/hadithi/` | `/en/stories/` | Sanity `story`, `focusArea`, `location` |
 | Story | `/sw/hadithi/<slug>/` | `/en/stories/<slug>/` | Sanity `story` |
 | Stories from one region | `/sw/hadithi/mahali/<region>/` | `/en/stories/place/<region>/` | Sanity `story` (by `location.region`); a page exists for each region with a published story |
+| Story feed (RSS) | `/sw/hadithi/rss.xml` | `/en/stories/rss.xml` | Published stories in that language, newest 30 |
 | Get Involved | `/sw/shiriki/` | `/en/get-involved/` | Sanity `getInvolvedPage` + `donation.ts` |
 | Contact | `/sw/mawasiliano/` | `/en/contact/` | `site.ts` (phones, email, official accounts) |
 | Privacy and Consent | `/sw/faragha/` | `/en/privacy/` | Sanity `legalPage` |

@@ -47,6 +47,7 @@ export const sw = {
   "stories.onlyInBanner":
     "Hadithi uliyokuwa ukisoma inapatikana kwa Kiingereza tu. Hizi ni hadithi zetu kwa Kiswahili.",
   "stories.byPlace": "Kwa mahali",
+  "stories.feed": "Fuatilia hadithi mpya (RSS)",
   "stories.byTopic": "Kwa mada",
   "stories.fromPlace": "Hadithi kutoka",
   "story.what": "Kilichofanyika",
