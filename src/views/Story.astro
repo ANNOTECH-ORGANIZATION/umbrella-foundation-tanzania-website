@@ -7,6 +7,7 @@ import { getTranslation, getRelated, imgUrl, imgHeight } from "../lib/content";
 import ShareBar from "../components/ShareBar.astro";
 import StoryCard from "../components/StoryCard.astro";
 import { site } from "../config/site";
+import { shownLink } from "../lib/strict";
 import { routes, storyPath, t, formatDate, other, onlyInAnchor } from "../i18n";
 interface Props {
   story: Story;
@@ -14,6 +15,7 @@ interface Props {
 const { story } = Astro.props;
 const lang: Lang = story.lang;
 const tr = await getTranslation(story);
+const sourceLink = shownLink(`Story "${story.title}"`, story.sourcePostUrl);
 // Toggle goes to the translation, or to the other language's story list (with a notice there).
 const alternates = {
   [lang]: storyPath(lang, story.slug),
@@ -147,9 +149,9 @@ const structuredData = [
             </div>
           </section>
         )}
-        {story.sourcePostUrl && (
+        {sourceLink && (
           <p>
-            <a href={story.sourcePostUrl} rel="noopener">
+            <a href={sourceLink} rel="noopener">
               {t(lang, "story.source")} ↗
             </a>
           </p>

@@ -1,16 +1,18 @@
 ---
 import type { TimelineEvent } from "../lib/types";
 import type { Lang } from "../config/site";
-import { formatDate } from "../i18n";
+import { formatDate, t } from "../i18n";
+import { shownLink } from "../lib/strict";
 interface Props {
   items: TimelineEvent[];
   lang: Lang;
 }
 const { items, lang } = Astro.props;
+const shown = items.map((e) => ({ ...e, proofUrl: shownLink(`Timeline "${e.title}"`, e.proofUrl) }));
 ---
 
 <ol class="timeline">
-  {items.map((e) => (
+  {shown.map((e) => (
     <li>
       <time datetime={e.date}>{formatDate(lang, e.date, e.datePrecision)}</time>
       <h3>{e.title}</h3>
@@ -21,7 +23,8 @@ const { items, lang } = Astro.props;
             {" "}
             ·{" "}
             <a href={e.proofUrl} rel="noopener">
-              ↗
+              <span aria-hidden="true">↗</span>
+              <span class="sr-only">{t(lang, "trust.proof")}</span>
             </a>
           </>
         )}

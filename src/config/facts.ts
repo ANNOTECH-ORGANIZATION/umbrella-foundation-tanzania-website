@@ -1,6 +1,6 @@
 /**
  * Facts for the trust strip and structured data. A fact renders on the site ONLY when
- * `verified` is true and `proofUrl` is set (requirement R-CON-02).
+ * `verified` is true and `proofUrl` links to one post or document (R-CON-02).
  */
 export interface Fact {
   id: "registration" | "award";
@@ -28,4 +28,6 @@ export const facts: Fact[] = [
   },
 ];
 
+// No imports here: scripts/readiness.mjs loads this file directly. The trust strip also
+// checks that the proof link points at one post (shownLink in src/lib/strict.ts).
 export const visibleFacts = () => facts.filter((f) => f.verified && f.proofUrl);

@@ -1,5 +1,6 @@
 import { defineField, defineType } from "sanity";
 import { imageWithAlt, languageField, translationGroupField } from "./shared";
+import { linkProblem } from "../lib/links";
 
 /** docs/04-content-model.md §2. Publishing is blocked without consent and approver (BRD §6). */
 export const story = defineType({
@@ -100,7 +101,9 @@ export const story = defineType({
     defineField({
       name: "sourcePostUrl",
       title: "Original TikTok/Instagram post (full link)",
+      description: "Open the post, tap Share → Copy link, and paste it here. Not just instagram.com.",
       type: "url",
+      validation: (r) => r.uri({ scheme: ["https"] }).custom((v) => linkProblem(v) ?? true),
       group: "story",
     }),
     defineField({
