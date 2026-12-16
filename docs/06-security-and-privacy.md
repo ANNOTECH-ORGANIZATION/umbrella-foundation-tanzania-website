@@ -8,7 +8,7 @@
 | Account takeover | Someone gets into Cloudflare, Sanity, registrar or email | 2FA everywhere, owner accounts in foundation's name, few admins |
 | Defacement | Changing content to scam or embarrass | Static site, CMS roles, build history allows instant rollback |
 | Harm to beneficiaries | Child's full name, school and photo published | Consent fields, first names by default, approver required |
-| Form abuse | Spam, flooding the inbox | Honeypot, Turnstile, rate limit |
+| Form abuse | Spam, flooding the inbox | Honeypot, Turnstile, rate limit; `/api/inquiry` refuses posts from other websites (`Origin`, `Sec-Fetch-Site`), bodies over 16 KB and anything but form data before reading them |
 | Personal data leak | Form messages stored and leaked | Nothing stored; email only |
 
 ## 2. Accounts and ownership
