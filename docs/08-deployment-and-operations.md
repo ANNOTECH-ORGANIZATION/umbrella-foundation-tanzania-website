@@ -141,6 +141,7 @@ Restore: `cd studio && pnpm exec sanity dataset import <file>.tar.gz production 
 | Quarterly | Check all links, official accounts list, contact numbers; test the form and a TZS 1,000 donation | Technical owner + foundation lead |
 | Quarterly | Review admin access lists | Technical owner |
 | Yearly | Renew domain (set auto-renew); review privacy notice | Foundation lead |
+| Yearly (before 30 Nov) | Set a new `Expires` date in `public/.well-known/security.txt`, less than a year ahead. CI fails 30 days before it expires as a reminder. Once the public email is verified (Q26), add it as a `Contact:` line | Technical owner |
 
 ## 7. Cost
 

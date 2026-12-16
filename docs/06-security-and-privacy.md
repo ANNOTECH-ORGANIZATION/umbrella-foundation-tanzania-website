@@ -42,6 +42,8 @@ or removed.
     policies, so the stricter one wins. Styles may stay inline (they cannot run code).
   - `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
     `Permissions-Policy` denying camera, microphone, geolocation
+- `/.well-known/security.txt` (RFC 9116) tells security researchers how to report a problem:
+  the contact page for now, the public email once verified (Q26)
 - No third-party scripts other than Turnstile and Cloudflare Web Analytics
 - Dependencies: lockfile committed, Dependabot monthly (site, Studio, GitHub Actions), and
   `pnpm audit --prod --audit-level high` in both CI jobs: a high or critical advisory fails the
