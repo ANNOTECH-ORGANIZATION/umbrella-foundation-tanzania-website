@@ -9,6 +9,8 @@
  *  R-CON-03  the full name "The Umbrella Foundation Tanzania" appears on every page
  *  R-CON-04  no placeholder markers when STRICT_CONTENT=true
  *  R-PERF-02 HTML + CSS + JS per page under 500 KB (images excluded)
+ *  R-OPS-03  security headers present, CSP strict, and CSP allows every external
+ *            script, image and frame the pages load
  * Exit code 1 on any failure.
  */
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
@@ -102,6 +104,67 @@ for (const [lang, dir] of [
   for (const p of storyPages) if (!linked.has(p)) fail("feeds", `${lang} feed is missing ${p}`);
 }
 if (!existsSync(join(DIST, "robots.txt"))) fail("R-SEO-02", "robots.txt missing");
+
+// R-OPS-03: security headers on every page, a strict CSP, and a CSP that allows what pages load.
+const headersFile = join(DIST, "_headers");
+if (!existsSync(headersFile)) fail("R-OPS-03", "_headers missing from the build");
+else {
+  const block = readFileSync(headersFile, "utf8")
+    .split(/\n(?=\S)/)
+    .find((b) => b.startsWith("/*"));
+  const headers = Object.fromEntries(
+    (block ?? "")
+      .split("\n")
+      .slice(1)
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map((l) => [l.slice(0, l.indexOf(":")).toLowerCase(), l.slice(l.indexOf(":") + 1).trim()]),
+  );
+  const need = {
+    "strict-transport-security": /max-age=\d{8,}/,
+    "x-content-type-options": /^nosniff$/,
+    "referrer-policy": /strict-origin-when-cross-origin|no-referrer/,
+    "x-frame-options": /^DENY$/,
+    "permissions-policy": /camera=\(\)/,
+    "content-security-policy": /default-src 'self'/,
+  };
+  for (const [h, re] of Object.entries(need)) {
+    if (!headers[h]) fail("R-OPS-03", `/* is missing ${h}`);
+    else if (!re.test(headers[h])) fail("R-OPS-03", `${h} is weak: ${headers[h]}`);
+  }
+  const csp = Object.fromEntries(
+    (headers["content-security-policy"] ?? "")
+      .split(";")
+      .map((d) => d.trim().split(/\s+/))
+      .filter((d) => d[0])
+      .map(([k, ...v]) => [k, v]),
+  );
+  if ((csp["script-src"] ?? []).includes("'unsafe-eval'")) fail("R-OPS-03", "CSP allows unsafe-eval");
+  if (!(csp["frame-ancestors"] ?? []).includes("'none'"))
+    fail("R-OPS-03", "CSP frame-ancestors is not 'none'");
+  if (!(csp["object-src"] ?? []).includes("'none'")) fail("R-OPS-03", "CSP object-src is not 'none'");
+  if (!(csp["form-action"] ?? []).includes("'self'")) fail("R-OPS-03", "CSP form-action is not 'self'");
+
+  // Every external script, image and frame a page loads must be allowed by the CSP.
+  const allowed = (dir, url) => {
+    const list = csp[dir] ?? csp["default-src"] ?? [];
+    const origin = new URL(url).origin;
+    return list.some(
+      (src) => src === origin || src === `${origin}/` || (src.endsWith("/") && url.startsWith(src)),
+    );
+  };
+  for (const f of pages) {
+    const html = readFileSync(f, "utf8");
+    const path = "/" + relative(DIST, f).replace(/index\.html$/, "");
+    for (const m of html.matchAll(/<script[^>]+src="(https?:[^"]+)"/g))
+      if (!allowed("script-src", m[1]))
+        fail("R-OPS-03", `${path} loads script ${m[1]} not allowed by the CSP`);
+    for (const m of html.matchAll(/<img[^>]+src="(https?:[^"]+)"/g))
+      if (!allowed("img-src", m[1])) fail("R-OPS-03", `${path} loads image ${m[1]} not allowed by the CSP`);
+    for (const m of html.matchAll(/<iframe[^>]+src="(https?:[^"]+)"/g))
+      if (!allowed("frame-src", m[1])) fail("R-OPS-03", `${path} embeds ${m[1]} not allowed by the CSP`);
+  }
+}
 
 const placeholders = pages.filter((f) => readFileSync(f, "utf8").includes("data-placeholder")).length;
 console.log(
