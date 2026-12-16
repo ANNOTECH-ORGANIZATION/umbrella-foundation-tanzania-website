@@ -104,7 +104,13 @@ for (const path of pages) {
   const toggle = await page.$eval("a.lang", (a) => a.getAttribute("href")).catch(() => null);
   const otherLang = path.startsWith("/sw/") ? "/en/" : "/sw/";
   if (!toggle?.startsWith(otherLang)) fail("R-LNG-02", `${path} language toggle points to ${toggle}`);
-  else if (!resolve(toggle)) fail("R-LNG-02", `${path} language toggle target ${toggle} does not exist`);
+  else {
+    const [target, anchor] = toggle.split("#");
+    const file = resolve(target);
+    if (!file) fail("R-LNG-02", `${path} language toggle target ${toggle} does not exist`);
+    else if (anchor && !readFileSync(file, "utf8").includes(`id="${anchor}"`))
+      fail("R-LNG-02", `${path} language toggle anchor #${anchor} is missing on ${target}`);
+  }
 
   const donate = await page.$$eval("a", (as) =>
     as.some((a) => /\/(shiriki|get-involved)\/#donate/.test(a.getAttribute("href") ?? "")),

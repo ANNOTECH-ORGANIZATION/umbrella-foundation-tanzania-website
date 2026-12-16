@@ -1,0 +1,10 @@
+---
+import Place from "../../../../views/Place.astro";
+import { getPlaces } from "../../../../lib/content";
+export async function getStaticPaths() {
+  return (await getPlaces()).map((place) => ({ params: { place: place.slug }, props: { place } }));
+}
+const { place } = Astro.props;
+---
+
+<Place lang="sw" place={place} />

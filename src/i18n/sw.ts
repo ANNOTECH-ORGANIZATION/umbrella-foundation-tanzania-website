@@ -20,6 +20,7 @@ export const sw = {
   "home.latestTitle": "Hadithi za karibuni",
   "home.placesTitle": "Tunapofanya kazi",
   "home.placesStories": "hadithi",
+  "home.placesStory": "hadithi",
   "home.communityTitle": "Jiunge na Wana-Umbrella",
   "home.communityText":
     "Maelfu ya Watanzania tayari wanasaidia, mchango mdogo mmoja baada ya mwingine. Changia, jitolee, au shirikiana nasi.",
@@ -34,6 +35,11 @@ export const sw = {
   "stories.all": "Zote",
   "stories.none": "Bado hakuna hadithi hapa.",
   "stories.onlyOther": "Baadhi ya hadithi zinapatikana kwa Kiingereza tu.",
+  "stories.onlyInBanner":
+    "Hadithi uliyokuwa ukisoma inapatikana kwa Kiingereza tu. Hizi ni hadithi zetu kwa Kiswahili.",
+  "stories.byPlace": "Kwa mahali",
+  "stories.byTopic": "Kwa mada",
+  "stories.fromPlace": "Hadithi kutoka",
   "story.what": "Kilichofanyika",
   "story.where": "Wapi",
   "story.when": "Lini",

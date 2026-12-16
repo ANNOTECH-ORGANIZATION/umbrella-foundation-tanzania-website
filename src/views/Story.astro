@@ -4,7 +4,7 @@ import type { Story } from "../lib/types";
 import Base from "../layouts/Base.astro";
 import Placeholder from "../components/Placeholder.astro";
 import { getTranslation, imgUrl } from "../lib/content";
-import { routes, storyPath, t, formatDate, other } from "../i18n";
+import { routes, storyPath, t, formatDate, other, onlyInAnchor } from "../i18n";
 interface Props {
   story: Story;
 }
@@ -14,7 +14,7 @@ const tr = await getTranslation(story);
 // Toggle goes to the translation, or to the other language's story list (with a notice there).
 const alternates = {
   [lang]: storyPath(lang, story.slug),
-  [other(lang)]: tr ? storyPath(tr.lang, tr.slug) : routes.stories[other(lang)],
+  [other(lang)]: tr ? storyPath(tr.lang, tr.slug) : `${routes.stories[other(lang)]}#${onlyInAnchor(lang)}`,
 };
 const og = story.mainImage ? imgUrl(story.mainImage, 1200) : undefined;
 ---
