@@ -1,1 +1,15 @@
+# Cloudflare Pages redirects (doc 08). 302 while the Swahili page addresses are a draft (D-08).
 /  /sw/  302
+
+# Short links for social media bios, posters and WhatsApp (doc 09). tests/redirects.test.ts
+# checks that every target is a real page.
+/changia      /sw/shiriki/                      302
+/donate       /en/get-involved/                 302
+/jitolee      /sw/mawasiliano/?type=volunteer   302
+/volunteer    /en/contact/?type=volunteer       302
+/hadithi      /sw/hadithi/                      302
+/stories      /en/stories/                      302
+/kuhusu       /sw/kuhusu/                       302
+/about        /en/about/                        302
+/mawasiliano  /sw/mawasiliano/                  302
+/contact      /en/contact/                      302

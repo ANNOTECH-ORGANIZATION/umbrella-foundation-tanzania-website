@@ -1,6 +1,17 @@
 ---
 import Base from "../layouts/Base.astro";
-import { t, routes } from "../i18n";
+import { t, routes, type UIKey } from "../i18n";
+import type { Lang } from "../config/site";
+
+// One 404 page for the whole site, so it speaks both languages: Kiswahili first.
+const links: [UIKey, string][] = [
+  ["nav.home", "home"],
+  ["nav.stories", "stories"],
+  ["cta.donate", "involved"],
+  ["nav.contact", "contact"],
+];
+const block = (lang: Lang) =>
+  links.map(([label, page]) => ({ label: t(lang, label), href: routes[page as keyof typeof routes][lang] }));
 ---
 
 <Base
@@ -12,12 +23,29 @@ import { t, routes } from "../i18n";
   <section class="hero">
     <div class="wrap">
       <h1>{t("sw", "notfound.title")}</h1>
-      <p>
-        {t("sw", "notfound.text")} <a href={routes.home.sw}>{t("sw", "nav.home")}</a>
-      </p>
-      <p lang="en">
-        {t("en", "notfound.text")} <a href={routes.home.en}>{t("en", "nav.home")}</a>
-      </p>
+      <p class="lead">{t("sw", "notfound.text")}</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap grid grid--2">
+      {(["sw", "en"] as const).map((lang) => (
+        <nav class="card" lang={lang === "sw" ? undefined : lang} aria-label={t(lang, "notfound.try")}>
+          {lang === "en" && <h2>{t("en", "notfound.title")}</h2>}
+          <p>
+            {lang === "en" ? `${t("en", "notfound.text")} ` : ""}
+            {t(lang, "notfound.try")}
+          </p>
+          <ul class="official">
+            {block(lang).map((l) => (
+              <li>
+                <a class="tap" href={l.href}>
+                  {l.label} →
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
     </div>
   </section>
 </Base>

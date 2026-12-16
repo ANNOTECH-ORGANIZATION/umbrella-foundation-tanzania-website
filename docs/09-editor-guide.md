@@ -79,6 +79,21 @@ the future, or a "Show until" date, starts or stops by itself: the site is rebui
 just after midnight, so it appears on the morning of its start date and is gone the morning
 after its end date.
 
+## Short links for posts and posters
+
+Use these in TikTok and Instagram bios, captions, posters and WhatsApp messages. They are
+easy to say and type, and they always open the right page:
+
+| Kiswahili | English | Opens |
+| --- | --- | --- |
+| umbrellafoundation.or.tz/changia | umbrellafoundation.or.tz/donate | How to donate (M-Pesa steps) |
+| umbrellafoundation.or.tz/jitolee | umbrellafoundation.or.tz/volunteer | The form, set to "volunteer" |
+| umbrellafoundation.or.tz/hadithi | umbrellafoundation.or.tz/stories | All stories |
+| umbrellafoundation.or.tz/kuhusu | umbrellafoundation.or.tz/about | About the foundation |
+| umbrellafoundation.or.tz/mawasiliano | umbrellafoundation.or.tz/contact | Contact |
+
+New short links are added by the developer (`public/_redirects`).
+
 ## If something goes wrong
 
 | Problem | What to do |

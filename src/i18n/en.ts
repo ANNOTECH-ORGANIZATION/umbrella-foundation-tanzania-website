@@ -131,4 +131,5 @@ export const en: Record<keyof typeof sw, string> = {
   placeholder: "Placeholder: waiting for the foundation",
   "notfound.title": "Page not found",
   "notfound.text": "The page you are looking for does not exist.",
+  "notfound.try": "Try one of these:",
 };
