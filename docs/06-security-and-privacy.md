@@ -36,6 +36,10 @@ or removed.
     `script-src 'self' challenges.cloudflare.com static.cloudflareinsights.com`;
     `frame-src challenges.cloudflare.com`; `connect-src 'self' cloudflareinsights.com`;
     `form-action 'self'`; `frame-ancestors 'none'`; `base-uri 'self'`
+  - A second policy in a `<meta>` tag on every page (Astro `security.csp`): inline scripts run
+    only if their SHA-256 hash is listed, so a script injected into a page does not run. The
+    header still allows inline scripts because it cannot know the hashes; browsers apply both
+    policies, so the stricter one wins. Styles may stay inline (they cannot run code).
   - `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
     `Permissions-Policy` denying camera, microphone, geolocation
 - No third-party scripts other than Turnstile and Cloudflare Web Analytics
