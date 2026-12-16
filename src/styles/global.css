@@ -238,6 +238,8 @@ p {
 .lang {
   font-weight: 700;
   min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
   display: inline-flex;
   align-items: center;
   padding: 0 0.5rem;
@@ -395,6 +397,30 @@ p {
   background: #eef2f8;
   border-radius: 999px;
   padding: 0.1rem 0.6rem;
+}
+/* Tap targets of at least 44×44 px on phones (doc 07). Links inside sentences are exempt. */
+a.tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  padding: 0 0.9rem;
+  font-size: 0.85rem;
+}
+.tap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+/* The whole story card opens the story, not just its title. */
+.story-card {
+  position: relative;
+}
+.story-card h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 /* Trust strip */
@@ -673,7 +699,7 @@ a.place strong::after {
   padding: 0;
   margin: 0.5rem 0 0;
   display: grid;
-  gap: 0.35rem;
+  gap: 0;
 }
 
 .field-error {

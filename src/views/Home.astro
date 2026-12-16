@@ -74,7 +74,9 @@ const regions = [
         ))}
       </div>
       <p style="margin-top:1.2rem">
-        <a href={routes.stories[lang]}>{t(lang, "home.allStories")} →</a>
+        <a class="tap" href={routes.stories[lang]}>
+          {t(lang, "home.allStories")} →
+        </a>
       </p>
     </div>
   </section>

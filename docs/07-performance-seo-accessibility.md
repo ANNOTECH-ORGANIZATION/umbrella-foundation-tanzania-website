@@ -46,6 +46,7 @@ How:
   (`scroll-padding` on `<html>`, WCAG 2.2 2.4.11). Checked by `pnpm qa` on every page
 - Form: labels on every field, errors in text (not colour only), linked with `aria-describedby`
 - `lang="sw"` or `lang="en"` on `<html>`; mixed-language phrases marked up
-- Tap targets at least 44×44 px
+- Tap targets at least 44×44 px (links inside sentences exempt; a story card opens from anywhere on
+  the card). Checked by `pnpm qa` on every page
 - Respect `prefers-reduced-motion`
 - Checked with axe in CI and a manual screen-reader pass (TalkBack on Android) before launch

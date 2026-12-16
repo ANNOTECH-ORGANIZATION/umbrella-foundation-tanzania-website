@@ -27,13 +27,15 @@ const { whatsapp, phone, email, helpLine } = site.contact;
             <strong>{t(lang, "contact.phone")}</strong>
           </dt>
           <dd style="margin:0 0 .8rem">
-            <a href={`tel:+${phone.e164}`}>{phone.display}</a>
+            <a class="tap" href={`tel:+${phone.e164}`}>
+              {phone.display}
+            </a>
           </dd>
           <dt>
             <strong>{t(lang, "contact.whatsapp")}</strong>
           </dt>
           <dd style="margin:0 0 .8rem">
-            <a href={`https://wa.me/${whatsapp.e164}`} rel="noopener">
+            <a class="tap" href={`https://wa.me/${whatsapp.e164}`} rel="noopener">
               {whatsapp.display}
             </a>
           </dd>
@@ -42,7 +44,9 @@ const { whatsapp, phone, email, helpLine } = site.contact;
           </dt>
           <dd style="margin:0 0 .8rem">
             {email.address ? (
-              <a href={`mailto:${email.address}`}>{email.address}</a>
+              <a class="tap" href={`mailto:${email.address}`}>
+                {email.address}
+              </a>
             ) : (
               <Placeholder lang={lang} what="public email (Q26)" />
             )}
