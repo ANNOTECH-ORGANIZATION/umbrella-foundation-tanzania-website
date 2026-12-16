@@ -51,6 +51,7 @@ Set `STRICT_CONTENT=true` on the production environment only. Then:
 | `RESEND_API_KEY` | Function | Yes | Cloudflare Pages (production) |
 | `INQUIRY_TO`, `INQUIRY_FROM` | Function | No | Cloudflare Pages |
 | Deploy hook URL | Sanity webhook | Yes | Created in Cloudflare Pages, pasted into Sanity (§3a) |
+| `SANITY_STUDIO_PROJECT_ID`, `SANITY_STUDIO_DATASET`, `SANITY_STUDIO_SITE_URL` | Studio build (`studio/`) | No | Sanity deploy environment / `studio/.env` |
 | `SANITY_PROJECT_ID` (variable), `SANITY_BACKUP_TOKEN` (secret) | Backup workflow | Token: yes | GitHub repository settings → Secrets and variables → Actions |
 
 An `.env.example` in the repo lists all variables without values.

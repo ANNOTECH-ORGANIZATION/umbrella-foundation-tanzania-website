@@ -77,6 +77,10 @@ publish rebuilds).
 
 ### Singleton pages (one per language)
 
+Fixed document IDs (`homePage-sw`, `homePage-en`, …, `legalPage-privacy-sw`), listed in the
+Studio under **Pages / Kurasa → page → Kiswahili | English**. Editors cannot create, duplicate
+or delete them, so there is never a second home page.
+
 | Type | Fields |
 | --- | --- |
 | `homePage` | `mission`, `heroImage`, `heroCtaText`, `communityCallout` |

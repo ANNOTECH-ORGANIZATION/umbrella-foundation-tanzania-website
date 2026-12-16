@@ -12,6 +12,7 @@ import { useClient, type DocumentActionComponent, type DocumentBadgeComponent } 
 import { useRouter } from "sanity/router";
 
 import { COPY, MATCH, translationDraft, type Doc, type Lang } from "./translationDraft";
+import { pageId } from "../structure/pages";
 
 export const TRANSLATABLE = Object.keys(COPY);
 
@@ -65,8 +66,15 @@ export const createTranslationAction: DocumentActionComponent = (props) => {
               { lang: target, ref },
             )) ?? undefined;
         }
-        const id = crypto.randomUUID();
-        await client.create({ _id: `drafts.${id}`, ...translationDraft(doc, target, focusAreaRef) } as never);
+        // Pages have fixed IDs (one per language); everything else gets a new ID.
+        const id =
+          match === "page"
+            ? pageId(props.type, target, typeof doc.key === "string" ? doc.key : undefined)
+            : crypto.randomUUID();
+        await client.createIfNotExists({
+          _id: `drafts.${id}`,
+          ...translationDraft(doc, target, focusAreaRef),
+        } as never);
         router.navigateIntent("edit", { id, type: props.type });
       } finally {
         setBusy(false);
