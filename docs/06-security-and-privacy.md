@@ -43,7 +43,11 @@ or removed.
   - `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
     `Permissions-Policy` denying camera, microphone, geolocation
 - No third-party scripts other than Turnstile and Cloudflare Web Analytics
-- Dependencies: lockfile committed, Dependabot (or Renovate) monthly, `pnpm audit` in CI
+- Dependencies: lockfile committed, Dependabot monthly (site, Studio, GitHub Actions), and
+  `pnpm audit --prod --audit-level high` in both CI jobs: a high or critical advisory fails the
+  build. Moderate ones are reviewed when Dependabot updates arrive. Advisories in tools'
+  own dependencies that have a fix in the same major version are pinned with `overrides`
+  (`studio/pnpm-workspace.yaml`); remove them once the tool updates
 - Secrets only in Cloudflare environment variables, never in the repo
 - Sanity dataset is public-read for published content only; no API write tokens in the site build
 
