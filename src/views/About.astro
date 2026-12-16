@@ -5,7 +5,7 @@ import { visibleFacts } from "../config/facts";
 import Base from "../layouts/Base.astro";
 import Timeline from "../components/Timeline.astro";
 import Placeholder from "../components/Placeholder.astro";
-import { getContent, imgUrl } from "../lib/content";
+import { getContent, imgUrl, imgHeight } from "../lib/content";
 import { t } from "../i18n";
 interface Props {
   lang: Lang;
@@ -41,8 +41,9 @@ const team = c.team.filter((m) => m.consentToPublish);
             src={imgUrl(c.about.founderImage, 480)}
             alt={c.about.founderImage.alt}
             width="480"
-            height="480"
+            height={imgHeight(c.about.founderImage, 480)}
             loading="lazy"
+            decoding="async"
             style="border-radius:var(--radius);margin-bottom:1rem"
           />
         )}

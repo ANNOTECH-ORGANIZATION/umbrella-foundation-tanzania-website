@@ -17,6 +17,9 @@ How:
 - Responsive images from the Sanity CDN with `w`, `fm=webp`, `q=70`, `srcset` and explicit
   width/height to stop layout shift
 - No video files; link out to TikTok/Instagram posts, no autoplay embeds
+- Early connection to the image CDN (`preconnect` to cdn.sanity.io when content comes from
+  Sanity); the Home hero photo loads with high priority on wide screens, and phones, which do not
+  show it, do not download it; image heights follow each photo's real proportions (no layout shift)
 - Prefetch only on hover/tap, not on load
 
 ## 2. SEO and sharing

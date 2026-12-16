@@ -5,7 +5,15 @@ import TrustStrip from "../components/TrustStrip.astro";
 import FocusAreas from "../components/FocusAreas.astro";
 import StoryCard from "../components/StoryCard.astro";
 import Placeholder from "../components/Placeholder.astro";
-import { getContent, getStories, getAllStories, getPlaces, imgUrl, regionSlug } from "../lib/content";
+import {
+  getContent,
+  getStories,
+  getAllStories,
+  getPlaces,
+  imgUrl,
+  imgHeight,
+  regionSlug,
+} from "../lib/content";
 import { routes, placePath, t } from "../i18n";
 
 interface Props {
@@ -42,14 +50,24 @@ const regions = [
         </div>
       </div>
       {c.home.heroImage ? (
-        <img
-          class="hero-art"
-          src={imgUrl(c.home.heroImage, 600)}
-          alt={c.home.heroImage.alt}
-          width="300"
-          height="300"
-          style="border-radius:var(--radius)"
-        />
+        <picture class="hero-pic">
+          {/* Phones do not show this photo: a 1×1 placeholder keeps them from downloading it. */}
+          <source
+            media="(max-width: 59.99rem)"
+            srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+          />
+          <img
+            class="hero-art"
+            src={imgUrl(c.home.heroImage, 600)}
+            srcset={`${imgUrl(c.home.heroImage, 300)} 300w, ${imgUrl(c.home.heroImage, 600)} 600w`}
+            sizes="300px"
+            alt={c.home.heroImage.alt}
+            width="300"
+            height={imgHeight(c.home.heroImage, 300)}
+            fetchpriority="high"
+            style="border-radius:var(--radius)"
+          />
+        </picture>
       ) : (
         <img class="hero-art" src="/brand/mark.svg" alt="" width="300" height="300" />
       )}
