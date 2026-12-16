@@ -15,6 +15,7 @@ export default defineConfig({
           .title("Content")
           .items([
             S.documentTypeListItem("story").title("Stories / Hadithi"),
+            S.documentTypeListItem("siteNotice").title("Site notice / Tangazo"),
             S.divider(),
             S.documentTypeListItem("homePage").title("Home page"),
             S.documentTypeListItem("aboutPage").title("About page"),

@@ -668,6 +668,28 @@ a.place strong::after {
   gap: 0.35rem;
 }
 
+/* Site-wide notice under the header */
+.site-notice {
+  padding: 0.7rem 0;
+  font-size: 0.95rem;
+}
+.site-notice p {
+  margin: 0;
+}
+.site-notice--warning {
+  background: #fff4d6;
+  color: #5a3b00;
+  border-bottom: 2px solid #fbb321;
+}
+.site-notice--info {
+  background: #eef2f8;
+  color: #14325c;
+}
+.site-notice a {
+  color: inherit;
+  font-weight: 600;
+}
+
 /* Share bar (story pages) */
 .share {
   margin-top: 2rem;

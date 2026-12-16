@@ -335,5 +335,6 @@ export function seedContent(lang: Lang): SiteContent {
       { name: "Safari Avventura Arusha", url: null, logo: null, permissionConfirmed: false },
     ],
     team: [],
+    notice: null,
   };
 }

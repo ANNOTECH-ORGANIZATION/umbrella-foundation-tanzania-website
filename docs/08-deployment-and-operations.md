@@ -112,7 +112,7 @@ Restore: `cd studio && pnpm exec sanity dataset import <file>.tar.gz production 
 | Build failing after publish | Check Cloudflare Pages build log; usually a validation guard (missing consent/approver) |
 | Spam getting through | Raise Turnstile mode, tighten rate limit rule |
 | Form emails not arriving | Check the Resend dashboard (domain verified, delivery log) and the Function logs; meanwhile the form shows the WhatsApp fallback |
-| Someone reports a fake account or number | Post a warning on official accounts; add a dated notice on the site; report the account to the platform |
+| Someone reports a fake account or number | Post a warning on official accounts; publish a **Site notice** in Sanity in both languages (doc 09); report the account to the platform |
 | Payment details must change | Follow the procedure in doc 05 §1 exactly |
 | Story removal request | Unpublish within 48 hours; confirm to the person |
 | Staff member leaves | Remove their Sanity/Cloudflare access the same day; rotate shared passwords |

@@ -1,4 +1,5 @@
 import { story } from "./story";
+import { siteNotice } from "./siteNotice";
 import {
   focusArea,
   location,
@@ -22,4 +23,5 @@ export const schemaTypes = [
   aboutPage,
   getInvolvedPage,
   legalPage,
+  siteNotice,
 ];
