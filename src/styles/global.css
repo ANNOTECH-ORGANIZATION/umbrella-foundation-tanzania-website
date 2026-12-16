@@ -804,6 +804,31 @@ a.place strong::after {
   }
 }
 
+/* High-contrast modes (e.g. Windows Contrast themes) drop background colours. Anything that
+   was a coloured box gets a real border so it keeps its shape (doc 07). */
+@media (forced-colors: active) {
+  .tag,
+  .notice,
+  .site-notice,
+  .placeholder,
+  .donate .number-box,
+  .trust-item .dot {
+    border: 1px solid CanvasText;
+  }
+  /* The name to check before paying is the anti-fraud step: make it stand out most. */
+  .donate .payee {
+    border: 3px solid CanvasText;
+  }
+  .field-error {
+    border-left: 4px solid CanvasText;
+    padding-left: 0.5rem;
+  }
+  .target-banner {
+    border: 1px solid CanvasText;
+    border-left-width: 4px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;

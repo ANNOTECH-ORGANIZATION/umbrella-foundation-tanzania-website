@@ -14,6 +14,8 @@
  *             focuses it; a successful send clears the browser's copy
  *  R-OPS-03   no Content Security Policy violations on any page, and the policy really
  *             blocks a script injected into the page
+ *  R-A11Y-04  high-contrast mode (forced colours): buttons, chips, notices and the payment
+ *             boxes keep a visible border, since background colours are dropped
  *  R-A11Y-03  tap targets: every link, button and field on the phone layout is at least
  *             44×44 px (doc 07), except links inside running text
  * Run after `pnpm build`. Exit code 1 on any failure.
@@ -326,6 +328,42 @@ for (const path of ["/sw/mawasiliano/", "/en/contact/"]) {
   await page.close();
 }
 await noJs.close();
+
+// R-A11Y-04: in high-contrast mode only borders survive; check the shapes that carry meaning.
+const contrast = await browser.newContext({
+  viewport: { width: 412, height: 915 },
+  isMobile: true,
+  forcedColors: "active",
+  colorScheme: "dark",
+});
+await contrast.route(/challenges\.cloudflare\.com/, (r) => r.abort());
+for (const path of ["/sw/", "/en/stories/", "/sw/shiriki/", "/en/contact/?form=error&fields=contact"]) {
+  const page = await contrast.newPage();
+  await page.goto(BASE + path, { waitUntil: "load" });
+  await page.waitForTimeout(100);
+  const bare = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll(
+        ".btn, a.tag, .notice, .site-notice, .donate .payee, .donate .number-box, .field-error",
+      ),
+    ]
+      .filter((e) => e.getClientRects().length && !e.hidden)
+      .filter((e) => {
+        const cs = getComputedStyle(e);
+        return ["Top", "Right", "Bottom", "Left"].every(
+          (s) => parseFloat(cs[`border${s}Width`]) === 0 || cs[`border${s}Style`] === "none",
+        );
+      })
+      .map(
+        (e) =>
+          `${e.tagName.toLowerCase()}.${[...e.classList].join(".")} "${e.textContent.trim().slice(0, 25)}"`,
+      ),
+  );
+  for (const b of bare)
+    fail("R-A11Y-04", `${path} in high-contrast mode, ${b} has no border and loses its shape`);
+  await page.close();
+}
+await contrast.close();
 
 await browser.close();
 server.close();

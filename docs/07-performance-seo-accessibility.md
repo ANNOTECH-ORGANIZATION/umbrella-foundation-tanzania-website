@@ -56,4 +56,6 @@ How:
 - Tap targets at least 44×44 px (links inside sentences exempt; a story card opens from anywhere on
   the card). Checked by `pnpm qa` on every page
 - Respect `prefers-reduced-motion`
+- High-contrast modes (`forced-colors`, e.g. Windows Contrast themes): every shape that carries
+  meaning keeps a border, above all the payee name to check before paying. Checked by `pnpm qa`
 - Checked with axe in CI and a manual screen-reader pass (TalkBack on Android) before launch
