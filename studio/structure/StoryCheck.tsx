@@ -2,10 +2,19 @@
  * "Ready to publish?" tab on every story: the checklist (studio/lib/storyChecklist.ts) and
  * the fact box as the website shows it. Reads the draft while there is one.
  */
-import { readyToPublish, storyChecklist, type StoryDraft } from "../lib/storyChecklist";
+import { useEffect, useState } from "react";
+import { useClient } from "sanity";
+import { useRouter } from "sanity/router";
+import {
+  otherVersion,
+  readyToPublish,
+  storyChecklist,
+  type StoryDraft,
+  type Version,
+} from "../lib/storyChecklist";
 
 interface Props {
-  document: { displayed: StoryDraft & { language?: string }; draft?: unknown };
+  document: { displayed: StoryDraft & { language?: string; translationGroup?: string }; draft?: unknown };
 }
 
 const box: React.CSSProperties = {
@@ -14,6 +23,51 @@ const box: React.CSSProperties = {
   padding: "1rem 1.2rem",
   margin: "0 0 1.2rem",
 };
+
+/** Looks up the other language's version (same translation group) and offers to open it. */
+function OtherVersion({ lang, group }: { lang?: string; group?: string }) {
+  const client = useClient({ apiVersion: "2025-01-01" });
+  const router = useRouter();
+  const [found, setFound] = useState<Version[] | null>(null);
+  useEffect(() => {
+    if (!group) return;
+    let live = true;
+    client
+      .fetch<Version[]>(
+        `*[_type == "story" && translationGroup == $group && language != $lang]{ _id, title, language }`,
+        { group, lang: lang ?? "sw" },
+      )
+      .then((list) => live && setFound(list))
+      .catch(() => live && setFound([]));
+    return () => {
+      live = false;
+    };
+  }, [client, group, lang]);
+  if (!group || !found) return null;
+  const v = otherVersion(lang, found);
+  return (
+    <div style={{ ...box, background: v.state === "published" ? "#f4f7fb" : "#fffaf0" }}>
+      <span aria-hidden="true">{v.state === "published" ? "✓ " : "• "}</span>
+      {v.text}{" "}
+      {v.id && (
+        <button
+          type="button"
+          onClick={() => router.navigateIntent("edit", { id: v.id!, type: "story" })}
+          style={{
+            marginLeft: ".3rem",
+            padding: ".2rem .7rem",
+            borderRadius: 6,
+            border: "1px solid #8a94a6",
+            background: "#fff",
+            cursor: "pointer",
+          }}
+        >
+          Open the {v.name} version
+        </button>
+      )}
+    </div>
+  );
+}
 
 export function StoryCheck({ document }: Props) {
   const d = document.displayed;
@@ -55,6 +109,9 @@ export function StoryCheck({ document }: Props) {
           </li>
         ))}
       </ul>
+
+      <h3 style={{ fontSize: 16, margin: "0 0 .6rem" }}>Other language</h3>
+      <OtherVersion lang={d.language} group={d.translationGroup} />
 
       <h3 style={{ fontSize: 16, margin: "0 0 .6rem" }}>On the website</h3>
       <div style={box}>

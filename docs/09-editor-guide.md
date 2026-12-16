@@ -32,7 +32,8 @@ Do not open the Studio until all of these are "yes".
 7. Tick **"Written consent is on file"**. Fill in **Approved by** and **Approved on**.
 8. Open the **Ready to publish?** tab at the top of the story. It lists what is still
    missing (✗) in plain words and shows the fact box as the website will show it. When it
-   says "Ready to publish", go back to **Edit**.
+   says "Ready to publish", go back to **Edit**. The same tab tells you whether the other
+   language's version exists, is still a draft, or is published, with a button to open it.
 
    ![The "Ready to publish?" tab for a draft story: missing facts, photo description, consent and approver are marked ✗ with what to do](screenshots/studio-ready-to-publish.png)
 

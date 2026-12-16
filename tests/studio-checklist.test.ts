@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { storyChecklist, readyToPublish, todayTZ, type StoryDraft } from "../studio/lib/storyChecklist";
+import {
+  storyChecklist,
+  readyToPublish,
+  todayTZ,
+  otherVersion,
+  type StoryDraft,
+} from "../studio/lib/storyChecklist";
 
 const complete: StoryDraft = {
   title: "Shoe drive in Msata",
@@ -63,5 +69,28 @@ describe("Studio: Ready to publish? checklist", () => {
 
   it("uses the date in Tanzania", () => {
     expect(todayTZ(new Date("2026-12-14T21:30:00Z"))).toBe("2026-12-15");
+  });
+});
+
+describe("Studio: the other language's version", () => {
+  it("reports a published version", () => {
+    const v = otherVersion("sw", [
+      { _id: "abc", language: "en" },
+      { _id: "drafts.abc", language: "en" },
+    ]);
+    expect(v).toMatchObject({ state: "published", name: "English", id: "abc" });
+  });
+
+  it("reports a draft that still needs publishing, with the ID to open", () => {
+    const v = otherVersion("en", [{ _id: "drafts.xyz", language: "sw" }]);
+    expect(v).toMatchObject({ state: "draft", name: "Kiswahili", id: "xyz" });
+    expect(v.text).toMatch(/publish it too/);
+  });
+
+  it("explains what happens when there is none", () => {
+    const v = otherVersion("sw", []);
+    expect(v).toMatchObject({ state: "missing", id: null });
+    expect(v.text).toMatch(/Create English version/);
+    expect(v.text).toMatch(/only in Kiswahili/);
   });
 });
