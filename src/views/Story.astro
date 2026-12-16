@@ -27,7 +27,7 @@ const siteUrl = Astro.site!;
 const abs = (path: string) => new URL(path, siteUrl).toString();
 const where = `${story.place.district ? `${story.place.district}, ` : ""}${story.place.region}`;
 
-// schema.org: the story as an Article, and where it sits on the site (search engines).
+// schema.org: the story as an Article (search engines). Base adds the breadcrumbs.
 const structuredData = [
   {
     "@context": "https://schema.org",
@@ -47,20 +47,6 @@ const structuredData = [
       logo: { "@type": "ImageObject", url: abs("/brand/logo.png") },
     },
   },
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: t(lang, "story.breadcrumbHome"),
-        item: abs(routes.home[lang]),
-      },
-      { "@type": "ListItem", position: 2, name: t(lang, "stories.title"), item: abs(routes.stories[lang]) },
-      { "@type": "ListItem", position: 3, name: story.title, item: abs(storyPath(lang, story.slug)) },
-    ],
-  },
 ];
 ---
 
@@ -73,6 +59,10 @@ const structuredData = [
   ogImageAlt={story.mainImage?.alt}
   ogType="article"
   structuredData={structuredData}
+  breadcrumb={[
+    { name: t(lang, "stories.title"), path: routes.stories[lang] },
+    { name: story.title, path: storyPath(lang, story.slug) },
+  ]}
 >
   <article>
     <section class="hero">

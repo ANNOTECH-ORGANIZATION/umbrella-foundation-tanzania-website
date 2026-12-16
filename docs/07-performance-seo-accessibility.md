@@ -37,6 +37,10 @@ How:
 - JSON-LD `NGO` (schema.org Organization subtype) on Home: name "The Umbrella Foundation
   Tanzania", URL, logo, `sameAs` official accounts, address (city), and
   registration number **only once verified**
+  `sameAs` lists only the foundation's own accounts; the founder appears as a `Person`
+  (with their own accounts) only once the name's spelling is confirmed (Q6)
+- JSON-LD `BreadcrumbList` on every page below a language's home (Home › page, or
+  Home › Stories › region / story), checked by `pnpm verify`
 - Goal: a search for "The Umbrella Foundation Tanzania" returns this site first (R-SEO-03).
   Helped by the founder's bio links and the foundation Instagram linking to the site.
 
