@@ -14,6 +14,7 @@
     "format": "prettier --write . && eslint . --fix",
     "qa": "node scripts/qa.mjs",
     "readiness": "node scripts/readiness.mjs",
+    "sw-review": "node scripts/sw-review.mjs",
     "lhci": "lhci autorun; s=$?; node scripts/lhci-summary.mjs; exit $s"
   },
   "dependencies": {

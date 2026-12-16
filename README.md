@@ -202,6 +202,7 @@ uses the sample content.
 | `pnpm verify` | Check the build: both languages, hreflang, sitemap, JSON-LD, feeds, security headers, page and image weight, no placeholders in strict mode |
 | `pnpm qa` | Open every built page in Chromium: accessibility (axe, WCAG 2.2), keyboard walk, 44 px tap targets, broken links, language toggle, Donate link, contact form round trip, no-JavaScript fallback |
 | `pnpm readiness` | List what still waits on the foundation before launch: payment check, facts, contacts, placeholders, open questions (also in each CI run's summary) |
+| `pnpm sw-review` | Write the Kiswahili review sheet (`docs/reference/kiswahili-review.md` and `.csv`) for the native-speaker check |
 | `pnpm lhci` | Lighthouse on a throttled phone: speed, accessibility and SEO scores, page-weight budget |
 | `pnpm lint` / `pnpm format` | ESLint and Prettier: check / fix |
 
