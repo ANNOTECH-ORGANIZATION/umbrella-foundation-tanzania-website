@@ -34,6 +34,8 @@ export const sw = {
     "Kila hadithi ni shughuli halisi: ilifanyika wapi, lini, nani aliifadhili, na nini kilibadilika.",
   "stories.all": "Zote",
   "stories.none": "Bado hakuna hadithi hapa.",
+  "story.gallery": "Picha",
+  "story.breadcrumbHome": "Mwanzo",
   "stories.onlyOther": "Baadhi ya hadithi zinapatikana kwa Kiingereza tu.",
   "stories.onlyInBanner":
     "Hadithi uliyokuwa ukisoma inapatikana kwa Kiingereza tu. Hizi ni hadithi zetu kwa Kiswahili.",

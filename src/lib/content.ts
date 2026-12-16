@@ -32,7 +32,7 @@ const Q = {
     "focusArea": focusArea-> ${focusProj},
     "place": location-> { "slug": slug.current, region, district },
     summary, whatWasDone, fundedBy, outcome, body,
-    "mainImage": mainImage ${imgProj}, sourcePostUrl, consentConfirmed, approvedBy, approvedOn }`,
+    "mainImage": mainImage ${imgProj}, "gallery": gallery[] ${imgProj}, sourcePostUrl, consentConfirmed, approvedBy, approvedOn }`,
   timeline: `*[_type == "timelineEvent" && language == $lang] | order(date asc) { "lang": language, date, datePrecision, title, description, proofUrl }`,
   home: `*[_type == "homePage" && language == $lang][0] { mission, "heroImage": heroImage ${imgProj} }`,
   about: `*[_type == "aboutPage" && language == $lang][0] { origin, founderBio, "founderImage": founderImage ${imgProj}, mission, vision }`,
@@ -62,6 +62,7 @@ async function fromSanity(lang: Lang): Promise<SiteContent> {
     ...s,
     bodyHtml: s.body ? toHTML(s.body) : "",
     mainImage: s.mainImage?.url ? s.mainImage : null,
+    gallery: (s.gallery ?? []).filter((g: any) => g?.url),
   }));
   const img = (i: any): Img | null => (i?.url ? i : null);
   return {
@@ -157,6 +158,10 @@ export async function getTranslation(story: Story): Promise<Story | undefined> {
     (s) => s.translationGroup === story.translationGroup && s.lang !== story.lang,
   );
 }
+
+/** Height for a given display width, keeping the photo's own shape (default 3:2). */
+export const imgHeight = (img: Img, width: number) =>
+  img.width && img.height ? Math.round((width * img.height) / img.width) : Math.round((width * 2) / 3);
 
 /** Sanity image CDN: resize and convert to WebP (budget: 200 KB per image). */
 export function imgUrl(img: Img, width: number): string {

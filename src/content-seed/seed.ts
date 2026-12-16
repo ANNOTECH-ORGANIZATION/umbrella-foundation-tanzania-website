@@ -12,7 +12,7 @@
  * are never machine-translated (TSD Part B §3).
  */
 import type { Lang } from "../config/site";
-import type { SiteContent, FocusArea, Place } from "../lib/types";
+import type { SiteContent, FocusArea, Place, Img } from "../lib/types";
 
 const p = (...paras: string[]) => paras.map((x) => `<p>${x}</p>`).join("");
 
@@ -86,6 +86,7 @@ const pending = {
   approvedBy: "",
   approvedOn: "",
   mainImage: null,
+  gallery: [] as Img[],
   sourcePostUrl: null,
   placeholder: true,
 } as const;
