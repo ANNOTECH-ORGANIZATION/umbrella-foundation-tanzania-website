@@ -132,4 +132,5 @@ export const sw = {
   placeholder: "Kishika nafasi: tunasubiri taarifa kutoka taasisi",
   "notfound.title": "Ukurasa haupatikani",
   "notfound.text": "Ukurasa unaoutafuta haupo.",
+  "notfound.try": "Jaribu mojawapo ya hizi:",
 };

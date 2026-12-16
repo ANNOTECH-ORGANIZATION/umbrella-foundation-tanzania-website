@@ -16,7 +16,8 @@ Swahili is the default language. Every page exists at the same path in both lang
 | Get Involved | `/sw/shiriki/` | `/en/get-involved/` | Sanity `getInvolvedPage` + `donation.ts` |
 | Contact | `/sw/mawasiliano/` | `/en/contact/` | `site.ts` (phones, email, official accounts) |
 | Privacy and Consent | `/sw/faragha/` | `/en/privacy/` | Sanity `legalPage` |
-| Not found | `404` | | Static, both languages |
+| Not found | `404` | | Static, both languages; links to Home, Stories, Donate and Contact in each |
+| Short links | `/changia`, `/jitolee`, `/hadithi`, `/kuhusu`, `/mawasiliano` | `/donate`, `/volunteer`, `/stories`, `/about`, `/contact` | `public/_redirects` (302); a test checks each target is a real page |
 
 Swahili slugs are a draft: [DECIDE D-08] confirm with the foundation.
 
