@@ -114,3 +114,37 @@ export function storyChecklist(d: StoryDraft, today = todayTZ()): Check[] {
 }
 
 export const readyToPublish = (checks: Check[]) => checks.every((c) => c.ok || !c.required);
+
+export interface Version {
+  _id: string;
+  title?: string;
+  language?: string;
+}
+
+/**
+ * The other language's version of a story, as the "Ready to publish?" tab reports it. Advice
+ * only: a story may stay in one language (the website then shows a banner, doc 03).
+ * `found` holds every document in the same translation group in the other language, drafts
+ * included (their IDs start with "drafts.").
+ */
+export function otherVersion(lang: string | undefined, found: Version[]) {
+  const otherLang = lang === "en" ? "sw" : "en";
+  const name = otherLang === "en" ? "English" : "Kiswahili";
+  const published = found.find((v) => !v._id.startsWith("drafts."));
+  const draft = found.find((v) => v._id.startsWith("drafts."));
+  if (published)
+    return { state: "published" as const, name, id: published._id, text: `${name} version is published.` };
+  if (draft)
+    return {
+      state: "draft" as const,
+      name,
+      id: draft._id.replace(/^drafts\./, ""),
+      text: `${name} version is a draft: publish it too, or visitors to the ${name} site will not see this story.`,
+    };
+  return {
+    state: "missing" as const,
+    name,
+    id: null,
+    text: `No ${name} version yet. Use "Create ${name} version" in the document menu (⋯), or leave it: the ${name} site will say this story is only in ${otherLang === "en" ? "Kiswahili" : "English"}.`,
+  };
+}
