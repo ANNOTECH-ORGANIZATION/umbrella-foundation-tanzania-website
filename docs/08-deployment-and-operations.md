@@ -75,10 +75,16 @@ An `.env.example` in the repo lists all variables without values.
 2. sanity.io/manage → the project → API → **Webhooks** → Create:
    - URL: the deploy hook URL; Dataset: `production`; HTTP method: `POST`
    - Trigger on: Create, Update, Delete
-   - Filter: `_type in ["story","homePage","aboutPage","getInvolvedPage","legalPage","timelineEvent","focusArea","location","teamMember","partner"]`
+   - Filter: `_type in ["story","homePage","aboutPage","getInvolvedPage","legalPage","timelineEvent","focusArea","location","teamMember","partner","siteNotice"]`
+     (a test checks that every type the site reads is in this list)
    - Drafts: **off** (only published changes rebuild the site)
 3. Test: publish a small change, watch Cloudflare Pages → Deployments; the site updates in
    about 2 minutes.
+4. Nightly rebuild: in GitHub → Settings → Secrets and variables → Actions, add the same
+   deploy hook URL as secret `CF_DEPLOY_HOOK_URL`. The "Nightly rebuild" workflow then
+   rebuilds the site at 00:07 Tanzania time every day, so site notices start and end on their
+   dates even when nobody publishes. Until the secret exists the workflow passes as "skipped".
+   Test once with Actions → "Nightly rebuild" → Run workflow.
 
 ## 3b. Form rate limit (Cloudflare WAF)
 

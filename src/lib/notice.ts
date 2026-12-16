@@ -2,7 +2,8 @@ import type { SiteNotice } from "./types";
 
 /**
  * A notice shows from its start date to its end date (inclusive). The site is static, so a
- * notice appears or disappears at the next rebuild after those dates (any publish rebuilds).
+ * notice appears or disappears at the next rebuild after those dates: any publish rebuilds, and
+ * the nightly rebuild (.github/workflows/nightly-rebuild.yml) runs just after midnight in Tanzania.
  */
 export function isNoticeShown(n: SiteNotice | null | undefined, today: string): n is SiteNotice {
   if (!n || !n.message.trim()) return false;
