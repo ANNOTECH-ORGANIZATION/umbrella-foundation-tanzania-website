@@ -35,6 +35,7 @@ const alternates = { [lang]: placePath(lang, place.slug), [other(lang)]: placePa
   <section class="section">
     <div class="wrap">
       {stories.length + otherOnly.length === 0 && <p>{t(lang, "stories.none")}</p>}
+      <h2 class="sr-only">{t(lang, "stories.title")}</h2>
       <div class="grid grid--3">
         {[...stories, ...otherOnly].map((s) => (
           <StoryCard story={s} lang={lang} />
