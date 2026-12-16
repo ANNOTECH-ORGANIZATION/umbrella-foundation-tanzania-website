@@ -58,6 +58,7 @@ item passes. Sources: BRD/TSD in [reference/](reference/BRD-and-TSD.md).
 | R-A11Y-01 | No critical, serious or moderate axe violations (WCAG 2.2 AA + best practice) | `pnpm qa` (axe on every page) in CI | Build |
 | R-A11Y-02 | Usable with TalkBack and keyboard | Keyboard: `qa` on every page (skip link first and working; every focused element has a focus ring and is not hidden under the sticky header or phone bar, Tab and Shift+Tab, phone and desktop). TalkBack: manual on a real phone | Build + Launch |
 | R-A11Y-03 | Tap targets at least 44×44 px on phones (links inside sentences exempt) | `qa` on every page, phone layout | Build |
+| R-A11Y-04 | Usable in high-contrast mode (forced colours): buttons, chips, notices and payment boxes keep their shape | `qa` with forced colours on Home, Stories, Get Involved and the form error | Build |
 
 ### Operations and ownership
 
