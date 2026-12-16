@@ -1,6 +1,7 @@
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { schemaTypes } from "./schemaTypes";
+import { TRANSLATABLE, createTranslationAction, languageBadge } from "./actions/translation";
 
 // Payment details are deliberately NOT editable here (decision D-03): see src/config/donation.ts.
 export default defineConfig({
@@ -31,4 +32,9 @@ export default defineConfig({
     }),
   ],
   schema: { types: schemaTypes },
+  document: {
+    actions: (prev, ctx) =>
+      TRANSLATABLE.includes(ctx.schemaType) ? [...prev, createTranslationAction] : prev,
+    badges: (prev, ctx) => (TRANSLATABLE.includes(ctx.schemaType) ? [...prev, languageBadge] : prev),
+  },
 });

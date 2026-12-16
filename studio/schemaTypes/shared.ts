@@ -18,7 +18,7 @@ export const translationGroupField = defineField({
   name: "translationGroup",
   title: "Translation group",
   description:
-    "Same value on the Kiswahili and English versions of this item. Copy it from the other version.",
+    'Links the Kiswahili and English versions. Set automatically: use "Create English version" (or "Create Kiswahili version") in the document menu instead of copying it.',
   type: "string",
   initialValue: () => Math.random().toString(36).slice(2, 10),
   validation: (r) => r.required(),

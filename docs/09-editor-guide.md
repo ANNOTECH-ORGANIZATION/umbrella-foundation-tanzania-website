@@ -34,11 +34,19 @@ Do not open the Studio until all of these are "yes".
 
 ### Adding the English version
 
-1. Open the Swahili story, copy its **Translation group** value.
-2. Create a new story in **English**, paste the same Translation group value.
-3. Write the English text yourself or with the translator. **Do not use machine
-   translation for stories.**
-4. Publish. The language toggle now links the two versions.
+1. Open the Swahili story. In the menu next to **Publish**, choose **Create English
+   version**. (If it already exists, the button opens it instead.)
+2. A new English draft opens, already linked to the Swahili one. The date, place, focus
+   area, photos and post link are filled in for you.
+3. Write the title, summary, fact box and body in English, yourself or with the
+   translator. **Do not use machine translation for stories.**
+4. Write the **alt text and captions** for the photos in English.
+5. Tick consent and fill in **Approved by** and **Approved on** again: every language
+   version is approved on its own.
+6. Publish. The language toggle now links the two versions.
+
+The same button works for focus areas, timeline events, the page texts and site notices.
+The **SW** / **EN** label at the top of each document shows which language you are editing.
 
 ## Warning visitors: the site notice
 
