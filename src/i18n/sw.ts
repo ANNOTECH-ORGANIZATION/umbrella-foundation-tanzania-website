@@ -119,6 +119,8 @@ export const sw = {
   "form.err.type": "Tafadhali chagua unaandika kama nani.",
   "form.err.message": "Tafadhali andika ujumbe wa angalau herufi 10.",
   "form.err.spam": "Ukaguzi wa usalama haukukamilika. Tafadhali subiri kidogo kisha tuma tena.",
+  "form.noscript":
+    "Fomu hii inahitaji JavaScript iwashwe kwa ukaguzi wa usalama. Bila hiyo, tafadhali wasiliana nasi kwa WhatsApp au simu:",
 
   "footer.official":
     "Hizi ndizo akaunti zetu rasmi pekee. Tunapokea michango kupitia namba moja tu ya M-Pesa iliyo kwenye tovuti hii.",

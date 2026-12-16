@@ -177,6 +177,24 @@ for (const [lang, path] of [
   await page.close();
 }
 
+// R-FRM-05: without JavaScript the spam check cannot run, so the contact pages must say how
+// else to reach the foundation, with working WhatsApp and phone links.
+const noJs = await browser.newContext({ javaScriptEnabled: false });
+for (const path of ["/sw/mawasiliano/", "/en/contact/"]) {
+  const page = await noJs.newPage();
+  await page.goto(BASE + path);
+  const note = page.locator("#form .notice--err");
+  if (!(await note.isVisible()))
+    fail("R-FRM-05", `${path} gives no other way to reach us without JavaScript`);
+  else {
+    const hrefs = await note.locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    if (!hrefs.some((h) => h?.startsWith("https://wa.me/")) || !hrefs.some((h) => h?.startsWith("tel:+255")))
+      fail("R-FRM-05", `${path} no-JavaScript note lacks WhatsApp or phone links: ${hrefs.join(", ")}`);
+  }
+  await page.close();
+}
+await noJs.close();
+
 await browser.close();
 server.close();
 console.log(`qa: ${pages.length} pages, ${checked.size} internal links checked, axe run on every page`);

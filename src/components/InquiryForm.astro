@@ -15,6 +15,22 @@ const siteKey =
 <section id="form" aria-labelledby="form-h">
   <h2 id="form-h">{t(lang, "form.title")}</h2>
   <div id="form-status" role="status" aria-live="polite"></div>
+  <noscript>
+    <p class="notice notice--err">
+      {t(lang, "form.noscript")}{" "}
+      <a href={`https://wa.me/${site.contact.whatsapp.e164}`} rel="noopener">
+        WhatsApp {site.contact.whatsapp.display}
+      </a>
+      {" · "}
+      <a href={`tel:+${site.contact.phone.e164}`}>{site.contact.phone.display}</a>
+      {site.contact.email.address && (
+        <>
+          {" · "}
+          <a href={`mailto:${site.contact.email.address}`}>{site.contact.email.address}</a>
+        </>
+      )}
+    </p>
+  </noscript>
   <form
     class="form"
     method="post"

@@ -43,7 +43,7 @@ item passes. Sources: BRD/TSD in [reference/](reference/BRD-and-TSD.md).
 | R-FRM-02 | Honeypot-filled and no-Turnstile submissions are rejected | Function unit tests + manual | Launch |
 | R-FRM-03 | Repeated submissions from one IP are blocked by the WAF rule (doc 08 §3b) | Manual: submit quickly until blocked | Launch |
 | R-FRM-04 | Nothing is stored server-side | Code review: no storage bindings | Launch |
-| R-FRM-05 | Works without JavaScript except Turnstile fallback message | Manual with JS disabled | Launch |
+| R-FRM-05 | Works without JavaScript except Turnstile fallback message | `qa` with JavaScript off: the contact pages show the note with WhatsApp and phone links | Build |
 | R-FRM-06 | Errors shown in the page language, next to each field; typed text kept after an error | `qa` browser round trip, both languages (mocked reply) | Launch |
 
 ### Performance, SEO, accessibility

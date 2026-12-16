@@ -118,6 +118,8 @@ export const en: Record<keyof typeof sw, string> = {
   "form.err.type": "Please choose who you are writing as.",
   "form.err.message": "Please write a message of at least 10 characters.",
   "form.err.spam": "The security check did not finish. Please wait a moment and send again.",
+  "form.noscript":
+    "This form needs JavaScript turned on for its spam check. Without it, please reach us on WhatsApp or by phone:",
 
   "footer.official":
     "These are our only official accounts. We only ask for donations through the one M-Pesa number on this website.",
