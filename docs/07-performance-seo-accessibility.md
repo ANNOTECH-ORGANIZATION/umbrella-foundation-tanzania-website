@@ -41,7 +41,9 @@ How:
 
 - Colour contrast at least 4.5:1 for text
 - Every image has alt text in the page's language (required in Sanity)
-- Keyboard: all links and form controls reachable, visible focus outline
+- Keyboard: all links and form controls reachable, visible focus outline; a skip link first;
+  a focused element is never hidden under the sticky header or the phone's bottom bar
+  (`scroll-padding` on `<html>`, WCAG 2.2 2.4.11). Checked by `pnpm qa` on every page
 - Form: labels on every field, errors in text (not colour only), linked with `aria-describedby`
 - `lang="sw"` or `lang="en"` on `<html>`; mixed-language phrases marked up
 - Tap targets at least 44×44 px
