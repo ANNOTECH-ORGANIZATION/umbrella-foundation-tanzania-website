@@ -23,7 +23,7 @@ item passes. Sources: BRD/TSD in [reference/](reference/BRD-and-TSD.md).
 | R-LNG-01 | All pages exist in `/sw/` and `/en/`; `/` goes to `/sw/` | Crawl built site; compare page lists | Launch |
 | R-LNG-02 | Language toggle on every page links to the matching page | `pnpm verify` and `pnpm qa` | Build |
 | R-LNG-03 | One-language story shows a banner in the other language list | Test with a Swahili-only story | Launch |
-| R-LNG-04 | Foundation lead approves both languages | Sign-off | Launch |
+| R-LNG-04 | Foundation lead approves both languages | Native speaker fills in [reference/kiswahili-review.csv](reference/kiswahili-review.csv) (interface texts; a test keeps it in step with the code); page texts reviewed in Studio; sign-off | Launch |
 
 ### Donations
 
