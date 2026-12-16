@@ -10,6 +10,7 @@ import MobileBar from "../components/MobileBar.astro";
 import SiteNotice from "../components/SiteNotice.astro";
 import { feedPath } from "../lib/feed";
 import { contentSource } from "../lib/content";
+import { breadcrumbList, organization, type Crumb } from "../lib/structured";
 
 interface Props {
   lang: Lang;
@@ -24,8 +25,10 @@ interface Props {
   ogType?: "website" | "article";
   /** The NGO structured data (home page only). */
   jsonLd?: boolean;
-  /** Extra schema.org objects for this page, e.g. Article and BreadcrumbList on stories. */
+  /** Extra schema.org objects for this page, e.g. Article on stories. */
   structuredData?: object[];
+  /** Breadcrumb trail after Home (current page last); main pages get Home › title. */
+  breadcrumb?: Crumb[];
 }
 
 const {
@@ -38,6 +41,7 @@ const {
   ogType = "website",
   jsonLd = false,
   structuredData = [],
+  breadcrumb,
 } = Astro.props;
 const alternates = Astro.props.alternates ?? (page ? routes[page] : {});
 const siteUrl = Astro.site!;
@@ -46,18 +50,11 @@ const fullTitle = page === "home" ? `${site.name}` : `${title} | ${site.name}`;
 const og = new URL(ogImage ?? "/og-default.png", siteUrl).toString();
 const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN as string | undefined;
 
-const ld = {
-  "@context": "https://schema.org",
-  "@type": "NGO",
-  name: site.name,
-  url: new URL("/", siteUrl).toString(),
-  logo: new URL("/brand/logo.png", siteUrl).toString(),
-  sameAs: site.social.map((s) => s.url),
-  address: { "@type": "PostalAddress", addressLocality: site.city, addressCountry: site.country },
-  ...(visibleFacts().find((f) => f.id === "registration")
-    ? { identifier: visibleFacts().find((f) => f.id === "registration")!.detail.en }
-    : {}),
-};
+const ld = organization(siteUrl, visibleFacts().find((f) => f.id === "registration")?.detail.en);
+// Breadcrumbs for search results: given by the page, or Home › this page for the main pages.
+const crumbs =
+  breadcrumb ?? (page && page !== "home" ? [{ name: title, path: routes[page][lang] }] : undefined);
+const breadcrumbLd = crumbs ? [breadcrumbList(lang, crumbs, siteUrl)] : [];
 ---
 
 <!doctype html>
@@ -105,7 +102,7 @@ const ld = {
       href={feedPath[lang]}
     />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
-    {structuredData.map((d) => (
+    {[...structuredData, ...breadcrumbLd].map((d) => (
       <script type="application/ld+json" set:html={JSON.stringify(d).replace(/</g, "\\u003c")} />
     ))}
   </head>

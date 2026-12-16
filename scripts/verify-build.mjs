@@ -27,6 +27,9 @@ const fail = (id, msg) => failures.push(`${id}: ${msg}`);
 const walk = (d) =>
   readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const files = walk(DIST);
+const { site } = await import("../src/config/site.ts");
+const founderAccounts = site.social.filter((s) => s.owner !== "foundation").map((s) => s.url);
+
 const pages = files.filter(
   (f) => f.endsWith(".html") && !f.endsWith("/404.html") && relative(DIST, f) !== "index.html",
 );
@@ -67,6 +70,22 @@ for (const f of pages) {
       return {};
     }
   });
+  // Every page below a language's home has breadcrumbs: Home of that language first, this page last.
+  const home = path.match(/^\/(sw|en)\/$/);
+  const inLang = path.match(/^\/(sw|en)\/./);
+  if (inLang && !home) {
+    const crumbs = ld.find((d) => d["@type"] === "BreadcrumbList")?.itemListElement ?? [];
+    const urls = crumbs.map((c) => new URL(c.item).pathname);
+    if (!crumbs.length) fail("R-SEO-01", `${path} has no BreadcrumbList structured data`);
+    else if (urls[0] !== `/${inLang[1]}/` || urls.at(-1) !== path)
+      fail("R-SEO-01", `${path} breadcrumbs go ${urls.join(" › ")}, not from its home to itself`);
+  }
+  // The organization is "the same as" its own accounts only, never the founder's (doc 07 §2).
+  for (const org of ld.filter((d) => d["@type"] === "NGO" && d.sameAs))
+    for (const url of org.sameAs)
+      if (founderAccounts.includes(url))
+        fail("R-SEO-01", `${path} lists the founder's account ${url} as the foundation's own`);
+
   const isStory = /^\/(sw\/hadithi|en\/stories)\/(?!mahali\/|place\/)[^/]+\/$/.test(path);
   if (isStory) {
     const types = ld.map((d) => d["@type"]);

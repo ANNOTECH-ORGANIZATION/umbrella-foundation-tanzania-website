@@ -23,6 +23,10 @@ const alternates = { [lang]: placePath(lang, place.slug), [other(lang)]: placePa
   title={title}
   description={`${title}: ${t(lang, "stories.intro")}`}
   alternates={alternates}
+  breadcrumb={[
+    { name: t(lang, "stories.title"), path: routes.stories[lang] },
+    { name: place.region, path: placePath(lang, place.slug) },
+  ]}
 >
   <section class="hero">
     <div class="wrap">
