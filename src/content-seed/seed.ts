@@ -311,7 +311,7 @@ export function seedContent(lang: Lang): SiteContent {
       title: en ? "Privacy and consent" : "Faragha na ridhaa",
       bodyHtml: en
         ? `<h2>What this website collects</h2>${p(
-            "Only what you type into the contact form: your name, phone or email, the type of message and the message itself. It is sent by email to the foundation's inbox so we can reply. The website itself stores nothing.",
+            "Only what you type into the contact form: your name, phone or email, the type of message and the message itself. It is sent by email to the foundation's inbox so we can reply. The website itself stores nothing. If sending fails, your own browser keeps a copy of what you typed in that tab only, so you do not have to type it again; it is deleted when the message is sent or the tab is closed.",
             "The website sets no cookies. We count visits with Cloudflare Web Analytics, which does not use cookies or build profiles of visitors.",
             "To ask what we hold about you, or to have it deleted, contact us using the details on the Contact page.",
           )}<h2>Stories and photos of the people we support</h2>${p(
@@ -319,7 +319,7 @@ export function seedContent(lang: Lang): SiteContent {
             "Anyone can ask for their story to be removed. We remove it within 48 hours.",
           )}`
         : `<h2>Tovuti hii inakusanya nini</h2>${p(
-            "Ni kile tu unachoandika kwenye fomu ya mawasiliano: jina lako, simu au barua pepe, aina ya ujumbe na ujumbe wenyewe. Hutumwa kwa barua pepe kwenye sanduku la taasisi ili tukujibu. Tovuti yenyewe haihifadhi chochote.",
+            "Ni kile tu unachoandika kwenye fomu ya mawasiliano: jina lako, simu au barua pepe, aina ya ujumbe na ujumbe wenyewe. Hutumwa kwa barua pepe kwenye sanduku la taasisi ili tukujibu. Tovuti yenyewe haihifadhi chochote. Ujumbe ukishindwa kutumwa, kivinjari chako mwenyewe huhifadhi nakala ya ulichoandika kwenye kichupo hicho tu, ili usiandike tena; nakala hiyo hufutwa ujumbe ukitumwa au ukifunga kichupo.",
             "Tovuti haitumii vidakuzi (cookies). Tunahesabu wageni kwa Cloudflare Web Analytics, isiyotumia vidakuzi wala kutengeneza wasifu wa wageni.",
             "Kuuliza tunachohifadhi kuhusu wewe, au kukifuta, wasiliana nasi kupitia ukurasa wa Mawasiliano.",
           )}<h2>Hadithi na picha za tunaowasaidia</h2>${p(

@@ -93,6 +93,8 @@ sequenceDiagram
   language. Sent through the Resend HTTP API (`RESEND_API_KEY`, `INQUIRY_TO`, `INQUIRY_FROM` set as
   Cloudflare Pages secrets) to the foundation inbox (D-05). Reply-To is the visitor's email when given.
 - **Nothing is stored.** No database, no logs of message content. The email is the record (R-FRM-04).
+- **If sending fails, the visitor does not lose their message.** The browser keeps a copy in that tab only (sessionStorage) and puts it back on the error page; the copy is deleted once the message is sent or the tab is closed. The server still stores nothing. The privacy page says so.
+- **Each field that needs fixing is explained** next to the field, in the page language, and the cursor moves to the first one. The send button is disabled after one tap so a slow connection does not send twice.
 - **Failure:** if email sending fails, the visitor sees "Please message us on WhatsApp"
   with the click-to-chat link, and the error (without personal data) is logged.
 - **WhatsApp:** a click-to-chat link `https://wa.me/255766698793` sits beside the form

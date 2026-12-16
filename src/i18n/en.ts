@@ -111,6 +111,13 @@ export const en: Record<keyof typeof sw, string> = {
   "form.error": "Your message could not be sent. Please check the form, or message us on WhatsApp.",
   "form.privacy": "We only use your details to reply to you.",
   "form.orWhatsapp": "Prefer WhatsApp?",
+  "form.sending": "Sending…",
+  "form.kept": "What you typed has been kept, so you do not need to type it again.",
+  "form.err.name": "Please write your name (at least 2 letters).",
+  "form.err.contact": "Please give a phone number (e.g. 0712 345 678) or an email address.",
+  "form.err.type": "Please choose who you are writing as.",
+  "form.err.message": "Please write a message of at least 10 characters.",
+  "form.err.spam": "The security check did not finish. Please wait a moment and send again.",
 
   "footer.official":
     "These are our only official accounts. We only ask for donations through the one M-Pesa number on this website.",

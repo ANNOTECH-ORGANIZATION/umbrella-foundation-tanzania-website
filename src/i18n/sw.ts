@@ -112,6 +112,13 @@ export const sw = {
   "form.error": "Ujumbe wako haukutumwa. Tafadhali kagua fomu, au tutumie ujumbe WhatsApp.",
   "form.privacy": "Tunatumia taarifa zako kukujibu tu.",
   "form.orWhatsapp": "Unapendelea WhatsApp?",
+  "form.sending": "Inatuma…",
+  "form.kept": "Ulichoandika kimehifadhiwa, hivyo huhitaji kukiandika tena.",
+  "form.err.name": "Tafadhali andika jina lako (angalau herufi 2).",
+  "form.err.contact": "Tafadhali weka namba ya simu (mfano 0712 345 678) au barua pepe.",
+  "form.err.type": "Tafadhali chagua unaandika kama nani.",
+  "form.err.message": "Tafadhali andika ujumbe wa angalau herufi 10.",
+  "form.err.spam": "Ukaguzi wa usalama haukukamilika. Tafadhali subiri kidogo kisha tuma tena.",
 
   "footer.official":
     "Hizi ndizo akaunti zetu rasmi pekee. Tunapokea michango kupitia namba moja tu ya M-Pesa iliyo kwenye tovuti hii.",
