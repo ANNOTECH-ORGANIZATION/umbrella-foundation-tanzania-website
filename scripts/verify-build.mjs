@@ -9,12 +9,15 @@
  *  R-CON-03  the full name "The Umbrella Foundation Tanzania" appears on every page
  *  R-CON-04  no placeholder markers when STRICT_CONTENT=true
  *  R-PERF-02 HTML + CSS + JS per page under 500 KB (images excluded); each image file ≤ 200 KB
+ *  R-OPS-03  every page has a <meta> CSP whose script-src lists the hash of each inline
+ *             script and does not allow 'unsafe-inline' (astro.config.mjs, security.csp);
  *  R-OPS-03  security headers present, CSP strict, and CSP allows every external
  *            script, image and frame the pages load
  * Exit code 1 on any failure.
  */
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
+import { createHash } from "node:crypto";
 
 const DIST = new URL("../dist/", import.meta.url).pathname;
 const strict = process.env.STRICT_CONTENT === "true";
@@ -169,6 +172,23 @@ else {
       if (!allowed("img-src", m[1])) fail("R-OPS-03", `${path} loads image ${m[1]} not allowed by the CSP`);
     for (const m of html.matchAll(/<iframe[^>]+src="(https?:[^"]+)"/g))
       if (!allowed("frame-src", m[1])) fail("R-OPS-03", `${path} embeds ${m[1]} not allowed by the CSP`);
+
+    // The page's own <meta> policy: inline scripts run only by hash.
+    const meta = html.match(/<meta http-equiv="content-security-policy" content="([^"]+)"/i);
+    if (!meta) {
+      fail("R-OPS-03", `${path} has no <meta> Content Security Policy`);
+      continue;
+    }
+    const scriptSrc = (meta[1].match(/script-src ([^;]+)/) ?? [])[1]?.split(/\s+/) ?? [];
+    if (!scriptSrc.length) fail("R-OPS-03", `${path} <meta> CSP has no script-src`);
+    if (scriptSrc.includes("'unsafe-inline'")) fail("R-OPS-03", `${path} <meta> CSP allows inline scripts`);
+    for (const m of html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)) {
+      const type = (m[1].match(/type="([^"]+)"/) ?? [])[1];
+      if (type && type !== "module" && type !== "text/javascript") continue; // data, e.g. JSON-LD
+      const hash = `'sha256-${createHash("sha256").update(m[2]).digest("base64")}'`;
+      if (!scriptSrc.includes(hash))
+        fail("R-OPS-03", `${path} has an inline script the CSP does not list: ${m[2].slice(0, 60)}`);
+    }
   }
 }
 

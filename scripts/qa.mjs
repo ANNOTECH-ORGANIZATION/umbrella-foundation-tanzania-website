@@ -12,6 +12,8 @@
  *             bottom bar (WCAG 2.2 2.4.7, 2.4.11), forwards and backwards, phone and desktop
  *  R-FRM-06   a failed form send keeps the text, explains the field in the page language,
  *             focuses it; a successful send clears the browser's copy
+ *  R-OPS-03   no Content Security Policy violations on any page, and the policy really
+ *             blocks a script injected into the page
  *  R-A11Y-03  tap targets: every link, button and field on the phone layout is at least
  *             44×44 px (doc 07), except links inside running text
  * Run after `pnpm build`. Exit code 1 on any failure.
@@ -74,6 +76,13 @@ const context = await browser.newContext({
 });
 // Turnstile loads from Cloudflare; it is not part of the site and is blocked here.
 await context.route(/challenges\.cloudflare\.com/, (r) => r.abort());
+// Record every Content Security Policy violation the browser reports (R-OPS-03).
+await context.addInitScript(() => {
+  window.__csp = [];
+  document.addEventListener("securitypolicyviolation", (e) =>
+    window.__csp.push(`${e.violatedDirective} blocked ${e.blockedURI || "inline"}`),
+  );
+});
 
 /**
  * Walk the page with the keyboard (`key` is Tab or Shift+Tab) and report every focused
@@ -129,6 +138,20 @@ for (const path of pages) {
     fail("links", `${path} returned ${res?.status()}`);
     await page.close();
     continue;
+  }
+
+  const csp = await page.evaluate(() => window.__csp);
+  for (const v of csp) fail("R-OPS-03", `${path} CSP violation: ${v}`);
+  if (path === pages[0]) {
+    // The policy must hold: a script injected into the page does not run.
+    const ran = await page.evaluate(async () => {
+      const s = document.createElement("script");
+      s.textContent = "window.__injected = true";
+      document.body.append(s);
+      await new Promise((r) => setTimeout(r, 50));
+      return window.__injected === true;
+    });
+    if (ran) fail("R-OPS-03", `${path} runs a script injected into the page: the CSP does not protect it`);
   }
 
   const axe = await new AxeBuilder({ page })
