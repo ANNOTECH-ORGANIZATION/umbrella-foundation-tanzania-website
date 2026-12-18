@@ -77,7 +77,7 @@ Cloudflare Pages settings for the review copy:
 | --- | --- |
 | Build command | `pnpm build` |
 | Output directory | `dist` |
-| `NODE_VERSION` | `22` |
+| `NODE_VERSION` | `22` (needs 22.23.4 or newer; if the build stops with `ERR_PNPM_UNSUPPORTED_ENGINE`, set the exact version, e.g. `22.23.5`) |
 | `PUBLIC_REVIEW_BUILD` | `true` |
 | `PUBLIC_SITE_URL` | the `https://<project>.pages.dev` address |
 | `STRICT_CONTENT` | leave unset |

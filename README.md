@@ -173,7 +173,8 @@ Running cost at launch: the domain only. Everything else fits in free plans
 
 ## Getting started
 
-You need Node 22 and pnpm 10.
+You need Node 22.23.4 or newer and pnpm 10 (check with `node -v`). With an older Node, `pnpm install`
+stops with `ERR_PNPM_UNSUPPORTED_ENGINE`: update Node, for example with `nvm install 22`.
 
 ```bash
 pnpm install
