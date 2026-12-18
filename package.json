@@ -19,6 +19,8 @@
     "readiness": "node scripts/readiness.mjs",
     "sw-review": "node scripts/sw-review.mjs",
     "sanity-seed": "node scripts/sanity-seed.mjs",
+    "admin:dev": "wrangler d1 execute umbrella-admin -c wrangler.dev.toml --local --file migrations/0001_admin_accounts.sql && wrangler pages dev dist --d1 DB=local-dev --port 8788",
+    "admin:first": "node scripts/admin-first.mjs",
     "lhci": "lhci autorun; s=$?; node scripts/lhci-summary.mjs; exit $s"
   },
   "dependencies": {
@@ -43,7 +45,8 @@
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
   },
   "packageManager": "pnpm@10.28.0"
 }
