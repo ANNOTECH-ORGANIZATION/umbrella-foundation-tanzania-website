@@ -61,7 +61,8 @@ export function oneTimePassword(): string {
 export function passwordProblem(password: string, email: string): string | null {
   if (password.length < 10) return "Use at least 10 characters / Tumia herufi 10 au zaidi.";
   if (password.length > 200) return "That password is too long / Nenosiri ni refu mno.";
-  if (password.toLowerCase().includes(email.split("@")[0]!.toLowerCase()))
+  const name = email.split("@")[0]!.toLowerCase();
+  if (name.length >= 4 && password.toLowerCase().includes(name))
     return "Do not use your email name in the password / Usitumie jina la barua pepe yako.";
   if (/^(.)\1+$/.test(password) || /^(?:0123456789|1234567890|password|nenosiri)/i.test(password))
     return "That password is too easy to guess / Nenosiri hilo ni rahisi kukisia.";

@@ -37,5 +37,7 @@ describe("admin passwords (functions/_lib/password.ts)", () => {
     expect(passwordProblem("aaaaaaaaaaaa", "asha@example.org")).toMatch(/easy/);
     expect(passwordProblem("password123", "asha@example.org")).toMatch(/easy/);
     expect(passwordProblem("mango tembo bahari 42", "asha@example.org")).toBeNull();
+    // a very short email name is not a rule: "a@..." must still allow passwords with an "a"
+    expect(passwordProblem("mango tembo bahari 42", "a@example.org")).toBeNull();
   });
 });
