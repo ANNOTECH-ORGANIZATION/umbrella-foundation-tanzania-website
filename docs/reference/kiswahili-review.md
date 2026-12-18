@@ -9,7 +9,7 @@ si sahihi au si ya kawaida, andika toleo bora kwenye safu ya "Marekebisho". Fail
 **For the reviewer:** read each Kiswahili text. Tick it if it is right; otherwise write
 a better version under "Correction". The `.csv` file opens in Excel or Google Sheets.
 
-113 texts. Page texts and stories are edited in Sanity Studio and are not listed here.
+115 texts. Page texts and stories are edited in Sanity Studio and are not listed here.
 
 ## Menu and buttons
 
@@ -185,11 +185,13 @@ a better version under "Correction". The `.csv` file opens in Excel or Google Sh
 | # | English | Kiswahili (draft) | ✓ / Marekebisho (correction) |
 | --- | --- | --- | --- |
 | 110 | Placeholder: waiting for the foundation | Kishika nafasi: tunasubiri taarifa kutoka taasisi | |
+| 111 | Test version. | Toleo la majaribio. | |
+| 112 | This is not the official website of The Umbrella Foundation Tanzania yet. Please do not send money or personal details here. | Hii bado si tovuti rasmi ya The Umbrella Foundation Tanzania. Tafadhali usitume pesa wala taarifa zako binafsi hapa. | |
 
 ## Page not found
 
 | # | English | Kiswahili (draft) | ✓ / Marekebisho (correction) |
 | --- | --- | --- | --- |
-| 111 | Page not found | Ukurasa haupatikani | |
-| 112 | The page you are looking for does not exist. | Ukurasa unaoutafuta haupo. | |
-| 113 | Try one of these: | Jaribu mojawapo ya hizi: | |
+| 113 | Page not found | Ukurasa haupatikani | |
+| 114 | The page you are looking for does not exist. | Ukurasa unaoutafuta haupo. | |
+| 115 | Try one of these: | Jaribu mojawapo ya hizi: | |

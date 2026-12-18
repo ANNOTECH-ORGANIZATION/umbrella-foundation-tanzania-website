@@ -133,6 +133,29 @@ for (const [lang, dir] of [
 }
 if (!existsSync(join(DIST, "robots.txt"))) fail("R-SEO-02", "robots.txt missing");
 
+// Review copy (PUBLIC_REVIEW_BUILD=true): every page says it is a test version and is kept
+// out of search engines, and the M-Pesa number is masked unless verified. Any other build
+// carries none of these, so a review marker can never reach the real site.
+{
+  const reviewBuild = process.env.PUBLIC_REVIEW_BUILD === "true";
+  const robots = existsSync(join(DIST, "robots.txt")) ? readFileSync(join(DIST, "robots.txt"), "utf8") : "";
+  if (reviewBuild && !/^Disallow: \/$/m.test(robots))
+    fail("review", "robots.txt does not block search engines");
+  if (!reviewBuild && /^Disallow: \/$/m.test(robots)) fail("review", "robots.txt blocks the whole site");
+  for (const f of pages) {
+    const html = readFileSync(f, "utf8");
+    const rel = "/" + relative(DIST, f);
+    const noindex = /<meta name="robots" content="noindex/.test(html);
+    const banner = html.includes('class="review-banner"');
+    if (reviewBuild && !(noindex && banner))
+      fail("review", `${rel}: missing the test-version banner or noindex`);
+    if (!reviewBuild && (noindex || banner)) fail("review", `${rel}: has a review-copy marker`);
+    const number = html.match(/id="mpesa-number"[^>]*>\s*([^<]*)/)?.[1] ?? "";
+    if (reviewBuild && html.includes("data-placeholder") && /\d{3}/.test(number))
+      fail("review", `${rel}: unverified M-Pesa number shown in full`);
+  }
+}
+
 // R-OPS-03: security headers on every page, a strict CSP, and a CSP that allows what pages load.
 const headersFile = join(DIST, "_headers");
 if (!existsSync(headersFile)) fail("R-OPS-03", "_headers missing from the build");
