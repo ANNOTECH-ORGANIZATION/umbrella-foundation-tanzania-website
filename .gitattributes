@@ -1,0 +1,4 @@
+# Check out text files with LF on every OS, so generated files and Prettier match.
+* text=auto eol=lf
+# CSV files keep their own line endings (the review sheet is CRLF for Excel).
+*.csv -text
