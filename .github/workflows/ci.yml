@@ -36,16 +36,18 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: Browser QA (accessibility, links, language toggle, donate link)
         run: pnpm qa
-      - name: Admin login and accounts (browser test in the local Cloudflare runtime)
+      - name: Admin page (browser tests in the local Cloudflare runtime)
         env:
           WRANGLER_SEND_METRICS: "false"
-          ADMIN_EMAIL: ci@example.org
         run: |
-          pnpm exec wrangler d1 execute umbrella-admin -c wrangler.dev.toml --local --file migrations/0001_admin_accounts.sql
-          export ADMIN_OTP=$(pnpm -s admin:first "$ADMIN_EMAIL" "CI Admin" --local | sed -n 's/^One-time password for [^:]*: //p')
-          pnpm exec wrangler pages dev dist --d1 DB=local-dev --port 8788 > wrangler-dev.log 2>&1 &
+          for m in migrations/*.sql; do pnpm exec wrangler d1 execute umbrella-admin -c wrangler.dev.toml --local --file "$m"; done
+          pnpm -s admin:seed --local
+          otp() { pnpm -s admin:first "$1" "CI Admin" --local | sed -n 's/^One-time password for [^:]*: //p'; }
+          ACCOUNTS_OTP=$(otp accounts@example.org); CONTENT_OTP=$(otp content@example.org)
+          pnpm exec wrangler pages dev dist --d1 DB=local-dev --r2 MEDIA=local-media --port 8788 > wrangler-dev.log 2>&1 &
           for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8788/admin/login/ && break; sleep 1; done
-          node scripts/admin-e2e.mjs http://localhost:8788 || { tail -50 wrangler-dev.log; exit 1; }
+          ADMIN_EMAIL=accounts@example.org ADMIN_OTP=$ACCOUNTS_OTP node scripts/admin-e2e.mjs || { tail -50 wrangler-dev.log; exit 1; }
+          ADMIN_EMAIL=content@example.org ADMIN_OTP=$CONTENT_OTP node scripts/admin-content-e2e.mjs || { tail -50 wrangler-dev.log; exit 1; }
       - name: Lighthouse budget (mobile, throttled 3G)
         run: pnpm lhci
       - if: always()
