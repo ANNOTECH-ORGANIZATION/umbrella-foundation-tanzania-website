@@ -15,6 +15,7 @@
     "qa": "node scripts/qa.mjs",
     "readiness": "node scripts/readiness.mjs",
     "sw-review": "node scripts/sw-review.mjs",
+    "sanity-seed": "node scripts/sanity-seed.mjs",
     "lhci": "lhci autorun; s=$?; node scripts/lhci-summary.mjs; exit $s"
   },
   "dependencies": {

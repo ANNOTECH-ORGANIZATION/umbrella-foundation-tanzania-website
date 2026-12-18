@@ -68,6 +68,24 @@ An `.env.example` in the repo lists all variables without values.
    `RESEND_API_KEY`, `INQUIRY_TO`, `INQUIRY_FROM`, `TURNSTILE_SECRET_KEY` and `EMAIL_PROVIDER=resend`
    as Pages secrets/variables.
 
+## 3b. Starting content in a new Sanity project
+
+Once the Sanity project exists (in the foundation's name), load the texts the site shows today
+so editors start from them instead of an empty Studio:
+
+```bash
+pnpm sanity-seed > seed.ndjson
+cd studio && pnpm exec sanity dataset import ../seed.ndjson production --missing
+```
+
+- Focus areas, places, partners and the English home page are imported **published**.
+  Partners stay hidden on the site until "Written permission" is ticked.
+- Everything still waiting on the foundation (stories, timeline, the Kiswahili home page,
+  About, Get Involved, Privacy) is imported as a **draft**: an editor checks it, adds photos,
+  consent and approver, and presses Publish (doc 09).
+- `--missing` never overwrites a document that already exists, so running it twice is safe.
+- `tests/sanity-seed.test.ts` checks the import against the Studio schema.
+
 ## 3a. Publish → rebuild (Sanity webhook)
 
 1. Cloudflare Pages → the project → Settings → Builds → **Deploy hooks** → add hook
