@@ -1,6 +1,9 @@
 {
   "name": "umbrella-foundation-tanzania-studio",
   "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "version": "0.1.0",
   "type": "module",
   "scripts": {
