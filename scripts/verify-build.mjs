@@ -17,10 +17,12 @@
  */
 import { fileURLToPath } from "node:url";
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
-import { join, relative } from "node:path";
+import { posix } from "node:path";
+const { join, relative } = posix;
 import { createHash } from "node:crypto";
 
-const DIST = fileURLToPath(new URL("../dist/", import.meta.url));
+// Forward slashes on every OS, so page paths match URLs (Windows paths use backslashes).
+const DIST = fileURLToPath(new URL("../dist/", import.meta.url)).replaceAll("\\", "/");
 const strict = process.env.STRICT_CONTENT === "true";
 const failures = [];
 const fail = (id, msg) => failures.push(`${id}: ${msg}`);

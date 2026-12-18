@@ -23,11 +23,13 @@
 import { fileURLToPath } from "node:url";
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
-import { join, extname, relative } from "node:path";
+import { posix } from "node:path";
+const { join, extname, relative } = posix;
 import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 
-const DIST = fileURLToPath(new URL("../dist/", import.meta.url));
+// Forward slashes on every OS, so page paths match URLs (Windows paths use backslashes).
+const DIST = fileURLToPath(new URL("../dist/", import.meta.url)).replaceAll("\\", "/");
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css",
