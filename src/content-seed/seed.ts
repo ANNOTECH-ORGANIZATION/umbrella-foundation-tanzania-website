@@ -280,7 +280,7 @@ export function seedContent(lang: Lang): SiteContent {
       vision: en
         ? "A compassionate and thriving Tanzania where every individual has the opportunity, resources and community support needed to live with dignity and economic independence."
         : "Tanzania yenye huruma na inayostawi, ambapo kila mtu ana fursa, rasilimali na msaada wa jamii anaohitaji kuishi kwa heshima na uhuru wa kiuchumi.",
-      placeholder: true, // founder name spelling, photo and consent pending
+      placeholder: true, // texts to approve; founder photo pending
     },
 
     involved: {

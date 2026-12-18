@@ -9,10 +9,11 @@ export const site = {
   city: "Dar es Salaam",
   country: "TZ",
   founder: {
-    // [OPEN Q6] spelling Esco/Esko to be confirmed against official documents
+    // Q6: name and title confirmed by the foundation on 18 Dec 2026 ("Esco", not "Esko").
+    // The founder's own accounts are still @esko_donald: that is the account name.
     name: "Esco Donald Mkandawile",
     title: { sw: "Mwanzilishi", en: "Founder" },
-    verified: false,
+    verified: true,
   },
   contact: {
     whatsapp: { display: "0766 698 793", e164: "255766698793", verified: false }, // [OPEN Q26]
