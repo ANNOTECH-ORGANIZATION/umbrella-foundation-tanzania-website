@@ -107,7 +107,7 @@ for (const f of pages) {
   if (bytes > 500 * 1024) fail("R-PERF-02", `${path} weighs ${(bytes / 1024).toFixed(0)} KB without images`);
 }
 
-// R-PERF-02: no image shipped with the site over 200 KB (photos from Sanity are resized by the CDN).
+// R-PERF-02: no image shipped with the site over 200 KB (admin photos are shrunk on upload and checked at Publish, doc 12).
 for (const f of files.filter((f) => /\.(png|jpe?g|webp|avif|gif|svg)$/i.test(f))) {
   const kb = statSync(f).size / 1024;
   if (kb > 200) fail("R-PERF-02", `/${relative(DIST, f)} is ${kb.toFixed(0)} KB (budget 200 KB)`);

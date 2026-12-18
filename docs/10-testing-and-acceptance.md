@@ -13,7 +13,7 @@ item passes. Sources: BRD/TSD in [reference/](reference/BRD-and-TSD.md).
 | R-CON-02 | Trust strip shows only verified facts, each with a proof link | BRD A§5 | Unit test: unverified fact does not render | Build |
 | R-CON-03 | Name always "The Umbrella Foundation Tanzania" in header, titles and JSON-LD | BRD risk "name confusion" | Automated text check on built pages | Build |
 | R-CON-04 | No placeholder content in production | Plan | Build guard fails on `[PLACEHOLDER]`/`TODO` | Build |
-| R-CON-05 | Stories need consent and approver | BRD A§6 | Sanity validation + build guard | Build |
+| R-CON-05 | Stories need consent and approver | BRD A§6 | Publish checks in the admin + build guard (`scripts/admin-content-e2e.mjs`, `tests/admin-content.test.ts`) | Build |
 | R-CON-06 | Story fact box: what, where, when, who funded, outcome | BRD A§5 | Schema required fields | Build |
 
 ### Languages
@@ -23,7 +23,7 @@ item passes. Sources: BRD/TSD in [reference/](reference/BRD-and-TSD.md).
 | R-LNG-01 | All pages exist in `/sw/` and `/en/`; `/` goes to `/sw/` | Crawl built site; compare page lists | Launch |
 | R-LNG-02 | Language toggle on every page links to the matching page | `pnpm verify` and `pnpm qa` | Build |
 | R-LNG-03 | One-language story shows a banner in the other language list | Test with a Swahili-only story | Launch |
-| R-LNG-04 | Foundation lead approves both languages | Native speaker fills in [reference/kiswahili-review.csv](reference/kiswahili-review.csv) (interface texts; a test keeps it in step with the code); page texts reviewed in Studio; sign-off | Launch |
+| R-LNG-04 | Foundation lead approves both languages | Native speaker fills in [reference/kiswahili-review.csv](reference/kiswahili-review.csv) (interface texts; a test keeps it in step with the code); page texts reviewed in the admin; sign-off | Launch |
 
 ### Donations
 

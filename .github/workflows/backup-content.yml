@@ -1,7 +1,9 @@
-# Weekly export of the Sanity dataset (stories, pages, images) as a workflow artifact.
-# Requirement R-OPS-05; docs/08-deployment-and-operations.md §5. Artifacts are kept 90 days (D-11).
-# Needs: repository variable SANITY_PROJECT_ID and secret SANITY_BACKUP_TOKEN (a Sanity
-# robot token with Viewer role). Until both exist, the job reports "skipped" and passes.
+# Weekly export of the admin database (accounts, stories, pages; photo keys, not the photos)
+# as a workflow artifact. Requirement R-OPS-05; docs/08-deployment-and-operations.md §5.
+# Artifacts are kept 90 days (D-11).
+# Needs: repository variable CLOUDFLARE_ACCOUNT_ID and secret CLOUDFLARE_BACKUP_TOKEN (a
+# Cloudflare API token with only "D1: Read" on this account). Until both exist, the job
+# reports "skipped" and passes.
 name: Backup content
 on:
   schedule:
@@ -12,18 +14,16 @@ permissions:
 jobs:
   export:
     runs-on: ubuntu-latest
-    defaults: { run: { working-directory: studio } }
     env:
-      SANITY_STUDIO_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
-      SANITY_STUDIO_DATASET: ${{ vars.SANITY_DATASET || 'production' }}
-      SANITY_AUTH_TOKEN: ${{ secrets.SANITY_BACKUP_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_BACKUP_TOKEN }}
+      WRANGLER_SEND_METRICS: "false"
     steps:
       - name: Check configuration
         id: cfg
-        working-directory: .
         run: |
-          if [ -z "$SANITY_STUDIO_PROJECT_ID" ] || [ -z "$SANITY_AUTH_TOKEN" ]; then
-            echo "Sanity is not configured yet: skipping backup." >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "Cloudflare backup is not configured yet: skipping backup." >> "$GITHUB_STEP_SUMMARY"
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -32,23 +32,23 @@ jobs:
         uses: actions/checkout@v7
       - if: steps.cfg.outputs.ready == 'true'
         uses: pnpm/action-setup@v6
-        with: { package_json_file: studio/package.json }
       - if: steps.cfg.outputs.ready == 'true'
         uses: actions/setup-node@v7
-        with: { node-version-file: .nvmrc, cache: pnpm, cache-dependency-path: studio/pnpm-lock.yaml }
+        with: { node-version-file: .nvmrc, cache: pnpm }
       - if: steps.cfg.outputs.ready == 'true'
         run: pnpm install --frozen-lockfile
       - if: steps.cfg.outputs.ready == 'true'
-        name: Export dataset
+        name: Export the admin database
         run: |
-          name="sanity-${SANITY_STUDIO_DATASET}-$(date -u +%Y-%m-%d).tar.gz"
-          pnpm exec sanity dataset export "$SANITY_STUDIO_DATASET" "$name" --overwrite
-          echo "BACKUP_FILE=$name" >> "$GITHUB_ENV"
-          echo "Exported \`$name\` ($(du -h "$name" | cut -f1))." >> "$GITHUB_STEP_SUMMARY"
+          name="umbrella-admin-$(date -u +%Y-%m-%d).sql"
+          pnpm exec wrangler d1 export umbrella-admin --remote --output "$name"
+          gzip "$name"
+          echo "BACKUP_FILE=$name.gz" >> "$GITHUB_ENV"
+          echo "Exported \`$name.gz\` ($(du -h "$name.gz" | cut -f1))." >> "$GITHUB_STEP_SUMMARY"
       - if: steps.cfg.outputs.ready == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: ${{ env.BACKUP_FILE }}
-          path: studio/${{ env.BACKUP_FILE }}
+          path: ${{ env.BACKUP_FILE }}
           retention-days: 90
           if-no-files-found: error

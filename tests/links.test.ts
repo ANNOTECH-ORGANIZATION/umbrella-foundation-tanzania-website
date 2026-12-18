@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { linkProblem, isSpecificLink } from "../studio/lib/links";
+import { linkProblem, isSpecificLink } from "../src/lib/links";
 
 describe("Proof and source links", () => {
   it("accepts links to one post or document", () => {

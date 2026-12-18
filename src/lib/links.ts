@@ -1,7 +1,7 @@
 /**
  * Proof and source links must point at one post or document, not a whole site or profile.
  * The foundation's first answers had links like "https://instagram.com": on the website such
- * a link proves nothing. Used by Studio validation and by the website build (no imports, so
+ * a link proves nothing. Used by the admin's publish checks and by the website build (no imports, so
  * both can use it).
  */
 const POST: Record<string, RegExp> = {

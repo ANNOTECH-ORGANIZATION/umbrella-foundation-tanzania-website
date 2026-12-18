@@ -1,6 +1,6 @@
 # Rebuilds the live site every night just after midnight in Tanzania, so anything that depends
 # on the date is current: site notices start and stop on their dates (src/lib/notice.ts).
-# Publishing in Sanity already rebuilds at once (docs/08 §3a); this covers the days nobody publishes.
+# Publishing in the admin already rebuilds at once (docs/12); this covers the days nobody publishes.
 # Needs: repository secret CF_DEPLOY_HOOK_URL (a Cloudflare Pages deploy hook for `main`).
 # Until it exists, the job reports "skipped" and passes.
 name: Nightly rebuild

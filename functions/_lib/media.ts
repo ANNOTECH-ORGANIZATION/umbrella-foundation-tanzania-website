@@ -1,6 +1,6 @@
 /**
  * Photos uploaded in the admin, stored in the R2 bucket bound as MEDIA and served at /media/.
- * The browser shrinks each photo before upload (admin.js: at most 1600 px wide, WebP, plus an
+ * The browser shrinks each photo before upload (admin.js: at most 1200 px wide, WebP, plus an
  * 800 px copy); without JavaScript the original is kept, up to 8 MB.
  */
 export interface MediaEnv {
@@ -48,7 +48,7 @@ export async function storeImage(
   env: MediaEnv,
   file: File,
   small: File | null,
-): Promise<{ key: string; width: number; height: number } | { error: string }> {
+): Promise<{ key: string; width: number; height: number; bytes: number } | { error: string }> {
   if (file.size > MAX_BYTES) return { error: "The photo is larger than 8 MB." };
   const bytes = new Uint8Array(await file.arrayBuffer());
   const info = imageInfo(bytes);
@@ -64,5 +64,5 @@ export async function storeImage(
     const si = imageInfo(sb);
     if (si && si.type === info.type) await env.MEDIA.put(`${base}-800.${TYPES[info.type]}`, sb, meta);
   }
-  return { key, width: info.width, height: info.height };
+  return { key, width: info.width, height: info.height, bytes: file.size };
 }

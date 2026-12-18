@@ -5,7 +5,7 @@
 | Threat | Example | Main controls |
 | --- | --- | --- |
 | Donation fraud | Fake site or account with a different M-Pesa number | One official number, payer name shown, official-accounts list, two-person change procedure (doc 05) |
-| Account takeover | Someone gets into Cloudflare, Sanity, registrar or email | 2FA everywhere, owner accounts in foundation's name, few admins |
+| Account takeover | Someone gets into Cloudflare, the admin page, registrar or email | 2FA everywhere, owner accounts in foundation's name, few admins |
 | Defacement | Changing content to scam or embarrass | Static site, CMS roles, build history allows instant rollback |
 | Harm to beneficiaries | Child's full name, school and photo published | Consent fields, first names by default, approver required |
 | Form abuse | Spam, flooding the inbox | Honeypot, Turnstile, rate limit; `/api/inquiry` refuses posts from other websites (`Origin`, `Sec-Fetch-Site`), bodies over 16 KB and anything but form data before reading them |
@@ -21,7 +21,7 @@ where avoidable). Credentials stored in a shared password manager [DECIDE D-09: 
 | --- | --- | --- | --- |
 | Domain registrar (.or.tz) | Foundation | Foundation lead, technical owner | Required |
 | Cloudflare (DNS, Pages, Turnstile); Resend (form email) | Foundation | Technical owner, developer until handover | Required |
-| Sanity | Foundation | Technical owner, developer until handover | Required |
+| Admin page (`/admin/`) | Foundation | Technical owner, content owner, a backup | Strong own password per person (2FA optional via Cloudflare Access) |
 | GitHub repository | Annotech organization [DECIDE D-06: transfer at handover?] | Annotech | Required |
 | Foundation email | Foundation | Foundation lead | Required |
 
@@ -32,7 +32,7 @@ or removed.
 
 - HTTPS only, HSTS (`max-age=31536000; includeSubDomains`, preload after 1 month stable)
 - Security headers in `public/_headers`:
-  - `Content-Security-Policy`: `default-src 'self'`; `img-src 'self' cdn.sanity.io data:`;
+  - `Content-Security-Policy`: `default-src 'self'`; `img-src 'self' data:`;
     `script-src 'self' challenges.cloudflare.com static.cloudflareinsights.com`;
     `frame-src challenges.cloudflare.com`; `connect-src 'self' cloudflareinsights.com`;
     `form-action 'self'`; `frame-ancestors 'none'`; `base-uri 'self'`
@@ -45,13 +45,13 @@ or removed.
 - `/.well-known/security.txt` (RFC 9116) tells security researchers how to report a problem:
   the contact page for now, the public email once verified (Q26)
 - No third-party scripts other than Turnstile and Cloudflare Web Analytics
-- Dependencies: lockfile committed, Dependabot monthly (site, Studio, GitHub Actions), and
-  `pnpm audit --prod --audit-level high` in both CI jobs: a high or critical advisory fails the
+- Dependencies: lockfile committed, Dependabot monthly (site, GitHub Actions), and
+  `pnpm audit --prod --audit-level high` in CI: a high or critical advisory fails the
   build. Moderate ones are reviewed when Dependabot updates arrive. Advisories in tools'
-  own dependencies that have a fix in the same major version are pinned with `overrides`
-  (`studio/pnpm-workspace.yaml`); remove them once the tool updates
+  own dependencies that have a fix in the same major version are pinned with `overrides`;
+  remove them once the tool updates
 - Secrets only in Cloudflare environment variables, never in the repo
-- Sanity dataset is public-read for published content only; no API write tokens in the site build
+- The admin page: see doc 12 §4 (password hashing, lockout, sessions, CSRF, strict CSP, upload checks). The build reads only published content, with a read-only token (`CONTENT_TOKEN`)
 
 ## 4. Personal data (Tanzania)
 

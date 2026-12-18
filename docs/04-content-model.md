@@ -1,12 +1,12 @@
-# 04. Content model (Sanity)
+# 04. Content model (admin page)
 
 ## 1. Principles
 
-- **One document per language.** A Swahili story and its English version are two
-  documents linked by a shared `translationGroup` key. Either can exist alone.
-- **Validation blocks unsafe publishing.** A story cannot be published without consent
-  confirmed and a named approver.
-- **No payment details in Sanity** (see D-03). Editors cannot change the M-Pesa number.
+- **One item per language.** A Swahili story and its English version are two
+  items linked by a shared `translationGroup` key. Either can exist alone.
+- **Checks block unsafe publishing.** A story cannot be published without consent
+  confirmed and a named approver. The checks live in `functions/_lib/types.ts`.
+- **No payment details in the admin** (see D-03). Editors cannot change the M-Pesa number.
 - Keep fields few. Editors on a phone must be able to finish a story in 15 minutes.
 
 ## 2. Document types
@@ -26,10 +26,10 @@
 | `whatWasDone` | text | Yes | Fact box |
 | `fundedBy` | string | Yes | e.g. "Wana-Umbrella via M-Pesa", "CRDB Bank and Wana-Umbrella" |
 | `outcome` | text | Yes | Fact box; no money totals unless backed by records |
-| `body` | portable text | No | Paragraphs, headings, images |
+| `body` | text | No | Paragraphs (empty line between them), `## ` headings, `_italics_` |
 | `mainImage` | image + `alt` (required) + `caption` | Yes | Hotspot enabled |
 | `gallery` | array of images + `alt` | No | Max 6 |
-| `sourcePostUrl` | url | No | TikTok/Instagram post; must link to one post (`studio/lib/links.ts`): Studio refuses a bare site or profile, the site leaves it out, and a production build stops |
+| `sourcePostUrl` | url | No | TikTok/Instagram post; must link to one post (`src/lib/links.ts`): Publish refuses a bare site or profile, the site leaves it out, and a production build stops |
 | `beneficiaryNaming` | `firstName` \| `initials` \| `fullNameWithConsent` | Yes | Default `firstName` |
 | `consentConfirmed` | boolean | **Yes, must be true** | Label: "Written consent is on file (parent/guardian for anyone under 18)" |
 | `consentNote` | string | No | Where the paper form is kept; **never upload the form** |
@@ -77,21 +77,22 @@ publish rebuilds).
 
 ### Singleton pages (one per language)
 
-Fixed document IDs (`homePage-sw`, `homePage-en`, …, `legalPage-privacy-sw`), listed in the
-Studio under **Pages / Kurasa → page → Kiswahili | English**. Editors cannot create, duplicate
-or delete them, so there is never a second home page.
+Fixed IDs (`homePage-sw`, `homePage-en`, …, `legalPage-privacy-sw`), listed on the admin
+home under the page name → **Kiswahili | English**. Admins cannot create, duplicate or delete
+them, so there is never a second home page. One nobody has published yet shows the agreed
+draft text on the website.
 
 | Type | Fields |
 | --- | --- |
 | `homePage` | `mission`, `heroImage`, `heroCtaText`, `communityCallout` |
-| `aboutPage` | `origin` (portable text), `founderBio`, `founderImage`, `vision` |
+| `aboutPage` | `origin` (text), `founderBio`, `founderImage`, `vision` |
 | `getInvolvedPage` | `donateIntro`, `volunteerText`, `partnerText`, `partnerBenefits[]` |
 | `legalPage` | `title`, `body`, `lastReviewed`, `reviewedBy` |
 | `siteSettings` | `seoDefaultTitle`, `seoDefaultDescription`, `ogImage` |
 
-## 3. Code-managed content (not in Sanity)
+## 3. Code-managed content (not in the admin)
 
-| File | Content | Why not Sanity |
+| File | Content | Why not the admin |
 | --- | --- | --- |
 | `src/config/donation.ts` | Payment channel(s), number, registered payer name, verified date, verified by | Fraud protection (doc 05, D-03) |
 | `src/config/facts.ts` | Registration (type, body, number, date, proof), award (name, organiser, date, proof), each with `verified: boolean` | Only verified facts render; changes reviewed in PRs |
@@ -100,25 +101,19 @@ or delete them, so there is never a second home page.
 
 ## 4. Roles
 
-Sanity's free plan offers fixed roles (Administrator, Editor, Viewer). [DECIDE D-04]:
-confirm role options on the plan at setup.
-
-| Person | Sanity role |
-| --- | --- |
-| Technical owner, developer | Administrator |
-| Content owner, backup | Editor |
-| Story approver (if not editing) | Viewer |
+All admins are equal (D-17): each can edit, publish and add or remove other admins. Keep
+the list short (technical owner, content owner, a backup) and review it quarterly. A story
+approver who does not edit needs no account.
 
 Approval is recorded in the story fields (`approvedBy`, `approvedOn`). Because these are
-filled in by the editor, the process rule is: the approver gives approval in writing
-(WhatsApp is fine) before the editor fills them in.
+filled in by the admin, the process rule is: the approver gives approval in writing
+(WhatsApp is fine) before the admin fills them in.
 
-## 5. Queries (GROQ, build time)
+## 5. What the build reads
 
-- Published stories for a language, newest first, with focus area and location expanded
-- Three latest stories for Home
-- Story by slug and language, plus the slug of its other-language version (via `translationGroup`)
-- Timeline events for a language, ordered by date
-- Counts of stories per region for "Where we work"
+Once per build, `/api/content` returns the **published** version of every item; saved-only
+work is never sent. The site then picks, per language: stories with consent and approver,
+newest first, with focus area and place; the three latest for Home; each story's other-language
+version (via `translationGroup`); timeline events by date; story counts per region.
 
-Drafts are never fetched in production builds.
+Saved-only work never reaches the website.Drafts are never fetched in production builds.

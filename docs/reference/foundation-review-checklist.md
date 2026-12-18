@@ -49,11 +49,11 @@ them). The question numbers refer to the foundation questionnaire.
 | 7 | **Volunteers and partners:** where volunteers can help, any minimum age, and what a partner company receives | Get Involved page | Q31, Q32 |
 | 8 | **Web address:** is `umbrellafoundation.or.tz` registered, and in the foundation's name? If not, the foundation registers it with a tzNIC-accredited registrar (needs organisation documents, takes a few days) | The real address of the site | Q38 |
 | 9 | **Privacy:** who reviews the privacy notice against Tanzania's Personal Data Protection Act | Privacy page | Q41 |
-| 10 | **Accounts in the foundation's name:** Cloudflare (hosting), Sanity (editing), and an email sender for the contact form. We set them up together | The foundation owns its site | D-06 |
+| 10 | **Accounts in the foundation's name:** Cloudflare (hosting and the admin page), and an email sender for the contact form. We set them up together | The foundation owns its site | D-06 |
 
 ## C. After approval / Baada ya kuidhinishwa
 
-1. Items from Part B are entered in Sanity or in `src/config/` (payment details).
+1. Items from Part B are entered in the admin page or in `src/config/` (payment details).
 2. `pnpm readiness` shows **Ready**.
 3. The production build (`STRICT_CONTENT=true`) passes and goes live on the real address.
 4. Two editors get a one-hour session with the editor guide (doc 09).

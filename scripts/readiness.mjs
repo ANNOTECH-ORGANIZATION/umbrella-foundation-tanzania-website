@@ -6,7 +6,7 @@
  *
  * It reads the same config the site is built from (facts, payment details, contacts) and the
  * seed content, and collects every [OPEN Qnn] marker in the code. Account setup (domain,
- * Resend, Turnstile, Sanity) is not visible from here: see docs/08 §2 and §3.
+ * Resend, Turnstile, the admin's database) is not visible from here: see docs/08 §2 and §3.
  * Questions are numbered as in docs/reference/foundation-questionnaire-answers.md.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -14,7 +14,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const SCAN = ["src", "functions", "studio/schemaTypes", "studio/structure", "studio/actions"];
+const SCAN = ["src", "functions"];
 const EXT = /\.(ts|mjs|astro)$/;
 
 /** `[OPEN Q2]`, `[OPEN Q26, Q29]` or `[Q31, Q32]` inside a comment → the question numbers. */
@@ -63,7 +63,7 @@ export async function collect() {
   const { donation, verificationProblems } = await import("../src/config/donation.ts");
   const { site } = await import("../src/config/site.ts");
   const { seedContent } = await import("../src/content-seed/seed.ts");
-  const { linkProblem } = await import("../studio/lib/links.ts");
+  const { linkProblem } = await import("../src/lib/links.ts");
   const markers = openMarkers();
   const src = (f) => readFileSync(join(ROOT, f), "utf8").split("\n");
   // The questions marked next to one item: from the first line matching `pattern` to `span`
@@ -128,7 +128,7 @@ export async function collect() {
       { title: "Facts on the trust strip", items: factItems },
       { title: "Contacts and names", items: contacts },
       {
-        title: "Seed content still marked placeholder (only matters if Sanity is not used for it)",
+        title: "Seed content still marked placeholder (only matters until the admin has published its own)",
         items: seed,
       },
     ],

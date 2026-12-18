@@ -1,5 +1,0 @@
-# Security fixes for the Sanity CLI's own dependencies (doc 06, `pnpm audit` in CI).
-# Same major versions as requested upstream; drop these once @sanity/cli updates them.
-overrides:
-  "js-yaml@3": "^3.15.2"
-  "smol-toml@1": "^1.9.0"

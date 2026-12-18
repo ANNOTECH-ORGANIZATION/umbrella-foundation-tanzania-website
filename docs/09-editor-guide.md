@@ -1,11 +1,11 @@
 # 09. Editor guide: publishing a story
 
 For the content owner. No developer needed. Takes about 15 minutes once the text and
-photos are ready. (This guide will get screenshots after the Studio is built.)
+photos are ready. Everything happens on the admin page, `/admin/` on the website (doc 12).
 
 ## Before you start: the checklist
 
-Do not open the Studio until all of these are "yes".
+Do not open the admin page until all of these are "yes".
 
 - [ ] The activity really happened, and you know the **date**, **place** (district), **what
       was done**, **who funded it** and **the result**.
@@ -16,64 +16,59 @@ Do not open the Studio until all of these are "yes".
 - [ ] No street address, no health details, no household income, no school grades.
 - [ ] Any money amount matches the foundation's records.
 - [ ] The **approver** has said yes in writing (WhatsApp is fine).
-- [ ] Photos: clear, respectful (no one shown in a humiliating way), under 5 MB each before upload.
+- [ ] Photos: clear, respectful (no one shown in a humiliating way), under 8 MB each (the page shrinks them for you).
 
 ## Steps
 
-1. Open the Studio at `https://<name>.sanity.studio` and log in (with 2FA).
-2. **Stories → Create new.** Choose the language: **Kiswahili** first.
-3. Fill in: title, date of the activity, focus area, place, short summary (one or two
-   sentences), what was done, who funded it, outcome.
-4. Add the main photo. Write the **alt text**: describe the photo for someone who can't see it.
-5. Optional: write the longer story in "Body"; add up to 6 more photos; paste the full
-   link to the TikTok or Instagram post. Open the post, tap **Share → Copy link** and paste
-   it. Studio refuses a link to just instagram.com or a profile, because that proves nothing.
+1. Open `https://<the website>/admin/` and log in with your email and password.
+2. **Stories → + New.** Choose the language: **Kiswahili** first.
+3. Fill in: title, date of the activity, focus area, place, summary (one or two sentences),
+   what was done, who funded it, outcome.
+4. Add the main photo and **describe it**: say what the photo shows for someone who cannot
+   see it.
+5. Optional: write the longer story in "The story" (an empty line between paragraphs);
+   add up to 6 more photos; paste the full link to the TikTok or Instagram post. Open the
+   post, tap **Share → Copy link** and paste it. A link to just instagram.com or a profile is
+   refused, because that proves nothing.
 6. Choose how people are named (first name is the default).
 7. Tick **"Written consent is on file"**. Fill in **Approved by** and **Approved on**.
-8. Open the **Ready to publish?** tab at the top of the story. It lists what is still
-   missing (✗) in plain words and shows the fact box as the website will show it. When it
-   says "Ready to publish", go back to **Edit**. The same tab tells you whether the other
-   language's version exists, is still a draft, or is published, with a button to open it.
-
-   ![The "Ready to publish?" tab for a draft story: missing facts, photo description, consent and approver are marked ✗ with what to do](screenshots/studio-ready-to-publish.png)
-
-9. Press **Publish**. The website updates in about 2 minutes.
+8. Press **Save** as often as you like; saved work is not on the website.
+9. The box at the top of the story lists what is still missing, in plain words. When it says
+   **Ready to publish ✓**, press **Save and publish**. The website updates in about 2 minutes.
 10. Check the story on the live site on your phone.
 
 ### Adding the English version
 
-1. Open the Swahili story. In the menu next to **Publish**, choose **Create English
-   version**. (If it already exists, the button opens it instead.)
-2. A new English draft opens, already linked to the Swahili one. The date, place, focus
+1. Open the Kiswahili story and press **Create the English version**. (If it already
+   exists, the page shows **Open the English version →** instead.)
+2. A new English story opens, already linked to the Kiswahili one. The date, place, focus
    area, photos and post link are filled in for you.
-3. Write the title, summary, fact box and body in English, yourself or with the
+3. Write the title, summary, fact box and story in English, yourself or with the
    translator. **Do not use machine translation for stories.**
-4. Write the **alt text and captions** for the photos in English.
+4. Write the **photo descriptions and captions** in English.
 5. Tick consent and fill in **Approved by** and **Approved on** again: every language
    version is approved on its own.
-6. Publish. The language toggle now links the two versions.
+6. **Save and publish**. The language toggle now links the two versions.
 
 The same button works for focus areas, timeline events, the page texts and site notices.
-The **SW** / **EN** label at the top of each document shows which language you are editing.
 
 ## Editing page texts (home, about, get involved, privacy)
 
-Open **Pages / Kurasa**, pick the page, then **Kiswahili** or **English**. There is exactly one
-of each: you edit it, you never create a new one. After publishing, **View on website** (in
-the menu next to Publish) opens the live page; stories have the same button.
+On the admin home, pick the page, then **Kiswahili** or **English**. There is exactly one
+of each: you edit it, you never create a new one. Press **Save and publish** when done.
 
 ## Warning visitors: the site notice
 
 Use this when someone pretends to be the foundation (a fake account, a fake M-Pesa number),
 or for short news such as an event date.
 
-1. In Studio, open **Site notice / Tangazo** → **Create**.
+1. On the admin home, open **Site notice** → **+ New**.
 2. Language: Kiswahili. Type: **Warning** for fraud, **Information** for news.
 3. Message, one or two sentences. Example: "Akaunti ya Instagram @… si yetu. Tunapokea
    michango kupitia namba ya M-Pesa iliyo kwenye tovuti hii pekee."
 4. "Show from": today. "Show until": leave empty for fraud warnings.
-5. Publish, then make the English one the same way.
-6. To remove it: open the notice, untick **Show on the website**, publish.
+5. **Save and publish**, then press **Create the English version** and do the same.
+6. To remove it: open the notice, untick **Show on the website**, **Save and publish**.
 
 The yellow bar appears on every page in about 2 minutes. A notice with a "Show from" date in
 the future, or a "Show until" date, starts or stops by itself: the site is rebuilt every night
@@ -99,10 +94,11 @@ New short links are added by the developer (`public/_redirects`).
 
 | Problem | What to do |
 | --- | --- |
-| "Publish" is greyed out | A required field is empty or consent isn't ticked. Red markers show which |
+| "Save and publish" says something is missing | The box at the top lists each missing item; fill it in and press it again |
+| You forgot your password | Ask another admin for a new one-time password (**Admins** page) |
 | Story doesn't appear after 5 minutes | Message the technical owner; the build log will say why |
-| A person asks to remove their story | Open it, press **Unpublish** within 48 hours, tell the person it's done |
-| You published a mistake | Fix it and publish again, or unpublish |
+| A person asks to remove their story | Open it, press **Take off the website** within 48 hours, tell the person it's done |
+| You published a mistake | Fix it and press **Save and publish** again, or **Take off the website** |
 
 ## What editors cannot change
 

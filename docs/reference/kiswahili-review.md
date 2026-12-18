@@ -9,7 +9,7 @@ si sahihi au si ya kawaida, andika toleo bora kwenye safu ya "Marekebisho". Fail
 **For the reviewer:** read each Kiswahili text. Tick it if it is right; otherwise write
 a better version under "Correction". The `.csv` file opens in Excel or Google Sheets.
 
-115 texts. Page texts and stories are edited in Sanity Studio and are not listed here.
+115 texts. Page texts and stories are edited in the admin page (/admin/) and are not listed here.
 
 ## Menu and buttons
 

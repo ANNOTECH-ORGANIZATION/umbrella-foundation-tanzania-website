@@ -4,13 +4,18 @@ import { readFileSync } from "node:fs";
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
 describe("Publishing rebuilds the site", () => {
-  it("the Sanity webhook filter (doc 08 §3a) covers every type the site reads", () => {
-    const filter = read("docs/08-deployment-and-operations.md").match(/Filter: `_type in \[([^\]]+)\]`/);
-    expect(filter).not.toBeNull();
-    const listed = new Set([...filter![1].matchAll(/"(\w+)"/g)].map((m) => m[1]));
-    const read_ = [...read("src/lib/content.ts").matchAll(/_type == "(\w+)"/g)].map((m) => m[1]);
-    expect(read_.length).toBeGreaterThan(5);
-    expect(read_.filter((t) => !listed.has(t))).toEqual([]);
+  it("every type the site reads can be edited and published in the admin", async () => {
+    const { TYPES } = await import("../functions/_lib/types");
+    const editable = new Set(TYPES.map((t) => t.type));
+    const src = read("src/lib/content.ts");
+    const read_ = [...src.matchAll(/of\("(\w+)"\)/g), ...src.matchAll(/fixed\(`(\w+)-/g)].map((m) => m[1]);
+    expect(new Set(read_).size).toBeGreaterThan(8);
+    expect(read_.filter((t) => !editable.has(t!))).toEqual([]);
+  });
+
+  it("Publish in the admin calls the deploy hook", () => {
+    expect(read("functions/admin/c/[type]/[id]/index.ts")).toMatch(/waitUntil\(rebuild\(env\)\)/);
+    expect(read("functions/_lib/content.ts")).toMatch(/fetch\(env\.DEPLOY_HOOK_URL, \{ method: "POST" \}\)/);
   });
 
   it("the nightly rebuild runs just after midnight in Tanzania (UTC+3)", () => {

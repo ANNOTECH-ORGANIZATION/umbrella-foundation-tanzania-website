@@ -1,7 +1,8 @@
 # Documentation: The Umbrella Foundation Tanzania website
 
-Status: **approved, 15 December 2026; kept up to date with the build.** Stack: **Astro +
-Sanity on Cloudflare Pages** (questionnaire question 36, option a). The site is built with
+Status: **approved, 15 December 2026; kept up to date with the build.** Stack: **Astro on
+Cloudflare Pages, with the foundation's own admin page** (questionnaire question 36, option a;
+the admin page replaced Sanity, D-17). The site is built with
 sample content; see the [project README](../README.md) for how to run it.
 
 ## Read in this order
@@ -11,7 +12,7 @@ sample content; see the [project README](../README.md) for how to run it.
 | 01 | [Project plan](01-project-plan.md) | What gets done, by whom, when; milestones and what blocks them | Everyone |
 | 02 | [Architecture](02-architecture.md) | How the system fits together and why | Developer, technical owner |
 | 03 | [Site map and pages](03-site-map-and-pages.md) | Every page, in both languages, and what is on it | Foundation, developer |
-| 04 | [Content model](04-content-model.md) | What editors fill in for stories, pages and settings in Sanity | Developer, content owner |
+| 04 | [Content model](04-content-model.md) | What editors fill in for stories, pages and settings in the admin page | Developer, content owner |
 | 05 | [Donations and forms](05-donations-and-forms.md) | How payment details are shown and protected; how the inquiry form works | Foundation lead, developer |
 | 06 | [Security and privacy](06-security-and-privacy.md) | Accounts, roles, 2FA, headers, personal data, consent | Technical owner, foundation lead |
 | 07 | [Performance, SEO and accessibility](07-performance-seo-accessibility.md) | Budgets and rules that keep the site fast on 3G and findable | Developer |

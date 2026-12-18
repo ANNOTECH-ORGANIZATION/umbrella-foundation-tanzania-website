@@ -40,6 +40,9 @@ for (const m of readdirSync("migrations")
 console.log(
   'Admin page: http://localhost:8788/admin/  (first time: pnpm admin:first you@example.org "Your Name" --local)',
 );
+// The local content endpoint answers this token. To build the site from the local admin:
+//   CONTENT_TOKEN=local-dev-content-token-0123456789 CONTENT_API_URL=http://localhost:8788/api/content pnpm build
+const LOCAL_TOKEN = "local-dev-content-token-0123456789";
 spawn(
   "pnpm",
   [
@@ -52,6 +55,8 @@ spawn(
     "DB=local-dev",
     "--r2",
     "MEDIA=local-media",
+    "--binding",
+    `CONTENT_TOKEN=${LOCAL_TOKEN}`,
     "--port",
     "8788",
   ],

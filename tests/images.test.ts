@@ -11,9 +11,11 @@ describe("story images", () => {
     expect(imgHeight({ url: "x", alt: "a" }, 480)).toBe(320);
   });
 
-  it("asks the Sanity CDN for a resized WebP", () => {
-    expect(imgUrl({ url: "https://cdn.sanity.io/images/p/d/abc.jpg", alt: "a" }, 480)).toBe(
-      "https://cdn.sanity.io/images/p/d/abc.jpg?w=480&fm=webp&q=70&fit=max",
-    );
+  it("uses the admin's 800 px copy for small displays and the full photo for large ones", () => {
+    const img = { url: "/media/img/2026-12/0b7e4c1a-1111-4a2b-9c3d-123456789abc.webp", alt: "a" };
+    expect(imgUrl(img, 480)).toBe("/media/img/2026-12/0b7e4c1a-1111-4a2b-9c3d-123456789abc-800.webp");
+    expect(imgUrl(img, 800)).toMatch(/-800\.webp$/);
+    expect(imgUrl(img, 1200)).toBe(img.url);
+    expect(imgUrl({ url: "/brand/logo.png", alt: "a" }, 480)).toBe("/brand/logo.png");
   });
 });

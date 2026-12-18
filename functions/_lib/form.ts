@@ -45,7 +45,11 @@ function imageInputs(name: string, img: Img | null, label: string, required: boo
               type="hidden"
               name="${name}__w"
               value="${str(img.width)}"
-            /><input type="hidden" name="${name}__h" value="${str(img.height)}" />
+            /><input type="hidden" name="${name}__h" value="${str(img.height)}" /><input
+              type="hidden"
+              name="${name}__b"
+              value="${str(img.bytes)}"
+            />
             <label class="confirm"
               ><input type="checkbox" name="${name}__remove" value="yes" /> Remove this photo / Ondoa
               picha</label
@@ -181,6 +185,7 @@ async function readImage(
         ...(caption ? { caption } : {}),
         width: stored.width,
         height: stored.height,
+        bytes: stored.bytes,
       };
     }
   }
@@ -189,7 +194,14 @@ async function readImage(
   if (!/^img\/\d{4}-\d{2}\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(key)) return null;
   const w = Number(fd.get(`${name}__w`)) || undefined;
   const h = Number(fd.get(`${name}__h`)) || undefined;
-  return { key, alt, ...(caption ? { caption } : {}), ...(w && h ? { width: w, height: h } : {}) };
+  const bytes = Number(fd.get(`${name}__b`)) || undefined;
+  return {
+    key,
+    alt,
+    ...(caption ? { caption } : {}),
+    ...(w && h ? { width: w, height: h } : {}),
+    ...(bytes ? { bytes } : {}),
+  };
 }
 
 /** Reads the posted form into a new version of the document. Upload problems go in `errors`. */

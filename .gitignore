@@ -6,7 +6,4 @@ dist/
 !.env.example
 .wrangler/
 .DS_Store
-studio/node_modules/
-studio/dist/
 .lighthouseci/
-studio/.sanity/

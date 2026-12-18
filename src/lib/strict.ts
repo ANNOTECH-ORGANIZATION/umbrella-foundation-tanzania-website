@@ -1,4 +1,4 @@
-import { linkProblem } from "../../studio/lib/links";
+import { linkProblem } from "./links";
 
 /**
  * Production content guard (R-CON-04, R-DON-02). When STRICT_CONTENT=true the build
@@ -16,7 +16,7 @@ export function assertPublishable(what: string, isPlaceholder: boolean | undefin
 
 /**
  * A proof or source link as the site shows it: only a link to one post or document
- * (studio/lib/links.ts). A vague link is left out; a production build stops on it instead.
+ * (src/lib/links.ts). A vague link is left out; a production build stops on it instead.
  */
 export function shownLink(what: string, url: string | null | undefined): string | null {
   if (!url) return null;

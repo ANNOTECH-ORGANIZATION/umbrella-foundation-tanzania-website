@@ -6,15 +6,15 @@
 | --- | --- |
 | Push to any branch / PR | GitHub Actions (`.github/workflows/ci.yml`): lint and format, type checks, unit tests, build, `verify-build`, browser QA (axe, links, language toggle, Donate link), Lighthouse budget. Cloudflare Pages builds a preview URL |
 | Merge to `main` | Cloudflare Pages builds and deploys production |
-| Editor publishes in Sanity | Sanity webhook calls the Cloudflare Pages deploy hook; production rebuilds |
-| Weekly (Monday) | `backup-content.yml` exports the Sanity dataset (§5) |
+| An admin publishes in `/admin/` | The admin calls the Cloudflare Pages deploy hook; production rebuilds and reads the published content (doc 12) |
+| Weekly (Monday) | `backup-content.yml` exports the admin database (§5) |
 | Monthly | Dependabot opens dependency update PRs |
 
 **Changes to `main` (D-16).** GitHub does not enforce branch protection on private repositories
 on the free plan, so `main` is protected by a working agreement instead:
 
 1. Nobody pushes to `main` directly. Every change goes through a pull request.
-2. A pull request is merged only when the `site` and `studio` checks pass and the project
+2. A pull request is merged only when the `site` check passes and the project
    sponsor has said to merge.
 3. No force pushes to `main`, and `main` is never deleted.
 4. One branch per piece of work, cut from the latest `main` and named `<who>/<topic>`
@@ -23,7 +23,7 @@ on the free plan, so `main` is protected by a working agreement instead:
 
 When the organisation moves to a paid plan (or at handover, D-06), turn this into a real
 rule: GitHub → Settings → Branches → Add rule, pattern `main`; require a pull request;
-require status checks `site` and `studio` and up-to-date branches; require conversation
+require status check `site` and up-to-date branches; require conversation
 resolution; block force pushes and deletion. Approvals: 0 with one developer, 1 once a
 second reviewer exists.
 
@@ -33,16 +33,18 @@ Set `STRICT_CONTENT=true` on the production environment only. Then:
 
 - Placeholder content still present fails the build (R-CON-04)
 - `donation.ts` not verified (no valid date, fewer than two different names, or a malformed number) fails the build (R-DON-02)
-- A story without consent or approver is never fetched: the Sanity query only asks for
-  consented, approved stories (defence in depth beyond Sanity validation, R-CON-05)
+- A story without consent or approver is never shown: Publish in the admin refuses it, and the
+  build skips any that slipped through (defence in depth, R-CON-05)
+- The admin cannot be reached at build time: the build fails and the live site stays as it was
 
 ## 2. Configuration
 
 | Variable | Used by | Secret | Set in |
 | --- | --- | --- | --- |
-| `PUBLIC_SANITY_PROJECT_ID` | Build | No | Cloudflare Pages, `.env` |
-| `PUBLIC_SANITY_DATASET` | Build | No | Cloudflare Pages per environment |
-| `SANITY_API_READ_TOKEN` | Build, only if drafts preview is enabled (D-07) | Yes | Cloudflare Pages (preview only) |
+| `CONTENT_TOKEN` | Build (reads published content) and Function (`/api/content` checks it) | Yes | Cloudflare Pages, Secret, Production and Preview (doc 12 §2) |
+| `CONTENT_API_URL` | Build, only when the content comes from another address than `PUBLIC_SITE_URL` | No | Cloudflare Pages |
+| Bindings `DB` (D1 `umbrella-admin`) and `MEDIA` (R2 `umbrella-media`) | Admin Functions | No | Cloudflare Pages → Settings → Bindings |
+| `DEPLOY_HOOK_URL` | Admin Function (Publish → rebuild) | Yes | Created in Cloudflare Pages (§3a), saved as a Pages Secret |
 | `PUBLIC_SITE_URL` | Build (canonical, sitemap) | No | Cloudflare Pages |
 | `STRICT_CONTENT` | Build guards | No | Cloudflare Pages, production: `true`; previews: `false` |
 | `PUBLIC_REVIEW_BUILD` | Build: review copy (§2a) | No | Cloudflare Pages, review copy only: `true`. Never with `STRICT_CONTENT=true` (the build stops) |
@@ -51,9 +53,8 @@ Set `STRICT_CONTENT=true` on the production environment only. Then:
 | `EMAIL_PROVIDER` | Function | No | Cloudflare Pages: `resend` on production, `log` on previews |
 | `RESEND_API_KEY` | Function | Yes | Cloudflare Pages (production) |
 | `INQUIRY_TO`, `INQUIRY_FROM` | Function | No | Cloudflare Pages |
-| Deploy hook URL | Sanity webhook | Yes | Created in Cloudflare Pages, pasted into Sanity (§3a) |
-| `SANITY_STUDIO_PROJECT_ID`, `SANITY_STUDIO_DATASET`, `SANITY_STUDIO_SITE_URL` | Studio build (`studio/`) | No | Sanity deploy environment / `studio/.env` |
-| `SANITY_PROJECT_ID` (variable), `SANITY_BACKUP_TOKEN` (secret) | Backup workflow | Token: yes | GitHub repository settings → Secrets and variables → Actions |
+| `CF_DEPLOY_HOOK_URL` | Nightly rebuild workflow | Yes | GitHub → Secrets and variables → Actions |
+| `CLOUDFLARE_ACCOUNT_ID` (variable), `CLOUDFLARE_BACKUP_TOKEN` (secret) | Backup workflow | Token: yes | GitHub repository settings → Secrets and variables → Actions |
 
 An `.env.example` in the repo lists all variables without values.
 
@@ -99,34 +100,18 @@ At launch, the production environment drops `PUBLIC_REVIEW_BUILD` and sets
    `RESEND_API_KEY`, `INQUIRY_TO`, `INQUIRY_FROM`, `TURNSTILE_SECRET_KEY` and `EMAIL_PROVIDER=resend`
    as Pages secrets/variables.
 
-## 3b. Starting content in a new Sanity project
+## 3b. Admin page and starting content
 
-Once the Sanity project exists (in the foundation's name), load the texts the site shows today
-so editors start from them instead of an empty Studio:
+Set up the admin page (D1 database, R2 bucket, bindings, `CONTENT_TOKEN`, the first admin)
+and load the texts the site shows today: doc 12 §2. Items still waiting on the foundation
+(stories, timeline, About, ...) arrive saved but not published.
 
-```bash
-pnpm sanity-seed > seed.ndjson
-cd studio && pnpm exec sanity dataset import ../seed.ndjson production --missing
-```
-
-- Focus areas, places, partners and the English home page are imported **published**.
-  Partners stay hidden on the site until "Written permission" is ticked.
-- Everything still waiting on the foundation (stories, timeline, the Kiswahili home page,
-  About, Get Involved, Privacy) is imported as a **draft**: an editor checks it, adds photos,
-  consent and approver, and presses Publish (doc 09).
-- `--missing` never overwrites a document that already exists, so running it twice is safe.
-- `tests/sanity-seed.test.ts` checks the import against the Studio schema.
-
-## 3a. Publish → rebuild (Sanity webhook)
+## 3a. Publish → rebuild (deploy hook)
 
 1. Cloudflare Pages → the project → Settings → Builds → **Deploy hooks** → add hook
-   "Sanity publish", branch `main`. Copy the URL (treat it as a secret).
-2. sanity.io/manage → the project → API → **Webhooks** → Create:
-   - URL: the deploy hook URL; Dataset: `production`; HTTP method: `POST`
-   - Trigger on: Create, Update, Delete
-   - Filter: `_type in ["story","homePage","aboutPage","getInvolvedPage","legalPage","timelineEvent","focusArea","location","teamMember","partner","siteNotice"]`
-     (a test checks that every type the site reads is in this list)
-   - Drafts: **off** (only published changes rebuild the site)
+   "Admin publish", branch `main`. Copy the URL (treat it as a secret).
+2. Settings → Variables and Secrets → add `DEPLOY_HOOK_URL` with that URL, type **Secret**
+   (doc 12 §2 step 5). Publish and "Take off the website" in the admin call it.
 3. Test: publish a small change, watch Cloudflare Pages → Deployments; the site updates in
    about 2 minutes.
 4. Nightly rebuild: in GitHub → Settings → Secrets and variables → Actions, add the same
@@ -148,37 +133,39 @@ Security → WAF → Rate limiting rules → create one rule:
 
 ## 3c. Content backup
 
-1. In Sanity → API → Tokens, create a robot token with the **Viewer** role, named
-   "GitHub backup".
+1. Cloudflare dashboard → My Profile → API Tokens → Create token → custom: permission
+   **Account → D1 → Read**, this account only. Name it "GitHub backup".
 2. In GitHub → repository Settings → Secrets and variables → Actions: add secret
-   `SANITY_BACKUP_TOKEN` (the token) and variable `SANITY_PROJECT_ID`.
+   `CLOUDFLARE_BACKUP_TOKEN` (the token) and variable `CLOUDFLARE_ACCOUNT_ID`.
 3. Actions → "Backup content" → Run workflow. Check that the run has an artifact named
-   `sanity-production-<date>.tar.gz` (R-OPS-05).
+   `umbrella-admin-<date>.sql.gz` (R-OPS-05).
 
-Restore: `cd studio && pnpm exec sanity dataset import <file>.tar.gz production --replace`
-(to a new dataset first if in doubt).
+Restore: unzip it, then run it in the D1 console of a **new** database (or
+`pnpm exec wrangler d1 execute <database> --remote --file <file>.sql`), check it, and point
+the `DB` binding at it.
 
 ## 4. Runbook
 
 | Situation | Action |
 | --- | --- |
 | Site down | Check Cloudflare status page; Pages serves the last good deploy, so true downtime is rare |
-| Bad content published | Editor unpublishes in Sanity; site rebuilds in about 2 minutes |
+| Bad content published | An admin opens it → **Take off the website**; site rebuilds in about 2 minutes |
 | Bad code deploy | Cloudflare Pages → Deployments → "Rollback" to previous deploy; then fix in a PR |
 | Build failing after publish | Check Cloudflare Pages build log; usually a validation guard (missing consent/approver) |
 | Spam getting through | Raise Turnstile mode, tighten rate limit rule |
 | Form emails not arriving | Check the Resend dashboard (domain verified, delivery log) and the Function logs; meanwhile the form shows the WhatsApp fallback |
-| Someone reports a fake account or number | Post a warning on official accounts; publish a **Site notice** in Sanity in both languages (doc 09); report the account to the platform |
+| Someone reports a fake account or number | Post a warning on official accounts; publish a **Site notice** in the admin in both languages (doc 09); report the account to the platform |
 | Payment details must change | Follow the procedure in doc 05 §1 exactly |
 | Story removal request | Unpublish within 48 hours; confirm to the person |
-| Staff member leaves | Remove their Sanity/Cloudflare access the same day; rotate shared passwords |
+| Staff member leaves | Remove them on the admin **Admins** page and their Cloudflare access the same day; rotate shared passwords |
 
 ## 5. Backups
 
 - Code: GitHub (plus local clones)
-- Content: weekly `sanity dataset export` by `.github/workflows/backup-content.yml`
-  (Mondays), stored as a workflow artifact for 90 days. Setup in §3c [DECIDE D-11: longer-term storage]
-- Images: included in the dataset export
+- Content: weekly `wrangler d1 export` of the admin database by
+  `.github/workflows/backup-content.yml` (Mondays), stored as a workflow artifact for 90 days.
+  Setup in §3c [DECIDE D-11: longer-term storage]
+- Images: in R2, not in the export; the foundation keeps the originals
 - Config and payment details: in git history
 
 ## 6. Maintenance calendar
@@ -197,7 +184,7 @@ Restore: `cd studio && pnpm exec sanity dataset import <file>.tar.gz production 
 | Item | Cost |
 | --- | --- |
 | Cloudflare Pages, Turnstile, Web Analytics; Resend (3,000 emails/month) | Free plans |
-| Sanity | Free plan (check limits against usage yearly) |
+| Cloudflare D1 and R2 (admin database, photos) | Free plans (5 GB database, 10 GB photos; check yearly) |
 | GitHub | Existing organization |
 | Domain `.or.tz` | Yearly fee [OPEN Q39: get registrar quote] |
 | People | Content owner's time (about 2 hours per story); technical owner about 2 hours per month |

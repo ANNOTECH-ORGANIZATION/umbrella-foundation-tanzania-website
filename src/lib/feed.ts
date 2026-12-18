@@ -20,7 +20,15 @@ export async function storyFeed(lang: Lang, siteUrl: URL) {
       categories: [s.focusArea.title, s.place.region],
       ...(s.mainImage
         ? {
-            enclosure: { url: imgUrl(s.mainImage, 1200), type: "image/webp", length: 0 },
+            enclosure: {
+              url: new URL(imgUrl(s.mainImage, 1200), siteUrl).toString(),
+              type: s.mainImage.url.endsWith(".png")
+                ? "image/png"
+                : s.mainImage.url.endsWith(".jpg")
+                  ? "image/jpeg"
+                  : "image/webp",
+              length: 0,
+            },
           }
         : {}),
     })),

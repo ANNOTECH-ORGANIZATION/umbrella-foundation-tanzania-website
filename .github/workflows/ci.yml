@@ -36,18 +36,6 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: Browser QA (accessibility, links, language toggle, donate link)
         run: pnpm qa
-      - name: Admin page (browser tests in the local Cloudflare runtime)
-        env:
-          WRANGLER_SEND_METRICS: "false"
-        run: |
-          for m in migrations/*.sql; do pnpm exec wrangler d1 execute umbrella-admin -c wrangler.dev.toml --local --file "$m"; done
-          pnpm -s admin:seed --local
-          otp() { pnpm -s admin:first "$1" "CI Admin" --local | sed -n 's/^One-time password for [^:]*: //p'; }
-          ACCOUNTS_OTP=$(otp accounts@example.org); CONTENT_OTP=$(otp content@example.org)
-          pnpm exec wrangler pages dev dist --d1 DB=local-dev --r2 MEDIA=local-media --port 8788 > wrangler-dev.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8788/admin/login/ && break; sleep 1; done
-          ADMIN_EMAIL=accounts@example.org ADMIN_OTP=$ACCOUNTS_OTP node scripts/admin-e2e.mjs || { tail -50 wrangler-dev.log; exit 1; }
-          ADMIN_EMAIL=content@example.org ADMIN_OTP=$CONTENT_OTP node scripts/admin-content-e2e.mjs || { tail -50 wrangler-dev.log; exit 1; }
       - name: Lighthouse budget (mobile, throttled 3G)
         run: pnpm lhci
       - if: always()
@@ -57,18 +45,18 @@ jobs:
           path: .lighthouseci/reports
           if-no-files-found: ignore
           retention-days: 14
-  studio:
-    runs-on: ubuntu-latest
-    defaults: { run: { working-directory: studio } }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-        with: { package_json_file: studio/package.json }
-      - uses: actions/setup-node@v7
-        with: { node-version-file: .nvmrc, cache: pnpm, cache-dependency-path: studio/pnpm-lock.yaml }
-      - run: pnpm install --frozen-lockfile
-      - name: Security advisories (fails on high or critical)
-        run: pnpm audit --prod --audit-level high
-      - run: pnpm typecheck
-      - name: Build the Studio
-        run: pnpm build
+      - name: Admin page (browser tests in the local Cloudflare runtime)
+        env:
+          WRANGLER_SEND_METRICS: "false"
+          CONTENT_TOKEN: local-ci-content-token-0123456789abcdef
+        run: |
+          for m in migrations/*.sql; do pnpm exec wrangler d1 execute umbrella-admin -c wrangler.dev.toml --local --file "$m"; done
+          pnpm -s admin:seed --local
+          otp() { pnpm -s admin:first "$1" "CI Admin" --local | sed -n 's/^One-time password for [^:]*: //p'; }
+          ACCOUNTS_OTP=$(otp accounts@example.org); CONTENT_OTP=$(otp content@example.org); SITE_OTP=$(otp site@example.org)
+          pnpm exec wrangler pages dev dist --d1 DB=local-dev --r2 MEDIA=local-media --binding CONTENT_TOKEN=$CONTENT_TOKEN --port 8788 > wrangler-dev.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8788/admin/login/ && break; sleep 1; done
+          ADMIN_EMAIL=accounts@example.org ADMIN_OTP=$ACCOUNTS_OTP node scripts/admin-e2e.mjs || { tail -50 wrangler-dev.log; exit 1; }
+          ADMIN_EMAIL=content@example.org ADMIN_OTP=$CONTENT_OTP node scripts/admin-content-e2e.mjs || { tail -50 wrangler-dev.log; exit 1; }
+          # last: it rebuilds dist from the admin, as a real deploy does
+          ADMIN_EMAIL=site@example.org ADMIN_OTP=$SITE_OTP node scripts/admin-site-e2e.mjs || { tail -50 wrangler-dev.log; exit 1; }

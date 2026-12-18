@@ -1,5 +1,5 @@
 /**
- * Seed content used when no Sanity project is configured (local development and
+ * Seed content used when the build has no admin content (CONTENT_TOKEN unset: local development and
  * previews). Taken from the foundation's questionnaire answers (December 2026),
  * docs/reference/foundation-questionnaire-answers.md.
  *
