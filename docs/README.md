@@ -19,6 +19,7 @@ sample content; see the [project README](../README.md) for how to run it.
 | 09 | [Editor guide](09-editor-guide.md) | How to publish a story without a developer | Content owner |
 | 10 | [Testing and acceptance](10-testing-and-acceptance.md) | How we prove each requirement before launch | Everyone |
 | 11 | [Decisions and risks](11-decisions-and-risks.md) | Decision log, open questions, risk register | Everyone |
+| 12 | [Admin page](12-admin.md) | Logging in at `/admin/`, admin accounts, setup and security | Admins, technical owner |
 
 ## Reference material (inputs, not maintained)
 

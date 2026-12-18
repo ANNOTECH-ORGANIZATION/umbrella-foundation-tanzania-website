@@ -1,0 +1,9 @@
+# Local development of the admin only (pnpm admin:dev). Not read by Cloudflare Pages:
+# production bindings are set in the dashboard (docs/12-admin.md).
+name = "umbrella-foundation-dev"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "umbrella-admin"
+database_id = "local-dev"
