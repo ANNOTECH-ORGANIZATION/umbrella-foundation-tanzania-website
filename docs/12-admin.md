@@ -1,13 +1,13 @@
 # 12. Admin page (`/admin/`)
 
 The foundation's own admin page, on the website itself at `/admin/`. Admins log in with
-email and password. It replaces Sanity Studio, step by step:
+email and password. It replaced Sanity Studio (D-17), in three steps:
 
 | Step | What | Status |
 | --- | --- | --- |
 | 1 | Login, one-time passwords, admin accounts, activity list | Built |
 | 2 | Editing content: stories with photos, page texts, timeline, notice, partners, team; Publish | Built |
-| 3 | The website reads its content from the admin; Sanity is removed | Next. Until then, Publish is recorded in the admin but the public pages still show the current texts |
+| 3 | The website reads its content from the admin; Sanity is removed | Built |
 
 ## 1. How it works
 
@@ -50,7 +50,17 @@ email and password. It replaces Sanity Studio, step by step:
    and run it. Keep the password for the next step; it is shown only once.
 8. Open `https://<your site>/admin/`, log in with your email and the one-time password, and
    choose your own password.
-9. Add the other admins on the **Admins** page.
+9. Connect the website to the admin, so the build reads what admins publish. Make a long
+   random value (at least 32 characters), for example:
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+   ```
+   In **Settings → Variables and Secrets** add `CONTENT_TOKEN` with that value, type
+   **Secret**, for Production and Preview. Check that `PUBLIC_SITE_URL` is the site's own
+   address (the build reads `PUBLIC_SITE_URL/api/content`; a review copy whose address differs
+   sets `CONTENT_API_URL` to its own `https://.../api/content`). Retry the deployment. The
+   token is never typed anywhere else; it is not an admin password.
+10. Add the other admins on the **Admins** page.
 
 ## 3. Everyday use
 
@@ -74,7 +84,7 @@ email and password. It replaces Sanity Studio, step by step:
 line with `## ` for a heading, and put `_underscores_` around words for italics.
 
 **Photos**: JPEG, PNG or WebP, up to 8 MB. The browser shrinks them before uploading (at most
-1600 px wide, plus a small copy), so uploads are quick on a phone. Every photo needs a short
+1200 px wide, plus a small copy), so uploads are quick on a phone. Every photo needs a short
 description for people who cannot see it.
 
 ## 4. How it is protected
@@ -113,10 +123,30 @@ pnpm admin:dev
 Then open `http://localhost:8788/admin/`. The local database and photos live in `.wrangler/`
 (not committed; delete that folder to start again).
 
-Two browser tests run on every pull request:
+Three browser tests run on every pull request:
 
 - `scripts/admin-e2e.mjs`: login, the one-time password, lockout, adding and removing an
   admin, CSRF, headers and accessibility.
 - `scripts/admin-content-e2e.mjs`: the publish checks, uploading a photo (shrunk to WebP),
   publishing, the other-language version, taking off and deleting, typed HTML shown as text,
   CSRF and accessibility.
+- `scripts/admin-site-e2e.mjs`: the content endpoint refuses a missing or wrong token; a
+  published text appears on the built website, a saved-only text never does; a notice shows
+  in its own language only; the built site passes `pnpm verify`.
+
+## 6. How the website gets its content
+
+At build time (on Publish, every night, and on each code change) the site calls
+`/api/content` on itself with `CONTENT_TOKEN` and gets the **published** version of every
+item; work that is only saved is never sent. Photos are served from `/media/...` on the same
+site. A fixed page (Home, About, Get Involved, Privacy) that nobody has published yet keeps
+the agreed draft text. If the admin cannot be reached, a production build (`STRICT_CONTENT`)
+fails and the live site stays as it was; a preview build warns and uses the sample content.
+
+## 7. Backup
+
+`.github/workflows/backup-content.yml` exports the D1 database every Monday as a GitHub
+Actions artifact kept 90 days. It needs the repository variable `CLOUDFLARE_ACCOUNT_ID` and
+the secret `CLOUDFLARE_BACKUP_TOKEN` (a Cloudflare API token with only **D1 → Read**). The
+export holds password hashes, so only people with access to this private repository can
+download it. Photos in R2 are not in the export; keep the originals the foundation took.

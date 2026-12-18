@@ -4,7 +4,7 @@
  *
  *   pnpm sw-review    writes docs/reference/kiswahili-review.md and .csv
  *
- * Page texts and stories are edited in Sanity Studio and are not in this sheet.
+ * Page texts and stories are edited in the admin page (/admin/, doc 12) and are not in this sheet.
  * tests/sw-review.test.ts fails when the sheet is out of date with src/i18n.
  */
 import { writeFileSync } from "node:fs";
@@ -57,7 +57,7 @@ export function markdown(list) {
     "**For the reviewer:** read each Kiswahili text. Tick it if it is right; otherwise write",
     'a better version under "Correction". The `.csv` file opens in Excel or Google Sheets.',
     "",
-    `${list.length} texts. Page texts and stories are edited in Sanity Studio and are not listed here.`,
+    `${list.length} texts. Page texts and stories are edited in the admin page (/admin/) and are not listed here.`,
     "",
   ];
   let n = 0;

@@ -2,7 +2,7 @@
  * Content types in the admin. One definition per type drives its form, how a posted form is
  * read, and the checks before Publish. Documents are flat JSON stored in D1 (`content` table).
  */
-import { linkProblem } from "../../studio/lib/links";
+import { linkProblem } from "../../src/lib/links";
 
 export type Lang = "sw" | "en";
 export const LANGS: Lang[] = ["sw", "en"];
@@ -13,6 +13,8 @@ export interface Img {
   caption?: string;
   width?: number;
   height?: number;
+  /** Size of the stored photo; Publish refuses one over MAX_PHOTO_BYTES. */
+  bytes?: number;
 }
 
 export type Doc = Record<string, unknown> & { language?: Lang; translationGroup?: string };
@@ -88,6 +90,12 @@ const language: Field = {
 /** Today in Tanzania (UTC+3), as YYYY-MM-DD. */
 export const todayTZ = (now = new Date()) =>
   new Date(now.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
+
+/** A photo the browser has shrunk is well under this; only an original uploaded without JavaScript can be over. */
+export const MAX_PHOTO_BYTES = 600 * 1024;
+const tooBig = (i: Img | null | undefined) => !!i?.bytes && i.bytes > MAX_PHOTO_BYTES;
+const BIG =
+  "is too large for phones: choose it again in an up-to-date browser, which makes it smaller automatically.";
 
 const filled = (v: unknown) => typeof v === "string" && v.trim().length > 0;
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -389,6 +397,9 @@ export function publishProblems(def: TypeDef, d: Doc, today = todayTZ()): string
       out.push(`${name}: the date is in the future; use the day it happened.`);
     if (f.kind === "image" && str((v as Img).alt).trim().length < 5)
       out.push(`${name}: describe the photo for someone who cannot see it (alt text).`);
+    if (f.kind === "image" && tooBig(v as Img)) out.push(`${name} ${BIG}`);
+    if (f.kind === "gallery" && ((v as Img[] | undefined) ?? []).some(tooBig))
+      out.push(`${name}: a photo ${BIG}`);
     if (f.kind === "url") {
       if (!/^https:\/\/[^\s]+$/.test(str(v))) out.push(`${name}: must be a full link starting with https://`);
       else if (["sourcePostUrl", "proofUrl"].includes(f.name)) {

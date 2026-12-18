@@ -1,117 +1,222 @@
 /**
- * Single entry point for page content. Reads from Sanity when PUBLIC_SANITY_PROJECT_ID
- * is set, otherwise from the local seed (src/content-seed). Pages never talk to Sanity
- * directly, so the source can change without touching templates.
+ * Single entry point for page content. Reads what admins published in /admin/ (docs/12)
+ * when CONTENT_TOKEN is set, otherwise the local seed (src/content-seed). Pages never talk
+ * to the admin directly, so the source can change without touching templates.
  */
-import { createClient } from "@sanity/client";
-import { toHTML } from "@portabletext/to-html";
 import type { Lang } from "../config/site";
-import type { SiteContent, Story, Img } from "./types";
+import type { SiteContent, Story, Img, FocusArea, Place } from "./types";
 import { seedContent } from "../content-seed/seed";
 import { langs } from "../i18n";
 import { strict } from "./strict";
+import { richToHtml } from "./richtext";
 
-const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID as string | undefined;
-const dataset = (import.meta.env.PUBLIC_SANITY_DATASET as string | undefined) || "production";
+const env = (k: string) => (import.meta.env[k] as string | undefined) ?? process.env[k];
+const token = env("CONTENT_TOKEN");
+const siteUrl = env("PUBLIC_SITE_URL") || "https://umbrellafoundation.or.tz";
+const apiUrl = env("CONTENT_API_URL") || new URL("/api/content", siteUrl).toString();
 
-export const contentSource: "sanity" | "seed" = projectId ? "sanity" : "seed";
+export const contentSource: "admin" | "seed" = token ? "admin" : "seed";
 
-const client = projectId
-  ? createClient({ projectId, dataset, apiVersion: "2026-12-01", useCdn: false, perspective: "published" })
-  : null;
+// ---------- Published content from the admin (functions/api/content.ts) ----------
 
-// ---------- Sanity queries (published documents only) ----------
+/* eslint-disable @typescript-eslint/no-explicit-any -- raw admin documents (functions/_lib/types.ts) */
+type Item = { id: string; type: string; data: Record<string, any> };
 
-const imgProj = `{ "url": asset->url, alt, caption, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height }`;
-const focusProj = `{ "lang": language, "key": translationGroup, "slug": slug.current, title, description, order }`;
+let items: Promise<Item[] | null> | null = null;
 
-const Q = {
-  focusAreas: `*[_type == "focusArea" && language == $lang] | order(order asc) ${focusProj}`,
-  stories: `*[_type == "story" && consentConfirmed == true && defined(approvedBy)] | order(date desc) {
-    "lang": language, translationGroup, title, "slug": slug.current, date,
-    "focusArea": focusArea-> ${focusProj},
-    "place": location-> { "slug": slug.current, region, district },
-    summary, whatWasDone, fundedBy, outcome, body,
-    "mainImage": mainImage ${imgProj}, "gallery": gallery[] ${imgProj}, sourcePostUrl, consentConfirmed, approvedBy, approvedOn }`,
-  timeline: `*[_type == "timelineEvent" && language == $lang] | order(date asc) { "lang": language, date, datePrecision, title, description, proofUrl }`,
-  home: `*[_type == "homePage" && language == $lang][0] { mission, "heroImage": heroImage ${imgProj} }`,
-  about: `*[_type == "aboutPage" && language == $lang][0] { origin, founderBio, "founderImage": founderImage ${imgProj}, mission, vision }`,
-  involved: `*[_type == "getInvolvedPage" && language == $lang][0] { donateIntro, volunteerText, partnerText, partnerBenefits }`,
-  privacy: `*[_type == "legalPage" && language == $lang && key == "privacy"][0] { title, body, lastReviewed }`,
-  partners: `*[_type == "partner" && permissionConfirmed == true] | order(name asc) { name, url, "logo": logo ${imgProj}, permissionConfirmed }`,
-  notice: `*[_type == "siteNotice" && language == $lang && active == true] | order(from desc)[0] { level, message, from, until, linkUrl, linkText }`,
-  team: `*[_type == "teamMember" && consentToPublish == true] | order(order asc) { name, "role": role[$lang], "bio": bio[$lang], "photo": photo ${imgProj}, consentToPublish }`,
-};
+/** All published items, fetched once per build. null = fall back to the seed (preview builds only). */
+function adminItems(): Promise<Item[] | null> {
+  items ??= (async () => {
+    try {
+      const res = await fetch(apiUrl, {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const body = (await res.json()) as { items: Item[] };
+      return body.items;
+    } catch (e) {
+      const msg = `[content] could not read published content from ${apiUrl}: ${(e as Error).message}`;
+      // The production build must never silently fall back to placeholder texts.
+      if (strict) throw new Error(msg, { cause: e });
+      console.warn(`${msg}. Using the seed content instead.`);
+      return null;
+    }
+  })();
+  return items;
+}
 
-async function fromSanity(lang: Lang): Promise<SiteContent> {
-  const c = client!;
-  const params = { lang };
-  const [focusAreas, rawStories, timeline, home, about, involved, privacy, partners, team, notice] =
-    await Promise.all([
-      c.fetch(Q.focusAreas, params),
-      c.fetch(Q.stories),
-      c.fetch(Q.timeline, params),
-      c.fetch(Q.home, params),
-      c.fetch(Q.about, params),
-      c.fetch(Q.involved, params),
-      c.fetch(Q.privacy, params),
-      c.fetch(Q.partners),
-      c.fetch(Q.team, params),
-      c.fetch(Q.notice, params),
-    ]);
-  /* eslint-disable @typescript-eslint/no-explicit-any -- raw Sanity documents, shaped by the GROQ queries above */
-  const stories: Story[] = rawStories.map((s: any) => ({
-    ...s,
-    bodyHtml: s.body ? toHTML(s.body) : "",
-    mainImage: s.mainImage?.url ? s.mainImage : null,
-    gallery: (s.gallery ?? []).filter((g: any) => g?.url),
-  }));
-  const img = (i: any): Img | null => (i?.url ? i : null);
+const img = (i: any): Img | null =>
+  i?.key
+    ? {
+        url: `/media/${i.key}`,
+        alt: i.alt ?? "",
+        ...(i.caption ? { caption: i.caption } : {}),
+        ...(i.width && i.height ? { width: i.width, height: i.height } : {}),
+      }
+    : null;
+
+const placeSlug = (region: string, district?: string) =>
+  [region, district]
+    .filter(Boolean)
+    .join(" ")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+export function fromItems(all: Item[], lang: Lang, seed: SiteContent): SiteContent {
+  const of = (type: string): Record<string, any>[] =>
+    all.filter((i) => i.type === type).map((i) => ({ ...i.data, _id: i.id }));
+  const focus = (l: string): FocusArea[] =>
+    of("focusArea")
+      .filter((f) => f.language === l)
+      .map((f) => ({
+        lang: f.language,
+        key: f.translationGroup,
+        slug: f.slug,
+        title: f.title,
+        description: f.description ?? "",
+        order: Number(f.order ?? 0),
+      }))
+      .sort((a, b) => a.order - b.order);
+  const places = new Map<string, Place>(
+    of("location").map((l) => [
+      l._id,
+      {
+        slug: placeSlug(l.region, l.district),
+        region: l.region,
+        ...(l.district ? { district: l.district } : {}),
+      },
+    ]),
+  );
+  const fixed = (id: string) => all.find((i) => i.id === id)?.data;
+
+  const stories: Story[] = of("story")
+    .filter((s) => s.consentConfirmed === true && s.approvedBy)
+    .map((s) => {
+      const fa =
+        focus(s.language).find((f) => f.key === s.focusArea) ??
+        focus(s.language === "sw" ? "en" : "sw").find((f) => f.key === s.focusArea);
+      const place = places.get(s.location);
+      if (!fa || !place)
+        throw new Error(`[content] story "${s.title}": its focus area or place is not published`);
+      return {
+        lang: s.language,
+        translationGroup: s.translationGroup,
+        title: s.title,
+        slug: s.slug,
+        date: s.date,
+        focusArea: fa,
+        place,
+        summary: s.summary,
+        whatWasDone: s.whatWasDone,
+        fundedBy: s.fundedBy,
+        outcome: s.outcome,
+        bodyHtml: richToHtml(s.body),
+        mainImage: img(s.mainImage),
+        gallery: ((s.gallery ?? []) as any[]).map(img).filter((g): g is Img => !!g),
+        sourcePostUrl: s.sourcePostUrl || null,
+        consentConfirmed: true,
+        approvedBy: s.approvedBy,
+        approvedOn: s.approvedOn ?? "",
+      };
+    })
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  const home = fixed(`homePage-${lang}`);
+  const about = fixed(`aboutPage-${lang}`);
+  const involved = fixed(`getInvolvedPage-${lang}`);
+  const privacy = fixed(`legalPage-privacy-${lang}`);
+  const today = new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
+  const notice = of("siteNotice")
+    .filter(
+      (n) => n.language === lang && n.active === true && n.from <= today && (!n.until || n.until >= today),
+    )
+    .sort((a, b) => String(b.from).localeCompare(String(a.from)))[0];
+
   return {
-    focusAreas,
+    focusAreas: focus(lang),
     stories,
-    timeline: timeline.map((e: any) => ({ ...e, proofUrl: e.proofUrl ?? null })),
-    /* eslint-enable @typescript-eslint/no-explicit-any */
-    home: { mission: home?.mission ?? "", heroImage: img(home?.heroImage) },
-    about: {
-      originHtml: about?.origin ? toHTML(about.origin) : "",
-      founderBio: about?.founderBio ?? "",
-      founderImage: img(about?.founderImage),
-      mission: about?.mission ?? "",
-      vision: about?.vision ?? "",
-    },
-    involved: {
-      donateIntro: involved?.donateIntro ?? "",
-      volunteerText: involved?.volunteerText ?? "",
-      partnerText: involved?.partnerText ?? "",
-      partnerBenefits: involved?.partnerBenefits ?? [],
-    },
-    privacy: {
-      title: privacy?.title ?? "",
-      bodyHtml: privacy?.body ? toHTML(privacy.body) : "",
-      lastReviewed: privacy?.lastReviewed ?? null,
-    },
-    partners,
-    team,
+    timeline: of("timelineEvent")
+      .filter((e) => e.language === lang)
+      .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+      .map((e) => ({
+        lang,
+        date: e.date,
+        datePrecision: e.datePrecision || "day",
+        title: e.title,
+        description: e.description ?? "",
+        proofUrl: e.proofUrl || null,
+      })),
+    // A fixed page nobody has published yet keeps the agreed draft text (seed) so the site
+    // never shows an empty page; strict builds still refuse any draft placeholder left in it.
+    home: home ? { mission: home.mission ?? "", heroImage: img(home.heroImage) } : seed.home,
+    about: about
+      ? {
+          originHtml: richToHtml(about.origin),
+          founderBio: about.founderBio ?? "",
+          founderImage: img(about.founderImage),
+          mission: about.mission ?? "",
+          vision: about.vision ?? "",
+        }
+      : seed.about,
+    involved: involved
+      ? {
+          donateIntro: involved.donateIntro ?? "",
+          volunteerText: involved.volunteerText ?? "",
+          partnerText: involved.partnerText ?? "",
+          partnerBenefits: involved.partnerBenefits ?? [],
+        }
+      : seed.involved,
+    privacy: privacy
+      ? {
+          title: privacy.title ?? "",
+          bodyHtml: richToHtml(privacy.body),
+          lastReviewed: privacy.lastReviewed || null,
+        }
+      : seed.privacy,
+    partners: of("partner")
+      .filter((p) => p.permissionConfirmed === true)
+      .sort((a, b) => String(a.name).localeCompare(String(b.name)))
+      .map((p) => ({ name: p.name, url: p.url || null, logo: img(p.logo), permissionConfirmed: true })),
+    team: of("teamMember")
+      .filter((m) => m.consentToPublish === true)
+      .sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0))
+      .map((m) => ({
+        name: m.name,
+        role: m[`role_${lang}`] ?? "",
+        bio: m[`bio_${lang}`] ?? "",
+        photo: img(m.photo),
+        consentToPublish: true,
+      })),
     notice: notice?.message
       ? {
           level: notice.level === "info" ? "info" : "warning",
           message: notice.message,
           from: notice.from,
-          until: notice.until ?? null,
-          linkUrl: notice.linkUrl ?? null,
-          linkText: notice.linkText ?? null,
+          until: notice.until || null,
+          linkUrl: notice.linkUrl || null,
+          linkText: notice.linkText || null,
         }
       : null,
   };
 }
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 // ---------- Public API (memoised per build) ----------
 
 const cache = new Map<Lang, Promise<SiteContent>>();
 
 export function getContent(lang: Lang): Promise<SiteContent> {
-  if (!cache.has(lang)) cache.set(lang, client ? fromSanity(lang) : Promise.resolve(seedContent(lang)));
+  if (!cache.has(lang))
+    cache.set(
+      lang,
+      token
+        ? adminItems().then((all) => (all ? fromItems(all, lang, seedContent(lang)) : seedContent(lang)))
+        : Promise.resolve(seedContent(lang)),
+    );
   return cache.get(lang)!;
 }
 
@@ -196,8 +301,11 @@ export async function getTranslation(story: Story): Promise<Story | undefined> {
 export const imgHeight = (img: Img, width: number) =>
   img.width && img.height ? Math.round((width * img.height) / img.width) : Math.round((width * 2) / 3);
 
-/** Sanity image CDN: resize and convert to WebP (budget: 200 KB per image). */
+/**
+ * Photo address for a display width. Admin photos are stored twice (doc 12): at most 1600 px
+ * wide and an 800 px copy; small displays get the copy (budget: 200 KB per image).
+ */
 export function imgUrl(img: Img, width: number): string {
-  if (!img.url.includes("cdn.sanity.io")) return img.url;
-  return `${img.url}?w=${width}&fm=webp&q=70&fit=max`;
+  if (!img.url.startsWith("/media/") || width > 800) return img.url;
+  return img.url.replace(/\.(jpg|png|webp)$/, "-800.$1");
 }

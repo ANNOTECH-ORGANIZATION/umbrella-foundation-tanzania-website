@@ -4,12 +4,12 @@
 
 | ID | Decision | Status | Reason |
 | --- | --- | --- | --- |
-| D-01 | Static site: Astro + Sanity + Cloudflare Pages | **Decided** (sponsor, 15 Dec 2026) | TSD Part B §1; a developer stays involved |
+| D-01 | Static site: Astro + Cloudflare Pages (content first in Sanity; since D-17 in the own admin page) | **Decided** (sponsor, 15 Dec 2026) | TSD Part B §1; a developer stays involved |
 | D-02 | Swahili is the default language, at `/sw/` | **Decided** | TSD; most visitors come from Swahili TikTok |
-| D-03 | Payment details live in the repo (`donation.ts`), **not in Sanity**. Changes to the TSD | Proposed | TSD wanted an admin-only CMS field. Sanity's free plan has fixed roles, so an Editor could change it. Git gives history, review (CODEOWNERS) and a build guard. Cost: a developer is needed to change the number, which is the intended friction |
-| D-04 | Use Sanity free plan roles (Administrator, Editor, Viewer) | Proposed | Confirm available roles at setup; custom roles need a paid plan |
+| D-03 | Payment details live in the repo (`donation.ts`), **not in the admin page**. Changes to the TSD | Proposed | TSD wanted an admin-only CMS field. All admins are equal (D-17), so any admin could change it. Git gives history, review (CODEOWNERS) and a build guard. Cost: a developer is needed to change the number, which is the intended friction |
+| D-04 | ~~Use Sanity free plan roles~~ Replaced by D-17: all admins are equal and manage each other | Superseded | Keep the admin list short; review quarterly (doc 08 §6) |
 | D-05 | Form email through the Resend HTTP API (free tier) | Decided in build | `send_email` in Pages Functions could not be confirmed; Resend is a plain HTTPS call, easy to test and to swap. Nothing is stored |
-| D-06 | GitHub repository stays in `ANNOTECH-ORGANIZATION`; foundation owns domain, Cloudflare and Sanity | **Open** | Agree whether to transfer the repo at handover |
+| D-06 | GitHub repository stays in `ANNOTECH-ORGANIZATION`; foundation owns domain and Cloudflare (which holds the admin page and its data) | **Open** | Agree whether to transfer the repo at handover |
 | D-07 | Draft preview for editors (see a story before publishing) | Open | Useful but adds a read token and a preview route. Suggest Phase 1.1 |
 | D-08 | Swahili URL slugs (`kuhusu`, `hadithi`, `shiriki`, `mawasiliano`, `faragha`) | Proposed | Foundation to confirm wording |
 | D-09 | Shared password manager for credentials | Open | e.g. Bitwarden Organizations (free tier for 2 users) |
@@ -36,7 +36,7 @@
 | R8 | Key person dependency (one editor, one tech owner) | Medium | Medium | Backup editor; runbook; shared password manager | Foundation lead |
 | R9 | Accounts created under a developer's personal email | Medium | High | Foundation email from day one; checked at handover (R-OPS-02) | Developer |
 | R10 | Site goes stale (2026 award, no 2027 news) | Medium | Medium | One story per month; quarterly review | Content owner |
-| R11 | Free-plan limits change (Sanity, Cloudflare) | Low | Medium | Yearly check; static output makes moving hosts easy | Technical owner |
+| R11 | Free-plan limits change (Cloudflare Pages, D1, R2) | Low | Medium | Yearly check; static output makes moving hosts easy | Technical owner |
 | R12 | Founder's personal accounts are the main channels | Medium | Medium | Foundation Instagram listed first; plan separate foundation TikTok [OPEN Q27] | Foundation lead |
 
 ## 3. Changes from the TSD

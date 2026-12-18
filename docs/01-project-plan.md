@@ -30,9 +30,9 @@ allowed for: expect slower answers from the foundation in the last week of Decem
 | Milestone | Week | Done when | Blocked by |
 | --- | --- | --- | --- |
 | M0. Docs approved | 0 | This folder approved by the sponsor | Sponsor review |
-| M1. Foundations | 1 | Repo scaffold, CI green, preview URL live, Sanity project and Studio running | Accounts (§4) |
+| M1. Foundations | 1 | Repo scaffold, CI green, preview URL live, admin page running | Accounts (§4) |
 | M2. Pages and components | 1–2 | All Phase 1 pages render in `/sw/` and `/en/` with placeholder content | M1 |
-| M3. CMS and content flow | 2 | Editor publishes a story in Studio, preview site rebuilds automatically | M1 |
+| M3. CMS and content flow | 2 | Admin publishes a story in `/admin/`, preview site rebuilds automatically | M1 |
 | M4. Donations and form | 2 | Donation section from protected config; form delivers to a test inbox; spam blocked | Email inbox [OPEN Q26, Q29] for final test |
 | M5. Real content | 2–4 | Real text, timeline, 3 to 5 consented stories, photos, proof documents | Foundation items (§5) |
 | M6. QA and acceptance | 4 | All checks in doc 10 pass | M5 |
@@ -46,9 +46,10 @@ allowed for: expect slower answers from the foundation in the last week of Decem
 - [x] Scaffold Astro project (TypeScript, strict), Node LTS, pnpm, lockfile committed
 - [x] Code quality: ESLint, Prettier, `astro check`
 - [x] GitHub Actions: install, lint, type check, tests, build, link check, axe, Lighthouse CI budget; weekly content backup
-- [x] Changes to `main` only through pull requests with passing `site` and `studio` checks: working agreement (D-16, doc 08 §1); enforced rule after a plan upgrade
+- [x] Changes to `main` only through pull requests with a passing `site` check: working agreement (D-16, doc 08 §1); enforced rule after a plan upgrade
 - [ ] Cloudflare Pages project connected to the repo: `main` deploys production, other branches deploy previews
-- [ ] Sanity project (free plan), datasets `production` and `development`, Studio in `/studio` folder, deployed to `<name>.sanity.studio`
+- [x] Admin page at `/admin/` (login, accounts, editing, publish) replaces Sanity Studio (D-17, doc 12)
+- [ ] Cloudflare D1 database, R2 bucket, bindings and `CONTENT_TOKEN` set up; first admin created (doc 12 §2; needs the accounts)
 - [x] Environment variables documented in doc 08
 
 ### M2. Pages and components (developer, about 1 day)
@@ -61,7 +62,7 @@ allowed for: expect slower answers from the foundation in the last week of Decem
 ### M3. CMS and content flow (developer, half a day)
 
 - [x] Schemas per doc 04, with validation (consent and approver required)
-- [ ] Sanity webhook to Cloudflare Pages deploy hook on publish (steps written in doc 08 §3a; needs the accounts)
+- [ ] Deploy hook saved as `DEPLOY_HOOK_URL` so Publish rebuilds the site (doc 08 §3a; needs the accounts)
 - [ ] Draft preview for editors [DECIDE D-07]
 
 ### M4. Donations and form (developer, half a day)
@@ -95,7 +96,7 @@ allowed for: expect slower answers from the foundation in the last week of Decem
 ### M8. Handover (developer, 1 day)
 
 - [ ] Editor training session (record it), using doc 09
-- [ ] Owner role on Cloudflare, Sanity, registrar moved to foundation accounts with 2FA
+- [ ] Owner role on Cloudflare, registrar moved to foundation accounts with 2FA
 - [ ] Runbook (doc 08) walked through with the technical owner
 
 ## 5. What is waiting on the foundation

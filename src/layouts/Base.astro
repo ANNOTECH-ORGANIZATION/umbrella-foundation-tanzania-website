@@ -10,7 +10,6 @@ import MobileBar from "../components/MobileBar.astro";
 import SiteNotice from "../components/SiteNotice.astro";
 import { feedPath } from "../lib/feed";
 import { review } from "../lib/review";
-import { contentSource } from "../lib/content";
 import { breadcrumbList, organization, type Crumb } from "../lib/structured";
 
 interface Props {
@@ -89,11 +88,6 @@ const breadcrumbLd = crumbs ? [breadcrumbList(lang, crumbs, siteUrl)] : [];
     <meta name="twitter:image" content={og} />
     <meta name="theme-color" content="#14325c" />
     {review && <meta name="robots" content="noindex, nofollow" />}
-    {contentSource === "sanity" && (
-      // Photos come from Sanity's CDN: open that connection while the HTML is still arriving
-      // (saves several round trips on a slow phone network).
-      <link rel="preconnect" href="https://cdn.sanity.io" />
-    )}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

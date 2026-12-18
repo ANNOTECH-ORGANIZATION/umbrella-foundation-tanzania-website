@@ -58,6 +58,9 @@ describe("publish checks (functions/_lib/types.ts)", () => {
     expect(p({ summary: "x".repeat(201) })).toMatch(/at most 200/);
     expect(p({ sourcePostUrl: "https://www.instagram.com/" })).toMatch(/Original TikTok/);
     expect(p({ gallery: [{ key: "img/a.webp", alt: "" }] })).toMatch(/every extra photo/);
+    expect(p({ mainImage: { key: "img/x.jpg", alt: "Haji with his letter", bytes: 3_000_000 } })).toMatch(
+      /too large/,
+    );
   });
 
   it("checks the notice dates and links", () => {

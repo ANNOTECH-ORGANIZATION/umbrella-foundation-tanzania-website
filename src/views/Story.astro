@@ -39,7 +39,7 @@ const structuredData = [
     contentLocation: { "@type": "Place", name: `${where}, Tanzania` },
     about: story.focusArea.title,
     mainEntityOfPage: abs(storyPath(lang, story.slug)),
-    ...(story.mainImage ? { image: [imgUrl(story.mainImage, 1200)] } : {}),
+    ...(story.mainImage ? { image: [abs(imgUrl(story.mainImage, 1200))] } : {}),
     author: { "@type": "NGO", name: site.name, url: abs("/") },
     publisher: {
       "@type": "NGO",

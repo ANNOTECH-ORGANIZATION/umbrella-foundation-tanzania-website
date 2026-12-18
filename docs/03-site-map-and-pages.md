@@ -7,15 +7,15 @@ Swahili is the default language. Every page exists at the same path in both lang
 | Page | Swahili | English | Source |
 | --- | --- | --- | --- |
 | Root | `/` → redirect to `/sw/` | | |
-| Home | `/sw/` | `/en/` | Sanity `homePage` + latest stories + `facts.ts` |
-| About | `/sw/kuhusu/` | `/en/about/` | Sanity `aboutPage`, `timelineEvent`, `teamMember` |
-| Programs and Stories | `/sw/hadithi/` | `/en/stories/` | Sanity `story`, `focusArea`, `location` |
-| Story | `/sw/hadithi/<slug>/` | `/en/stories/<slug>/` | Sanity `story` |
-| Stories from one region | `/sw/hadithi/mahali/<region>/` | `/en/stories/place/<region>/` | Sanity `story` (by `location.region`); a page exists for each region with a published story |
+| Home | `/sw/` | `/en/` | Admin: `homePage` + latest stories + `facts.ts` |
+| About | `/sw/kuhusu/` | `/en/about/` | Admin: `aboutPage`, `timelineEvent`, `teamMember` |
+| Programs and Stories | `/sw/hadithi/` | `/en/stories/` | Admin: `story`, `focusArea`, `location` |
+| Story | `/sw/hadithi/<slug>/` | `/en/stories/<slug>/` | Admin: `story` |
+| Stories from one region | `/sw/hadithi/mahali/<region>/` | `/en/stories/place/<region>/` | Admin: `story` (by `location.region`); a page exists for each region with a published story |
 | Story feed (RSS) | `/sw/hadithi/rss.xml` | `/en/stories/rss.xml` | Published stories in that language, newest 30 |
-| Get Involved | `/sw/shiriki/` | `/en/get-involved/` | Sanity `getInvolvedPage` + `donation.ts` |
+| Get Involved | `/sw/shiriki/` | `/en/get-involved/` | Admin: `getInvolvedPage` + `donation.ts` |
 | Contact | `/sw/mawasiliano/` | `/en/contact/` | `site.ts` (phones, email, official accounts) |
-| Privacy and Consent | `/sw/faragha/` | `/en/privacy/` | Sanity `legalPage` |
+| Privacy and Consent | `/sw/faragha/` | `/en/privacy/` | Admin: `legalPage` |
 | Not found | `404` | | Static, both languages; links to Home, Stories, Donate and Contact in each |
 | Short links | `/changia`, `/jitolee`, `/hadithi`, `/kuhusu`, `/mawasiliano` | `/donate`, `/volunteer`, `/stories`, `/about`, `/contact` | `public/_redirects` (302); a test checks each target is a real page |
 
@@ -84,7 +84,7 @@ Stories are never machine-translated (TSD Part B §3).
 - Body text, then a gallery of up to 6 photos with captions (lazy-loaded, each keeps its own shape)
 - Link to the original TikTok or Instagram post (no embedded autoplay video)
 - "Support stories like this" → Donate
-- Shown only if consent is confirmed and an approver is named (enforced in Sanity, doc 04)
+- Shown only if consent is confirmed and an approver is named (enforced by Publish in the admin, doc 04)
 
 ### Get Involved
 

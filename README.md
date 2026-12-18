@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/ANNOTECH-ORGANIZATION/umbrella-foundation-tanzania-website/actions/workflows/ci.yml"><img src="https://github.com/ANNOTECH-ORGANIZATION/umbrella-foundation-tanzania-website/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <img src="https://img.shields.io/badge/stage-pre--launch-FBB321" alt="Stage: pre-launch">
-  <img src="https://img.shields.io/badge/stack-Astro%20%2B%20Sanity%20%2B%20Cloudflare-14325C" alt="Stack">
+  <img src="https://img.shields.io/badge/stack-Astro%20%2B%20Cloudflare-14325C" alt="Stack">
 </p>
 
 ---
@@ -46,7 +46,7 @@ foundation: a few documented, dated activities instead of big numbers.
 | **A donor** | One M-Pesa channel in the foundation's registered name, step by step, with the exact name to check before confirming, plus a warning about fake accounts |
 | **A company or partner** | What a partnership looks like and a contact form that reaches the team |
 | **A volunteer** | How to help, and a form or WhatsApp in one tap |
-| **The foundation's team** | An editor (Sanity Studio) to publish a story from a phone, without a developer: fixed pages per language, a "Create English version" button, a **Ready to publish?** check on every story, and a site-wide notice for fraud warnings |
+| **The foundation's team** | Its own admin page at `/admin/` (email and password) to publish a story from a phone, without a developer: fixed pages per language, a "Create the English version" button, a checklist on every story, and a site-wide notice for fraud warnings |
 | **Anyone following along** | Stories by region, an RSS feed per language, WhatsApp and Facebook share buttons, and a clean printout of each story |
 
 Every story answers the same questions, UNDP-style: **what was done, where, when, who
@@ -92,9 +92,10 @@ These are built into the code, not just written down.
 | Logo (vector redraw) | ✅ Final |
 | Project proposal (PDF) | ✅ Approved v1.2, to be submitted with the preview link |
 | Site, editor, contact form, CI | ✅ Built, all checks passing, sample content |
-| Phase 1 features (regions, gallery, sharing, notices, feeds, Studio helpers, keyboard and tap-target checks) | 🔍 In review as stacked pull requests |
+| Phase 1 features (regions, gallery, sharing, notices, feeds, keyboard and tap-target checks) | 🔍 In review as stacked pull requests |
 | Real content from the foundation | ⏳ Waiting: stories with consent, photos, founder bio, proof documents |
-| Accounts (Cloudflare, Sanity, Resend, domain) | ⏳ Waiting on the foundation |
+| Admin page (login, accounts, editing, publish) | 🔍 In review as stacked pull requests |
+| Accounts (Cloudflare, Resend, domain) | ⏳ Waiting on the foundation |
 | Kiswahili review by a native speaker | ⏳ Waiting |
 | Launch | Planned after the proposal is approved |
 
@@ -104,8 +105,9 @@ Full plan and what is waiting on whom: [docs/01-project-plan.md](docs/01-project
 
 ```mermaid
 flowchart LR
-  ED[Foundation editor<br/>phone or laptop] -->|publishes| S[(Sanity<br/>content)]
-  S -->|webhook: rebuild| CF[Cloudflare Pages<br/>static Astro site]
+  ED[Foundation admin<br/>phone or laptop] -->|logs in, publishes| AD[Admin page /admin/<br/>D1 database, R2 photos]
+  AD -->|deploy hook: rebuild| CF[Cloudflare Pages<br/>static Astro site]
+  CF -->|reads published content at build| AD
   NB[Nightly rebuild<br/>GitHub Actions] -->|deploy hook| CF
   GH[GitHub repo<br/>code, payment details] -->|CI passes, deploy| CF
   V[Visitor] -->|reads, donates via M-Pesa| CF
@@ -116,15 +118,16 @@ flowchart LR
 
 - **Static pages.** Astro builds plain HTML at deploy time. No server to hack, nothing to
   slow down a 3G visitor, almost no JavaScript.
-- **Sanity** holds stories and page text. If no Sanity project is configured, the site
+- **The admin page** (`/admin/`, our own, on Cloudflare) holds stories, page text and
+  photos. Admins log in with email and password. If `CONTENT_TOKEN` is not set, the site
   builds from the sample content in `src/content-seed/`, so it works out of the box.
 - **One small function** handles the contact form: it refuses posts from other sites and
   oversized bodies, then runs a honeypot, validation and a Turnstile spam check, and sends an
   email through Resend. No database; the email is the record. If sending fails, the visitor's
   text is kept in their own browser tab so they need not type it again.
-- **Rebuilt on publish and every night.** Publishing in Sanity rebuilds the site in about two
+- **Rebuilt on publish and every night.** Publishing in the admin rebuilds the site in about two
   minutes; a nightly rebuild just after midnight in Tanzania starts and ends dated notices.
-- **Weekly content backup** of the Sanity dataset as a GitHub Actions artifact (90 days).
+- **Weekly content backup** of the admin database as a GitHub Actions artifact (90 days).
 - **Two languages** with matching URLs: `/sw/kuhusu/` ↔ `/en/about/`, `/sw/hadithi/` ↔
   `/en/stories/`, linked with `hreflang` for search engines.
 
@@ -135,8 +138,8 @@ More: [docs/02-architecture.md](docs/02-architecture.md).
 | Part | Choice |
 | --- | --- |
 | Site | [Astro](https://astro.build) 7, static output, TypeScript |
-| Content | [Sanity](https://www.sanity.io) (Studio in `studio/`, free plan) |
-| Hosting | Cloudflare Pages + one Pages Function |
+| Content | Our own admin page: Pages Functions, Cloudflare D1 (database) and R2 (photos), free plan |
+| Hosting | Cloudflare Pages + Pages Functions (contact form, admin) |
 | Spam protection | Cloudflare Turnstile |
 | Form email | [Resend](https://resend.com) HTTP API |
 | Tests | Vitest, `astro check`, ESLint, post-build checks, Playwright + axe, Lighthouse CI |
@@ -157,14 +160,14 @@ Running cost at launch: the domain only. Everything else fits in free plans
 │  ├─ layouts/          # Base layout: SEO, hreflang, Open Graph, JSON-LD
 │  ├─ config/           # site.ts (contacts, accounts), donation.ts (protected), facts.ts (proof)
 │  ├─ i18n/             # sw.ts, en.ts (typed: a missing key fails the build)
-│  ├─ lib/              # content loading (Sanity or seed), form parsing, feeds, notices, strict-mode guard
-│  ├─ content-seed/     # sample content used until Sanity is connected
+│  ├─ lib/              # content loading (admin or seed), form parsing, feeds, notices, strict-mode guard
+│  ├─ content-seed/     # sample content used until the admin is connected
 │  └─ styles/           # one global stylesheet, mobile first
-├─ functions/api/       # inquiry.ts: the contact form endpoint (Cloudflare Pages Function)
-├─ studio/              # Sanity Studio: schemas with consent and approval rules
-│  ├─ structure/        # fixed pages per language, the "Ready to publish?" tab
-│  ├─ actions/          # "Create translation", "View on website"
-│  └─ lib/              # rules shared with the website (link check, story checklist)
+├─ functions/          # Cloudflare Pages Functions
+│  ├─ api/              # inquiry.ts (contact form), content.ts (published content for the build)
+│  ├─ admin/            # the admin page: login, password, admins, editing (doc 12)
+│  └─ _lib/             # sessions, passwords, content types and their checks, photos
+├─ migrations/          # the admin database tables (D1)
 ├─ public/              # logos, favicons, _headers (security), _redirects
 ├─ scripts/             # verify-build, qa (browser checks), readiness (launch report), lhci-summary
 ├─ tests/               # unit tests
@@ -188,7 +191,7 @@ cp .env.example .env
 pnpm dev
 ```
 
-Open http://localhost:4321/ (it redirects to `/sw/`). With no Sanity project set, the site
+Open http://localhost:4321/ (it redirects to `/sw/`). Without `CONTENT_TOKEN`, the site
 uses the sample content.
 
 ### Scripts
@@ -199,22 +202,21 @@ uses the sample content.
 | `pnpm build` | Build the static site into `dist/` |
 | `pnpm preview` | Serve the built site |
 | `pnpm check` | Type-check Astro and TypeScript |
-| `pnpm test` | Unit tests (form, donation check, content, feeds, Studio helpers) |
+| `pnpm test` | Unit tests (form, donation check, content, feeds, admin) |
 | `pnpm verify` | Check the build: both languages, hreflang, sitemap, JSON-LD, feeds, security headers, page and image weight, no placeholders in strict mode |
 | `pnpm qa` | Open every built page in Chromium: accessibility (axe, WCAG 2.2), keyboard walk, 44 px tap targets, broken links, language toggle, Donate link, contact form round trip, no-JavaScript fallback |
 | `pnpm readiness` | List what still waits on the foundation before launch: payment check, facts, contacts, placeholders, open questions (also in each CI run's summary) |
 | `pnpm admin:dev` | Run the site with the admin page locally at `http://localhost:8788/admin/` (doc 12) |
 | `pnpm admin:first` | Create the first admin account with a one-time password (doc 12) |
 | `pnpm admin:seed` | Load the current texts into the admin's database (doc 12) |
-| `pnpm sanity-seed` | Write the current texts as a Sanity import file (doc 08 §3b) |
 | `pnpm sw-review` | Write the Kiswahili review sheet (`docs/reference/kiswahili-review.md` and `.csv`) for the native-speaker check |
 | `pnpm lhci` | Lighthouse on a throttled phone: speed, accessibility and SEO scores, page-weight budget |
 | `pnpm lint` / `pnpm format` | ESLint and Prettier: check / fix |
 
-The editor runs separately:
+The admin page runs in the local Cloudflare runtime:
 
 ```bash
-cd studio && pnpm install && pnpm dev
+pnpm admin:dev
 ```
 
 ### Settings
@@ -222,7 +224,7 @@ cd studio && pnpm install && pnpm dev
 | Variable | Where | Purpose |
 | --- | --- | --- |
 | `PUBLIC_SITE_URL` | build | Canonical URL |
-| `PUBLIC_SANITY_PROJECT_ID`, `PUBLIC_SANITY_DATASET` | build | Content source; empty means sample content |
+| `CONTENT_TOKEN` | build and Cloudflare secret | Lets the build read published content from the admin; empty means sample content |
 | `STRICT_CONTENT` | build | `true` on production: fails on placeholders or unverified payment details |
 | `PUBLIC_TURNSTILE_SITE_KEY` | build | Spam check widget (test key in `.env.example`) |
 | `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY` | Cloudflare secrets | Form spam check and email |

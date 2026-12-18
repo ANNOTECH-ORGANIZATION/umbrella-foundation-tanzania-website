@@ -1,4 +1,4 @@
-// Admin edit forms: shrink photos in the browser before upload (at most 1600 px wide, WebP,
+// Admin edit forms: shrink photos in the browser before upload (at most 1200 px wide, WebP,
 // plus an 800 px copy for lists and phones), so uploads are quick on mobile data and the
 // website stays light. Without JavaScript the original photo is uploaded instead.
 (() => {
@@ -22,7 +22,7 @@
       img.src = url;
       try {
         await img.decode();
-        const [big, little] = await Promise.all([shrink(img, 1600), shrink(img, 800)]);
+        const [big, little] = await Promise.all([shrink(img, 1200), shrink(img, 800)]);
         if (!big || big.type !== "image/webp") return; // browser cannot make WebP: keep the original
         const name = file.name.replace(/\.\w+$/, "") + ".webp";
         const a = new DataTransfer();

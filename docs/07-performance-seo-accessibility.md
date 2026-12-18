@@ -14,17 +14,16 @@ How:
 
 - Static HTML from the edge, CSS inlined for the first screen
 - System font stack (no web font download) [DECIDE D-10: one subsetted brand font if the logo needs it]
-- Responsive images from the Sanity CDN with `w`, `fm=webp`, `q=70`, `srcset` and explicit
-  width/height to stop layout shift
+- Photos shrunk to WebP in the admin's browser (1200 px, plus an 800 px copy that phones
+  get), with explicit width/height to stop layout shift; Publish refuses a photo over 600 KB
 - No video files; link out to TikTok/Instagram posts, no autoplay embeds
-- Early connection to the image CDN (`preconnect` to cdn.sanity.io when content comes from
-  Sanity); the Home hero photo loads with high priority on wide screens, and phones, which do not
+- Photos come from the site itself (`/media/`), so no extra connection; the Home hero photo loads with high priority on wide screens, and phones, which do not
   show it, do not download it; image heights follow each photo's real proportions (no layout shift)
 - Prefetch only on hover/tap, not on load
 
 ## 2. SEO and sharing
 
-- `<title>` and meta description per page and language, from Sanity or i18n files
+- `<title>` and meta description per page and language, from the admin or i18n files
 - `hreflang` links between `/sw/` and `/en/` versions, plus `x-default` → `/sw/`
 - Canonical URL on every page
 - OpenGraph and Twitter card tags per page (title, summary, image 1200×630) so WhatsApp,
@@ -47,7 +46,7 @@ How:
 ## 3. Accessibility (WCAG 2.2 AA)
 
 - Colour contrast at least 4.5:1 for text
-- Every image has alt text in the page's language (required in Sanity)
+- Every image has alt text in the page's language (Publish in the admin requires it)
 - Keyboard: all links and form controls reachable, visible focus outline; a skip link first;
   a focused element is never hidden under the sticky header or the phone's bottom bar
   (`scroll-padding` on `<html>`, WCAG 2.2 2.4.11). Checked by `pnpm qa` on every page
