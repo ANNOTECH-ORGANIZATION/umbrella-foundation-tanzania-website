@@ -1,4 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// The site's CI job does not install the Studio's packages. The schema files only need
+// sanity's defineField/defineType, which return their argument unchanged.
+vi.mock("sanity", () => ({ defineField: <T>(x: T) => x, defineType: <T>(x: T) => x }));
 import { toHTML } from "@portabletext/to-html";
 import { buildDocuments, toPortableText } from "../scripts/sanity-seed.mjs";
 import { schemaTypes } from "../studio/schemaTypes";
