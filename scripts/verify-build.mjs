@@ -15,11 +15,12 @@
  *            script, image and frame the pages load
  * Exit code 1 on any failure.
  */
+import { fileURLToPath } from "node:url";
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import { createHash } from "node:crypto";
 
-const DIST = new URL("../dist/", import.meta.url).pathname;
+const DIST = fileURLToPath(new URL("../dist/", import.meta.url));
 const strict = process.env.STRICT_CONTENT === "true";
 const failures = [];
 const fail = (id, msg) => failures.push(`${id}: ${msg}`);

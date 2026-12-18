@@ -20,13 +20,14 @@
  *             44×44 px (doc 07), except links inside running text
  * Run after `pnpm build`. Exit code 1 on any failure.
  */
+import { fileURLToPath } from "node:url";
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { join, extname, relative } from "node:path";
 import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 
-const DIST = new URL("../dist/", import.meta.url).pathname;
+const DIST = fileURLToPath(new URL("../dist/", import.meta.url));
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css",
