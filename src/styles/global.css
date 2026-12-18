@@ -741,6 +741,15 @@ a.place strong::after {
   font-weight: 600;
 }
 
+/* Review copy only (PUBLIC_REVIEW_BUILD): says on every page that this is a test version */
+.review-banner {
+  padding: 0.6rem 1rem;
+  background: #5a3b00;
+  color: #fff;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
 /* Share bar (story pages) */
 .share {
   margin-top: 2rem;
@@ -807,6 +816,7 @@ a.place strong::after {
 /* High-contrast modes (e.g. Windows Contrast themes) drop background colours. Anything that
    was a coloured box gets a real border so it keeps its shape (doc 07). */
 @media (forced-colors: active) {
+  .review-banner,
   .tag,
   .notice,
   .site-notice,

@@ -45,6 +45,7 @@ Set `STRICT_CONTENT=true` on the production environment only. Then:
 | `SANITY_API_READ_TOKEN` | Build, only if drafts preview is enabled (D-07) | Yes | Cloudflare Pages (preview only) |
 | `PUBLIC_SITE_URL` | Build (canonical, sitemap) | No | Cloudflare Pages |
 | `STRICT_CONTENT` | Build guards | No | Cloudflare Pages, production: `true`; previews: `false` |
+| `PUBLIC_REVIEW_BUILD` | Build: review copy (§2a) | No | Cloudflare Pages, review copy only: `true`. Never with `STRICT_CONTENT=true` (the build stops) |
 | `PUBLIC_TURNSTILE_SITE_KEY` | Build | No | Cloudflare Pages |
 | `TURNSTILE_SECRET_KEY` | Function | Yes | Cloudflare Pages |
 | `EMAIL_PROVIDER` | Function | No | Cloudflare Pages: `resend` on production, `log` on previews |
@@ -55,6 +56,36 @@ Set `STRICT_CONTENT=true` on the production environment only. Then:
 | `SANITY_PROJECT_ID` (variable), `SANITY_BACKUP_TOKEN` (secret) | Backup workflow | Token: yes | GitHub repository settings → Secrets and variables → Actions |
 
 An `.env.example` in the repo lists all variables without values.
+
+## 2a. Review copy (before launch)
+
+A copy of the site for the foundation to look at and approve before the real launch. It runs
+on Cloudflare's free `*.pages.dev` address with the current content, placeholders included.
+With `PUBLIC_REVIEW_BUILD=true`:
+
+- every page carries a banner, in its own language: test version, not the official website,
+  do not send money or personal details;
+- every page has `noindex, nofollow` and `robots.txt` blocks the whole site, so search engines
+  keep it out of results;
+- an M-Pesa number that is not verified yet is shown masked (`07•• ••• •••`), with no copy
+  button;
+- `verify-build` checks all of this, and checks that a normal build has none of it.
+
+Cloudflare Pages settings for the review copy:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `pnpm build` |
+| Output directory | `dist` |
+| `NODE_VERSION` | `22` |
+| `PUBLIC_REVIEW_BUILD` | `true` |
+| `PUBLIC_SITE_URL` | the `https://<project>.pages.dev` address |
+| `STRICT_CONTENT` | leave unset |
+| `EMAIL_PROVIDER` | `log` (form messages are logged, not emailed) |
+| `TURNSTILE_SECRET_KEY` | Cloudflare's test secret `1x0000000000000000000000000000000AA` |
+
+At launch, the production environment drops `PUBLIC_REVIEW_BUILD` and sets
+`STRICT_CONTENT=true` and the real keys (§2, §3).
 
 ## 3. Domain and DNS
 

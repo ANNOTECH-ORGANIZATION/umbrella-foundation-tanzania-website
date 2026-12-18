@@ -9,6 +9,7 @@ import Footer from "../components/Footer.astro";
 import MobileBar from "../components/MobileBar.astro";
 import SiteNotice from "../components/SiteNotice.astro";
 import { feedPath } from "../lib/feed";
+import { review } from "../lib/review";
 import { contentSource } from "../lib/content";
 import { breadcrumbList, organization, type Crumb } from "../lib/structured";
 
@@ -87,6 +88,7 @@ const breadcrumbLd = crumbs ? [breadcrumbList(lang, crumbs, siteUrl)] : [];
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={og} />
     <meta name="theme-color" content="#14325c" />
+    {review && <meta name="robots" content="noindex, nofollow" />}
     {contentSource === "sanity" && (
       // Photos come from Sanity's CDN: open that connection while the HTML is still arriving
       // (saves several round trips on a slow phone network).
@@ -110,6 +112,11 @@ const breadcrumbLd = crumbs ? [breadcrumbList(lang, crumbs, siteUrl)] : [];
     <a class="skip" href="#main">
       {t(lang, "skip")}
     </a>
+    {review && (
+      <div class="review-banner" role="note">
+        <strong>{t(lang, "review.title")}</strong> {t(lang, "review.text")}
+      </div>
+    )}
     <Header lang={lang} page={page} alternates={alternates} />
     <SiteNotice lang={lang} />
     <main id="main">

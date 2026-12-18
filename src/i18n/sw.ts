@@ -132,5 +132,8 @@ export const sw = {
   placeholder: "Kishika nafasi: tunasubiri taarifa kutoka taasisi",
   "notfound.title": "Ukurasa haupatikani",
   "notfound.text": "Ukurasa unaoutafuta haupo.",
+  "review.title": "Toleo la majaribio.",
+  "review.text":
+    "Hii bado si tovuti rasmi ya The Umbrella Foundation Tanzania. Tafadhali usitume pesa wala taarifa zako binafsi hapa.",
   "notfound.try": "Jaribu mojawapo ya hizi:",
 };

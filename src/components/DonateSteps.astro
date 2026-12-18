@@ -2,6 +2,7 @@
 import type { Lang } from "../config/site";
 import { donation, formatNumber, isVerified, verificationProblems } from "../config/donation";
 import { strict } from "../lib/strict";
+import { review, maskNumber } from "../lib/review";
 import { t } from "../i18n";
 import Placeholder from "./Placeholder.astro";
 interface Props {
@@ -16,6 +17,8 @@ if (strict && !verified)
   throw new Error(
     `[donation guard] Payment details are not verified in src/config/donation.ts: ${verificationProblems(ch).join("; ")}.`,
   );
+// On the review copy an unverified number is masked, so nobody sends money to it.
+const masked = review && !verified;
 ---
 
 <section id="donate" class="donate" aria-labelledby="donate-h">
@@ -36,21 +39,23 @@ if (strict && !verified)
     <div>
       <div class="muted">{t(lang, "donate.number")}</div>
       <div class="number" id="mpesa-number">
-        {formatNumber(ch.number)}
+        {masked ? maskNumber(formatNumber(ch.number)) : formatNumber(ch.number)}
       </div>
     </div>
     <div>
       <span class="payee">{ch.registeredName}</span>
     </div>
-    <button
-      type="button"
-      class="btn btn--ghost"
-      data-copy={ch.number}
-      data-copied={t(lang, "donate.copied")}
-      hidden
-    >
-      {t(lang, "donate.copy")}
-    </button>
+    {!masked && (
+      <button
+        type="button"
+        class="btn btn--ghost"
+        data-copy={ch.number}
+        data-copied={t(lang, "donate.copied")}
+        hidden
+      >
+        {t(lang, "donate.copy")}
+      </button>
+    )}
   </div>
   <p class="warn" style="margin-top:1rem">
     {t(lang, "donate.nameWarning")}

@@ -131,5 +131,8 @@ export const en: Record<keyof typeof sw, string> = {
   placeholder: "Placeholder: waiting for the foundation",
   "notfound.title": "Page not found",
   "notfound.text": "The page you are looking for does not exist.",
+  "review.title": "Test version.",
+  "review.text":
+    "This is not the official website of The Umbrella Foundation Tanzania yet. Please do not send money or personal details here.",
   "notfound.try": "Try one of these:",
 };
