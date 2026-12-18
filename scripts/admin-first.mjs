@@ -45,7 +45,11 @@ if (local) {
         "--file",
         file,
       ],
-      { stdio: "ignore", env: { ...process.env, WRANGLER_SEND_METRICS: "false" } },
+      {
+        stdio: "ignore",
+        env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
+        shell: process.platform === "win32",
+      },
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });
