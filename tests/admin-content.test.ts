@@ -152,3 +152,13 @@ describe("loading the current texts (scripts/admin-seed.mjs)", () => {
     );
   });
 });
+
+describe("form steps", () => {
+  it("put every field of a stepped type in exactly one step", () => {
+    for (const t of TYPES.filter((t) => t.steps)) {
+      const inSteps = t.steps!.flatMap(([, names]) => names);
+      expect([...inSteps].sort()).toEqual(t.fields.map((f) => f.name).sort());
+      expect(new Set(inSteps).size).toBe(inSteps.length);
+    }
+  });
+});

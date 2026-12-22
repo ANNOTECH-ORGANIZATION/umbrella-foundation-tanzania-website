@@ -72,6 +72,8 @@ export interface TypeDef {
   /** Sort order of the list. */
   sort?: (a: Doc, b: Doc) => number;
   help?: string;
+  /** Long forms: the fields in steps, [title, field names]. Every field must be in one step. */
+  steps?: [title: string, fields: string[]][];
 }
 
 const LANG_OPTS: Opt[] = [
@@ -107,6 +109,15 @@ export const TYPES: TypeDef[] = [
     title: "Stories / Hadithi",
     translated: true,
     help: "A story is shown on the website only after it is published, with written consent and an approver.",
+    steps: [
+      ["The facts / Taarifa", ["language", "title", "slug", "date", "focusArea", "location"]],
+      ["What happened / Kilichotokea", ["summary", "whatWasDone", "fundedBy", "outcome", "body"]],
+      ["Photos and post / Picha", ["mainImage", "gallery", "sourcePostUrl"]],
+      [
+        "Consent and approval / Ridhaa",
+        ["beneficiaryNaming", "consentConfirmed", "consentNote", "approvedBy", "approvedOn"],
+      ],
+    ],
     label: (d) => `${str(d.title) || "(no title)"} · ${str(d.date)}`,
     sort: byDateDesc,
     fields: [

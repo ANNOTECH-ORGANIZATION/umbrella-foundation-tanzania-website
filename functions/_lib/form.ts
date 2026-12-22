@@ -59,8 +59,55 @@ function imageInputs(name: string, img: Img | null, label: string, required: boo
   </fieldset>`;
 }
 
-export function renderFields(def: TypeDef, d: Doc, refs: Refs): Raw {
-  return html`${def.fields.map((f) => {
+/** Short name of a field, as the publish checks write it ("Main photo: required."). */
+const shortName = (f: Field) => f.label.split(" / ")[0]!.replace(/\s*\(.*\)$/, "");
+
+/**
+ * The form. A type with steps is drawn as numbered sections with a step list on top; the
+ * admin script then shows one step at a time (without JavaScript all steps show, one below
+ * the other, and the step list jumps to each).
+ */
+export function renderFields(def: TypeDef, d: Doc, refs: Refs, problems: string[] = []): Raw {
+  if (!def.steps) return html`${def.fields.map((f) => renderField(f, d, refs))}`;
+  const byName = new Map(def.fields.map((f) => [f.name, f]));
+  const steps = def.steps.map(([title, names], i) => {
+    const fields = names.map((n) => byName.get(n)!).filter(Boolean);
+    const todo = problems.filter((p) => fields.some((f) => p.includes(shortName(f)))).length;
+    return { n: i + 1, title, fields, todo };
+  });
+  return html`<ol class="stepper" aria-label="Steps / Hatua">
+      ${steps.map(
+        (s) =>
+          html`<li>
+            <a href="#step-${s.n}" data-step="${s.n}"
+              ><span class="step-n" aria-hidden="true">${s.n}</span
+              ><span class="step-t"
+                ><span>${s.title.split(" / ")[0]}</span
+                ><small class="${s.todo ? "n-todo" : "n-ok"}"
+                  >${s.todo ? `${s.todo} to do` : "Complete ✓"}</small
+                ></span
+              ></a
+            >
+          </li>`,
+      )}
+    </ol>
+    ${steps.map(
+      (s) =>
+        html`<section class="step" id="step-${s.n}" aria-labelledby="step-${s.n}-h">
+          <h2 class="step-h" id="step-${s.n}-h">
+            <span class="sr">Step ${s.n} of ${steps.length}: </span>${s.title}
+          </h2>
+          ${s.fields.map((f) => renderField(f, d, refs))}
+          <div class="step-nav" hidden>
+            ${s.n > 1 ? html`<button type="button" class="secondary" data-go="${s.n - 1}">← Back / Rudi</button>` : ""}
+            ${s.n < steps.length ? html`<button type="button" class="secondary" data-go="${s.n + 1}">Next / Endelea →</button>` : ""}
+          </div>
+        </section>`,
+    )}`;
+}
+
+function renderField(f: Field, d: Doc, refs: Refs): Raw | string {
+  {
     const v = d[f.name];
     const req = "required" in f && f.required ? " *" : "";
     const describedBy = f.help ? id(f, "_help") : null;
@@ -154,7 +201,8 @@ ${text}</textarea>
         </fieldset>`;
       }
     }
-  })}`;
+  }
+  return "";
 }
 
 const text = (fd: FormData, name: string, max = 20000) =>

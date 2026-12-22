@@ -35,72 +35,121 @@ async function listPage(request: Request, env: Env, me: Admin, extra?: Raw, erro
     detail: string;
   }>();
   const now = Date.now();
+  const state = (a: Row) =>
+    a.locked_until > now
+      ? ["locked", "Locked / Imefungwa"]
+      : a.must_change
+        ? ["waiting", "Waiting for first login / Hajaingia bado"]
+        : ["active", "Active / Hai"];
   return page(
     "Admins / Wasimamizi",
     html`${extra ?? ""}
-      <table>
-        <thead>
-          <tr>
-            <th>Name / Jina</th>
-            <th>Email</th>
-            <th>Status</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          ${admins.map(
-            (a) =>
-              html`<tr>
-                <td>${a.name}${a.id === me.id ? " (you / wewe)" : ""}</td>
-                <td>${a.email}</td>
-                <td>
-                  ${a.locked_until > now ? "Locked / Imefungwa" : a.must_change ? "Waiting for first login / Hajaingia bado" : "Active / Hai"}<br />
-                  <small class="muted">Added ${day(a.created_at)} by ${a.created_by}</small>
-                </td>
-                <td>
-                  ${
-                    a.id === me.id
-                      ? html`<a href="/admin/password/">Change password</a>`
-                      : html`<form method="post" class="inline">
-                            <input type="hidden" name="id" value="${a.id}" />
-                            <button name="action" value="reset" class="secondary">
-                              New one-time password
-                            </button>
-                          </form>
-                          <form method="post" class="inline">
-                            <input type="hidden" name="id" value="${a.id}" />
-                            <label class="confirm"
-                              ><input type="checkbox" name="confirm" value="yes" required /> Yes /
-                              Ndiyo</label
-                            >
-                            <button name="action" value="remove" class="danger">Remove / Ondoa</button>
-                          </form>`
-                  }
-                </td>
-              </tr>`,
-          )}
-        </tbody>
-      </table>
+      <div class="admins-grid">
+        <section class="card panel" aria-labelledby="people-h">
+          <div class="panel-head">
+            <h2 id="people-h">People who can manage the website</h2>
+            <span class="count">${admins.length}</span>
+          </div>
+          <table class="people">
+            <thead>
+              <tr>
+                <th>Name / Jina</th>
+                <th>Status</th>
+                <th><span class="sr">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${admins.map((a) => {
+                const [cls, text] = state(a);
+                return html`<tr>
+                  <td>
+                    <div class="person">
+                      <span class="avatar" aria-hidden="true"
+                        >${a.name
+                          .split(/\s+/)
+                          .slice(0, 2)
+                          .map((w) => w[0]?.toUpperCase() ?? "")
+                          .join("")}</span
+                      >
+                      <span
+                        ><strong>${a.name}${a.id === me.id ? " (you / wewe)" : ""}</strong><br /><small
+                          class="muted"
+                          >${a.email}</small
+                        ></span
+                      >
+                    </div>
+                  </td>
+                  <td>
+                    <span class="pill ${cls}">${text}</span><br />
+                    <small class="muted">Added ${day(a.created_at)} by ${a.created_by}</small>
+                  </td>
+                  <td class="row-actions">
+                    ${
+                      a.id === me.id
+                        ? html`<a class="button secondary small" href="/admin/password/">Change password</a>`
+                        : html`<form method="post" class="inline">
+                              <input type="hidden" name="id" value="${a.id}" />
+                              <button name="action" value="reset" class="secondary small">
+                                New one-time password
+                              </button>
+                            </form>
+                            <form method="post" class="inline">
+                              <input type="hidden" name="id" value="${a.id}" />
+                              <label class="confirm"
+                                ><input type="checkbox" name="confirm" value="yes" required /> Yes /
+                                Ndiyo</label
+                              >
+                              <button name="action" value="remove" class="danger small">
+                                Remove / Ondoa
+                              </button>
+                            </form>`
+                    }
+                  </td>
+                </tr>`;
+              })}
+            </tbody>
+          </table>
+        </section>
 
-      <h2>Add an admin / Ongeza msimamizi</h2>
-      <form method="post" class="card narrow">
-        <input type="hidden" name="action" value="add" />
-        <label>Name / Jina <input name="name" required maxlength="80" /></label>
-        <label>Email / Barua pepe <input type="email" name="email" required maxlength="200" /></label>
-        <button type="submit">Add and create a one-time password</button>
-      </form>
+        <div class="side-col">
+          <section class="card panel" aria-labelledby="add-h">
+            <h2 id="add-h">Add an admin / Ongeza msimamizi</h2>
+            <form method="post" class="card flat">
+              <input type="hidden" name="action" value="add" />
+              <label>Name / Jina <input name="name" required maxlength="80" /></label>
+              <label>Email / Barua pepe <input type="email" name="email" required maxlength="200" /></label>
+              <button type="submit" class="block">Add and create a one-time password</button>
+            </form>
+            <p class="muted small-print">
+              They get a one-time password to use once. Give it in person or by phone.
+            </p>
+          </section>
 
-      <h2>Recent activity / Shughuli za karibuni</h2>
-      <ul class="log">
-        ${log.map(
-          (l) =>
-            html`<li>
-              <time>${new Date(l.at).toISOString().slice(0, 16).replace("T", " ")}</time> ${l.actor}:
-              ${l.action}${l.detail ? html` (${l.detail})` : ""}
-            </li>`,
-        )}
-      </ul>`,
-    { user: me, ...messages(request), ...(error ? { error } : {}) },
+          <section class="card panel" aria-labelledby="log-h">
+            <h2 id="log-h">Recent activity / Shughuli za karibuni</h2>
+            <ul class="log">
+              ${log.map(
+                (l) =>
+                  html`<li>
+                    <time>${new Date(l.at).toISOString().slice(0, 16).replace("T", " ")}</time>
+                    <span
+                      ><strong>${l.actor}</strong>
+                      ${l.action}${l.detail ? html` <em>${l.detail}</em>` : ""}</span
+                    >
+                  </li>`,
+              )}
+            </ul>
+          </section>
+        </div>
+      </div>`,
+    {
+      user: me,
+      here: "/admin/admins/",
+      icon: "admins",
+      lead: "Every admin can add a colleague, give a new one-time password, or remove someone.",
+      ...messages(request),
+      ...(error ? { error } : {}),
+    },
   );
 }
 
