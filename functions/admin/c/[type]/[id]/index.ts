@@ -2,7 +2,7 @@
  * Edit one document: /admin/c/<type>/<id>/ (id "new" for a new one). Save keeps the changes
  * in the admin; Publish puts them on the website (after the checks) and rebuilds the site.
  */
-import { page, html, redirect, messages } from "../../../../_lib/html";
+import { page, html, icon, redirect, messages } from "../../../../_lib/html";
 import { renderFields, readFields, type Refs } from "../../../../_lib/form";
 import {
   deleteRow,
@@ -76,67 +76,78 @@ async function editPage(
       : undefined;
   return page(
     `${def.title.split(" / ")[0]}: ${row ? def.label(doc) : "new / mpya"}`,
-    html`<p>
-        <a href="/admin/c/${def.type}/">← ${def.title}</a> ·
-        <span class="badge ${st}">${STATUS_TEXT[st]}</span>
-        ${row?.published_at ? html` · <small class="muted">last published ${new Date(row.published_at).toISOString().slice(0, 16).replace("T", " ")} by ${row.published_by}</small>` : ""}
-      </p>
+    html`<div class="edit-grid">
+        <section
+          class="card side-card check-card ${problems.length ? "todo" : "ready"}"
+          aria-labelledby="check-h"
+        >
+          <p class="state">Status: <span class="badge ${st}">${STATUS_TEXT[st]}</span></p>
+          ${row?.published_at ? html`<p><small class="muted">Last published ${new Date(row.published_at).toISOString().slice(0, 16).replace("T", " ")} by ${row.published_by}</small></p>` : ""}
+          <h2 id="check-h">
+            ${problems.length ? "Before you can publish / Kabla ya kuchapisha" : html`${icon("check")} Ready to publish / Tayari kuchapishwa`}
+          </h2>
+          ${
+            problems.length
+              ? html`<ul>
+                  ${problems.map((p) => html`<li>${p}</li>`)}
+                </ul>`
+              : html`<p class="muted">Press <strong>Save and publish</strong> to put it on the website.</p>`
+          }
+        </section>
 
-      <section class="card ${problems.length ? "todo" : "ready"}" aria-labelledby="check-h">
-        <h2 id="check-h">
-          ${problems.length ? "Before you can publish / Kabla ya kuchapisha" : "Ready to publish / Tayari kuchapishwa ✓"}
-        </h2>
+        <form method="post" enctype="multipart/form-data" class="card edit">
+          ${renderFields(def, doc, await refs(env))}
+          <div class="actions">
+            <button name="action" value="save" class="secondary">Save / Hifadhi</button>
+            <button name="action" value="publish">Save and publish / Hifadhi na chapisha</button>
+          </div>
+        </form>
+
         ${
-          problems.length
-            ? html`<ul>
-                ${problems.map((p) => html`<li>${p}</li>`)}
-              </ul>`
+          row
+            ? html`<section class="card side-card more" aria-labelledby="more-h">
+                <h2 id="more-h">More / Zaidi</h2>
+                ${
+                  def.translated
+                    ? other
+                      ? html`<p>
+                          <a class="button secondary block" href="/admin/c/${def.type}/${other.id}/"
+                            >Open the ${other.data.language === "sw" ? "Kiswahili" : "English"} version →</a
+                          >
+                        </p>`
+                      : html`<form method="post">
+                          <button name="action" value="translate" class="secondary block">
+                            Create the ${otherLang(doc.language) === "sw" ? "Kiswahili" : "English"} version
+                          </button>
+                        </form>`
+                    : ""
+                }
+                ${row.published ? html`<form method="post"><button name="action" value="unpublish" class="secondary block">Take off the website / Ondoa kwenye tovuti</button></form>` : ""}
+                ${
+                  !row.published && !def.fixed
+                    ? html`<form method="post" class="danger-zone">
+                        <p class="muted">Delete for good. This cannot be undone.</p>
+                        <label class="confirm"
+                          ><input type="checkbox" name="confirm" value="yes" required /> Yes, delete / Ndiyo,
+                          futa</label
+                        >
+                        <button name="action" value="delete" class="danger">Delete / Futa</button>
+                      </form>`
+                    : ""
+                }
+              </section>`
             : ""
         }
-      </section>
-
-      <form method="post" enctype="multipart/form-data" class="card edit">
-        ${renderFields(def, doc, await refs(env))}
-        <div class="actions">
-          <button name="action" value="save" class="secondary">Save / Hifadhi</button>
-          <button name="action" value="publish">Save and publish / Hifadhi na chapisha</button>
-        </div>
-      </form>
-
-      ${
-        row
-          ? html`<div class="card more">
-              ${
-                def.translated
-                  ? other
-                    ? html`<p>
-                        <a href="/admin/c/${def.type}/${other.id}/"
-                          >Open the ${other.data.language === "sw" ? "Kiswahili" : "English"} version →</a
-                        >
-                      </p>`
-                    : html`<form method="post">
-                        <button name="action" value="translate" class="secondary">
-                          Create the ${otherLang(doc.language) === "sw" ? "Kiswahili" : "English"} version
-                        </button>
-                      </form>`
-                  : ""
-              }
-              ${row.published ? html`<form method="post"><button name="action" value="unpublish" class="secondary">Take off the website / Ondoa kwenye tovuti</button></form>` : ""}
-              ${
-                !row.published && !def.fixed
-                  ? html`<form method="post" class="inline">
-                      <label class="confirm"
-                        ><input type="checkbox" name="confirm" value="yes" required /> Yes / Ndiyo</label
-                      >
-                      <button name="action" value="delete" class="danger">Delete / Futa</button>
-                    </form>`
-                  : ""
-              }
-            </div>`
-          : ""
-      }
+      </div>
       <script src="/admin-assets/admin.js" defer></script>`,
-    { user: admin, ...messages(request), ...extra },
+    {
+      user: admin,
+      here: `/admin/c/${def.type}/`,
+      icon: def.type,
+      crumb: html`<a href="/admin/c/${def.type}/">${icon("back")}<span>${def.title}</span></a>`,
+      ...messages(request),
+      ...extra,
+    },
   );
 }
 

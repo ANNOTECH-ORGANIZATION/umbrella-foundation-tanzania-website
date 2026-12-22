@@ -35,7 +35,13 @@ function form(request: Request, admin: Admin, error?: string) {
       <p class="muted narrow">
         Tip: three or four ordinary words make a strong password that is easy to remember.
       </p>`,
-    { user: admin, error: error ?? messages(request).error, status: error ? 400 : 200 },
+    {
+      user: admin.must_change ? undefined : admin,
+      here: "/admin/password/",
+      icon: "password",
+      error: error ?? messages(request).error,
+      status: error ? 400 : 200,
+    },
   );
 }
 
