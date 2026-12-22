@@ -50,9 +50,8 @@ const team = c.team.filter((m) => m.consentToPublish);
         <h3>{site.founder.name}</h3>
         <p class="muted">{site.founder.title[lang]}</p>
         <p>{c.about.founderBio}</p>
-        {!site.founder.verified && (
-          <Placeholder lang={lang} what="founder name spelling, photo and consent" />
-        )}
+        {!site.founder.verified && <Placeholder lang={lang} what="founder name spelling (Q6)" />}
+        {c.about.placeholder && <Placeholder lang={lang} what="About texts and founder photo (approval)" />}
       </div>
       <div>
         <h2>{t(lang, "about.missionTitle")}</h2>

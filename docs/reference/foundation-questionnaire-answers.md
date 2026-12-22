@@ -32,6 +32,8 @@ Priority: **[MUST]** blocks launch. **[SHOULD]** is needed for a good launch.
 
 6. **[MUST]** Founder's name exactly as it should appear, and title (e.g. Founder and Executive Director):
    > Esco Donald Mkandawile — Founder (TODO: we will confirm exact formal title, e.g., Founder & Executive Director).
+   >
+   > **Confirmed 18 Dec 2026:** "Esco Donald Mkandawile", title Founder / Mwanzilishi. "Esco", not "Esko" (the social accounts keep the handle `@esko_donald`).
 
 7. **[MUST]** Founder's short bio (3 to 5 sentences), including how the foundation started, and a photo. Does Esko Donald consent to being named and pictured? (yes/no)
    > Esco Donald Mkandawile is a Tanzanian broadcaster, digital content creator, and philanthropist who founded The Umbrella Foundation Tanzania. Inspired by his parents' generosity and personal experiences of kindness, he launched *The Umbrella* human-interest video series in Dar es Salaam in 2025 to highlight everyday Tanzanians facing extreme hardship. By rallying online followers—known as *Wana-Umbrella*—to crowdfund small contributions, the grassroots movement grew into a formally registered NGO in 2026 that has raised over TZS 108.1 million for small-business capital, student tuition, and emergency family aid. Under his leadership, the foundation won CSR Initiative of the Year at the 2026 Tanzania Marketing Awards. (TODO: confirm photo selection and written consent: Yes/No).

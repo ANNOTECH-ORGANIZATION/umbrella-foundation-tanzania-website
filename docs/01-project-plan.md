@@ -15,7 +15,7 @@ Anything else is Phase 2 or a change request.
 | --- | --- | --- |
 | Project sponsor | Annotech (repo owner) | Approves plan, scope and launch |
 | Developer | Annotech developer (with Claude Code) | Build, CI/CD, setup, handover |
-| Foundation lead | Esco Donald Mkandawile [OPEN: spelling Esco/Esko] | Facts, approvals, payment details |
+| Foundation lead | Esco Donald Mkandawile (spelling confirmed 18 Dec 2026) | Facts, approvals, payment details |
 | Content owner + backup | [OPEN Q33] | Writing and publishing stories |
 | Story approver | [OPEN Q34], recommended: founder | Approves each story before publishing |
 | Payment details approver (2nd person) | [OPEN Q24] | Confirms every change to payment details by phone |
@@ -109,7 +109,7 @@ run shows the same report in its summary, so progress can be checked before each
 
 | Item | Q | Needed by | Blocks |
 | --- | --- | --- | --- |
-| Founder name spelling (Esco or Esko) | 6 | M2 | All pages |
+| ~~Founder name spelling (Esco or Esko)~~ Confirmed: Esco Donald Mkandawile, Founder (18 Dec 2026) | 6 | M2 | All pages |
 | Registration certificate, number, body | 2 | M5 | "Registered NGO" in trust strip |
 | Award proof (post URL or certificate photo) | 15 | M5 | Award in trust strip |
 | M-Pesa screenshot showing "THE UMBRELLA FOUNDATION" | 22 | M4 | Donation section |
