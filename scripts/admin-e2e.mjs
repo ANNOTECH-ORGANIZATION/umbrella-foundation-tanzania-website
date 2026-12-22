@@ -54,6 +54,15 @@ check(
 );
 check(h["cache-control"] === "no-store", "admin pages are never cached");
 await axe("login page");
+await p.fill('input[name="password"]', "abc");
+await p.click("button.eye");
+check(
+  (await p.locator('input[name="password"]').getAttribute("type")) === "text" &&
+    (await p.locator("button.eye").getAttribute("aria-pressed")) === "true",
+  "the eye button shows the password",
+);
+await p.click("button.eye");
+check((await p.locator('input[name="password"]').getAttribute("type")) === "password", "and hides it again");
 
 // 2. Wrong password: same answer for a wrong password and an unknown email.
 await login(p, EMAIL, "wrong-password-1");

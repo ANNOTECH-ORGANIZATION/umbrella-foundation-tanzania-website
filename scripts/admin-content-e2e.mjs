@@ -90,6 +90,18 @@ check(
 );
 
 // 3. Upload a photo: the browser shrinks it to WebP before upload.
+// The story form shows one step at a time.
+const step = (n) => p.click(`.stepper a[data-step="${n}"]`);
+await step(1);
+check(
+  (await p.locator("section.step:visible").count()) === 1 &&
+    (await p.locator('input[name="f_title"]').isVisible()) &&
+    !(await p.locator('input[name="f_approvedBy"]').isVisible()),
+  "the story form shows one step at a time",
+);
+await p.click('section.step:visible button[data-go="2"]');
+check(await p.locator('textarea[name="f_whatWasDone"]').isVisible(), "Next goes to the following step");
+await step(3);
 await p.setInputFiles('input[name="f_mainImage__file"]', {
   name: "haji.png",
   mimeType: "image/png",
@@ -99,6 +111,7 @@ await p.waitForFunction(
   () => document.querySelector('input[name="f_mainImage__file"]').files[0]?.type === "image/webp",
 );
 await p.fill('input[name="f_mainImage__alt"]', "Haji holding his admission letter outside the university");
+await step(4);
 await p.check('input[name="f_consentConfirmed"]');
 await p.fill('input[name="f_approvedBy"]', "Esco Donald Mkandawile");
 await p.fill('input[name="f_approvedOn"]', "2026-12-01");
@@ -142,10 +155,11 @@ await submit('button[value="unpublish"]');
 check((await p.locator(".badge.draft").count()) === 1, "a story can be taken off the website");
 
 // 6. Typed HTML is shown as text, never run.
+await step(1);
 await p.fill('input[name="f_title"]', 'Test <script>alert("x")</script> <b>bold</b>');
 await submit('button[value="save"]');
 check(
-  (await p.locator("main script").count()) === 1 &&
+  (await p.locator("main script").count()) === 0 &&
     (await p.locator("h1").textContent()).includes("<script>"),
   "HTML typed into a field is shown as text",
 );

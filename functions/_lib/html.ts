@@ -164,6 +164,7 @@ export function page(title: string, body: Raw, opts: PageOpts = {}): Response {
     <title>${title} | Admin, The Umbrella Foundation Tanzania</title>
     <link rel="stylesheet" href="/admin-assets/admin.css" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script src="/admin-assets/admin.js" defer></script>
   </head>`;
   const msgs = html`${opts.notice ? html`<p class="ok" role="status">${icon("check")}<span>${opts.notice}</span></p>` : ""}
   ${opts.error ? html`<p class="err" role="alert">${opts.error}</p>` : ""}`;
@@ -213,12 +214,12 @@ export function page(title: string, body: Raw, opts: PageOpts = {}): Response {
               <span class="avatar" aria-hidden="true">${initials(user.name)}</span>
               <span class="me-text"><strong>${user.name}</strong><small>Admin / Msimamizi</small></span>
             </div>
-            <nav aria-label="Admin menu">
-              ${NAV.map(
-                ([heading, items]) =>
-                  html`<div class="nav-group">
-                    ${heading ? html`<p class="nav-h">${heading}</p>` : ""}
-                    <ul>
+            <details class="menu" open>
+              <summary><span class="menu-icon" aria-hidden="true"></span>Menu</summary>
+              <div class="menu-panel">
+                <nav aria-label="Admin menu">
+                  ${NAV.map(([heading, items]) => {
+                    const list = html`<ul>
                       ${items.map(
                         ([href, label, ic]) =>
                           html`<li>
@@ -227,16 +228,23 @@ export function page(title: string, body: Raw, opts: PageOpts = {}): Response {
                             >
                           </li>`,
                       )}
-                    </ul>
-                  </div>`,
-              )}
-            </nav>
-            <div class="side-foot">
-              <a href="/" class="site-link">${icon("external")}<span>Open the website</span></a>
-              <form method="post" action="/admin/logout/">
-                <button type="submit" class="link">${icon("logout")}<span>Log out / Toka</span></button>
-              </form>
-            </div>
+                    </ul>`;
+                    if (!heading) return html`<div class="nav-group">${list}</div>`;
+                    const open = items.some(([href]) => href === here) || heading.startsWith("Content");
+                    return html`<details class="nav-group" ${open ? raw("open") : ""}>
+                      <summary>${heading}${icon("chevron")}</summary>
+                      ${list}
+                    </details>`;
+                  })}
+                </nav>
+                <div class="side-foot">
+                  <a href="/" class="site-link">${icon("external")}<span>Open the website</span></a>
+                  <form method="post" action="/admin/logout/">
+                    <button type="submit" class="link">${icon("logout")}<span>Log out / Toka</span></button>
+                  </form>
+                </div>
+              </div>
+            </details>
           </aside>
           <main id="main">
             ${opts.crumb ? html`<p class="crumb">${opts.crumb}</p>` : ""}
